@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ShotMaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0d; --bg2:#101216; --panel:#15171c; --panel2:#1b1e25;
+  --line:#262a33; --line2:#2f343f;
+  --txt:#e8eaef; --txt2:#9aa0ad; --txt3:#5d636f;
+  --accent:#00e0a4; --accent2:#0a8;
+  --warn:#ffb020; --bad:#ff5a5a; --good:#00e0a4;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:'Archivo',-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body{padding-bottom:90px}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+
+/* Header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:baseline;gap:2px;font-weight:900;font-size:20px;letter-spacing:-.5px}
+.logo .dot{color:var(--accent)}
+.hbtns{display:flex;gap:8px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt2);
+  width:38px;height:38px;border-radius:10px;font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn.on{color:var(--accent);border-color:var(--accent)}
+
+/* Container */
+.wrap{max-width:760px;margin:0 auto;padding:18px}
+
+/* Step cards */
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:14px;overflow:hidden;transition:.2s}
+.step.locked{opacity:.45;pointer-events:none}
+.step-head{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer}
+.step-num{width:30px;height:30px;border-radius:9px;background:var(--panel2);
+  border:1px solid var(--line2);color:var(--accent);font-weight:800;font-size:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step.done .step-num{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.step-title{font-weight:700;font-size:15px;flex:1}
+.step-sub{font-size:12px;color:var(--txt2);margin-top:2px;font-weight:500}
+.chev{color:var(--txt3);font-size:12px;transition:.2s}
+.step.open .chev{transform:rotate(90deg)}
+.step-body{padding:0 18px 18px;display:none}
+.step.open .step-body{display:block}
+
+/* Form controls */
+label{display:block;font-size:12px;font-weight:600;color:var(--txt2);
+  margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+select,input{width:100%;background:var(--bg2);border:1px solid var(--line2);
+  color:var(--txt);padding:13px 14px;border-radius:11px;font-size:15px;
+  font-family:'JetBrains Mono',monospace;outline:none;transition:.15s;appearance:none}
+select:focus,input:focus{border-color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239aa0ad' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{flex:1;min-width:90px;background:var(--bg2);border:1px solid var(--line2);
+  color:var(--txt2);padding:11px;border-radius:11px;font-size:13px;font-weight:600;
+  cursor:pointer;text-align:center;transition:.15s}
+.pill.sel{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pill:active{transform:scale(.96)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.spec .field{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.spec .field label{margin:0 0 4px}
+.spec .field .v{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600}
+.edit-note{font-size:11px;color:var(--txt3);margin-top:10px;font-style:italic}
+
+/* Result card */
+.result{background:linear-gradient(135deg,var(--panel2),var(--panel));
+  border:1px solid var(--line2);border-radius:var(--radius);padding:20px;margin-top:8px}
+.result h3{margin:0 0 14px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--txt2)}
+.big{font-size:42px;font-weight:800;font-family:'JetBrains Mono',monospace;
+  line-height:1;color:var(--accent);letter-spacing:-1px}
+.big small{font-size:18px;color:var(--txt2);font-weight:600}
+.aperture-table{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.aprow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+  border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;cursor:pointer;transition:.12s}
+.aprow:active{transform:scale(.98)}
+.aprow:last-child{border:none}
+.aprow .f{font-weight:700;font-size:15px;min-width:64px}
+.aprow .lx{color:var(--accent);font-weight:600;font-size:15px}
+.aprow .nd{color:var(--txt3);font-size:12px}
+.aprow.active{background:color-mix(in srgb,var(--accent) 12%,transparent);
+  margin:0 -10px;padding:9px 10px;border-radius:8px}
+
+/* IRE bar */
+.irebar{height:40px;border-radius:10px;margin-top:14px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,#000,#3a3a3a 40%,#aaa 75%,#fff);border:1px solid var(--line2)}
+.iremark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--accent);
+  box-shadow:0 0 10px var(--accent);border-radius:2px}
+.iremark::after{content:attr(data-l);position:absolute;top:-20px;left:50%;
+  transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--accent);
+  white-space:nowrap;font-family:'JetBrains Mono',monospace}
+.target{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6);left:41%}
+.delta{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
+.delta .box{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+  padding:12px;text-align:center}
+.delta .box .lbl{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.delta .box .num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin-top:4px}
+.num.ok{color:var(--good)} .num.hi{color:var(--warn)} .num.lo{color:var(--bad)}
+
+/* light cards */
+.lightlist{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.lightcard{background:var(--bg2);border:1px solid var(--line2);border-radius:12px;
+  padding:14px;cursor:pointer;transition:.15s}
+.lightcard.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg2))}
+.lightcard .ln{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.lightcard .lspec{font-size:12px;color:var(--txt2);margin-top:6px;font-family:'JetBrains Mono',monospace}
+.badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:700;letter-spacing:.5px}
+.badge.fit{background:var(--good);color:var(--bg)}
+.badge.over{background:var(--warn);color:var(--bg)}
+.badge.under{background:var(--bad);color:#fff}
+
+.slider-row{margin-top:14px}
+.slider-row .sl-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px}
+.slider-row .sl-top .val{font-family:'JetBrains Mono',monospace;color:var(--accent)}
+.sl-ctl{display:flex;align-items:center;gap:10px}
+.sl-ctl input[type=range]{flex:1}
+.stepbtn{flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line2);color:var(--txt);font-size:20px;font-weight:700;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;transition:.1s}
+.stepbtn:active{transform:scale(.88);background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoomctl button{width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--panel) 85%,transparent);
+  backdrop-filter:blur(8px);border:1px solid var(--line2);color:var(--txt);font-size:22px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.zoomctl button:active{transform:scale(.9);background:var(--accent);color:var(--bg)}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:6px;
+  background:var(--line2);padding:0;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg)}
+
+.hint{font-size:12px;color:var(--txt3);line-height:1.5;margin-top:10px}
+.btn-primary{width:100%;background:var(--accent);color:var(--bg);border:none;
+  padding:15px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;
+  margin-top:16px;font-family:'Archivo';transition:.15s}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:transparent;border:1px solid var(--line2);color:var(--txt2);
+  padding:10px 14px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer}
+.formula{font-size:11px;color:var(--txt3);font-family:'JetBrains Mono',monospace;
+  background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  margin-top:12px;line-height:1.6}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--accent);color:var(--bg);padding:12px 20px;border-radius:30px;
+  font-weight:700;font-size:14px;opacity:0;transition:.3s;z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Home screen */
+.home{padding-top:6px}
+.hero{padding:28px 4px 22px}
+.hero-logo{font-weight:900;font-size:38px;letter-spacing:-1.5px;line-height:1}
+.hero-logo .dot{color:var(--accent)}
+.hero-tag{color:var(--txt2);font-size:14px;font-weight:500;margin-top:8px}
+.home-resume{background:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  border:1px solid var(--accent);border-radius:13px;padding:14px 16px;margin-bottom:14px;cursor:pointer;transition:.15s}
+.home-resume:active{transform:scale(.99)}
+.hr-label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
+.hr-row{display:flex;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--txt);margin-top:6px;font-family:'JetBrains Mono',monospace}
+.hr-dot{color:var(--txt3)}
+.tool-card{display:flex;align-items:center;gap:14px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;cursor:pointer;transition:.15s}
+.tool-card.primary{border-color:var(--line2);background:linear-gradient(135deg,var(--panel2),var(--panel))}
+.tool-card.primary:active{transform:scale(.99)}
+.tool-card.soon{opacity:.55;cursor:default}
+.tc-icon{font-size:26px;flex-shrink:0;width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.tc-body{flex:1}
+.tc-title{font-weight:700;font-size:16px}
+.tc-desc{font-size:12.5px;color:var(--txt2);margin-top:3px;line-height:1.4}
+.tc-arrow{font-size:20px;color:var(--accent);font-weight:700}
+.tool-card.soon .tc-arrow{color:var(--txt3)}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.hs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 6px;text-align:center}
+.hs-n{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}
+.hs-l{font-size:11px;color:var(--txt2);margin-top:2px}
+/* Equipment DB */
+.eqform{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.eqform-title{font-weight:700;font-size:15px;margin-bottom:4px}
+.eqform-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;-webkit-user-select:none;user-select:none}
+.eqform-head:active{opacity:.7}
+.eqform-chev{color:var(--accent);font-size:13px;transition:transform .2s}
+.eqform-chev.open{transform:rotate(90deg)}
+.eqform-body{margin-top:12px}
+.eqsection-title{font-size:12px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;margin:8px 2px 10px}
+.eqlist{display:flex;flex-direction:column;gap:8px}
+.eqrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 14px}
+.eqname{font-weight:600;font-size:14px}
+.eqsub{font-size:12px;color:var(--txt2);margin-top:3px;font-family:'JetBrains Mono',monospace}
+.eqdel{background:var(--bg2);border:1px solid var(--line2);color:var(--bad);width:32px;height:32px;
+  border-radius:9px;font-size:14px;cursor:pointer;flex-shrink:0;font-weight:700}
+.eqdel:active{transform:scale(.9)}
+.eqbrand{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin:14px 2px 8px}
+.eqbrand-head{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;padding:7px 8px;background:var(--card2,rgba(255,255,255,.03));border:1px solid var(--line);border-radius:9px;margin:10px 0 6px;transition:background .15s}
+.eqbrand-head:active{background:var(--line)}
+.eqbrand-head .eqchev{transition:transform .18s;display:inline-block}
+.eqbrand-head .eqchev.open{transform:rotate(90deg)}
+.eqbrand-count{margin-left:auto;font-size:11px;color:var(--txt2);font-weight:600;background:var(--line);border-radius:20px;padding:1px 8px}
+.eqrow.preset{opacity:.92}
+.eqrow.preset .eqname{font-weight:600}
+.eqclick{cursor:pointer;display:flex;align-items:flex-start}
+.eqchev{color:var(--accent);font-size:11px;transition:transform .2s;display:inline-block}
+.eqchev.open{transform:rotate(90deg)}
+.eqdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.eqdrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.eqdrow:last-child{border:none}
+.eqdk{color:var(--txt2);flex:0 0 auto;font-weight:600}
+.eqdv{color:var(--txt);text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.eqfltbl-wrap{margin-top:10px;overflow-x:auto}
+.eqfltbl-title{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.eqfltbl{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10.5px}
+.eqfltbl th{color:var(--txt2);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line2);font-weight:700}
+.eqfltbl th:first-child{text-align:left}
+.eqfltbl td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--txt)}
+.eqfltbl td:first-child{text-align:left;color:var(--accent);font-weight:600}
+.inforow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.inforow:last-child{border:none}
+.info-tag{flex:0 0 auto;font-size:10px;font-weight:700;background:var(--warn);color:var(--bg);padding:2px 7px;border-radius:20px;min-width:34px;text-align:center}
+.info-tag.cam{background:var(--accent)}
+.info-main{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info-meta{flex:0 0 auto;font-size:11px;color:var(--txt2);font-family:'JetBrains Mono',monospace}
+.softbar{height:10px;border-radius:6px;margin-top:6px;background:var(--bg2);border:1px solid var(--line2);overflow:hidden}
+.softfill{height:100%;background:linear-gradient(90deg,var(--warn),var(--accent));border-radius:6px;transition:width .2s}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="iconbtn" id="backBtn" onclick="go('home')" style="display:none">←</button>
+    <div>
+      <div class="logo" onclick="go('home')" style="cursor:pointer">Shot<span class="dot">·</span>Master</div>
+      <div id="headerSub" style="font-size:11px;color:var(--txt2);font-weight:600;margin-top:1px"></div>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="iconbtn" id="langBtn" onclick="toggleLang()">KO</button>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ShotMaster — Calculation Engine (v1)
+   K=12.5 incident, 18% grey = 41 IRE
+   Gamma curves: LogC3(EI800), Log3G10, S-Log3
+============================================================ */
+
+// ---- i18n ----
+const I18N={
+  ko:{
+    s1:"공간 설정", s1s:"촬영 공간 크기",
+    s2:"카메라 바디", s2s:"센서·베이스 ISO·내장 ND",
+    s3:"렌즈 & 적정 조도", s3s:"조리개별 필요 lux 계산",
+    s4:"라이트 선택", s4s:"적정 광량 매칭",
+    s5:"거리·디머·IRE", s5s:"최종 노출 결과",
+    preset:"프리셋", custom:"직접 입력",
+    width:"가로 (m)", depth:"세로 (m)", height:"높이 (m)",
+    camera:"카메라 선택", sensor:"센서 크기", baseiso:"베이스 ISO",
+    ndinternal:"내장 ND", gamma:"감마 / 코덱",
+    lens:"렌즈 선택", lbrand:"브랜드", lseries:"렌즈 시리즈", lfocal:"초점거리",
+    fstop:"최대 개방", shutter:"셔터 각도 (°)", fps:"FPS",
+    needlux:"센서 적정 조도", reqlux:"광원 필요 조도 (ND 보정)",
+    perap:"조리개별 필요 조도", tapselect:"탭하여 조리개 선택",
+    aperture:"조리개 (T)", fullstop:"풀스톱 빠른 선택", noND:"ND 없음",
+    selectlight:"라이트를 선택하세요", distance:"거리 (m)", dimmer:"디머 (%)", cct:"색온도 (K)",
+    accessory:"라이트 액세서리 (빔 조절)", filter:"디퓨전 / Lee 필터",
+    atdistance:"거리에서 적정", targetreach:"목표 도달 조도", effsrc:"유효 광원",
+    pickbrand:"브랜드를 선택하면 해당 라이트 목록이 표시됩니다.",
+    lighttype:"광원 타입", ledform:"LED 폼팩터", brand:"브랜드",
+    picktype:"먼저 광원 타입(LED/HMI)을 선택하세요.",
+    reaching:"도달 조도", target:"목표(41 IRE)", result:"최종 IRE",
+    over:"과다", under:"부족", perfect:"적정",
+    editable:"모든 수치는 탭하여 직접 수정할 수 있습니다.",
+    saved:"저장됨", calc:"계산하기", reset:"초기화",
+    stops:"스톱 편차"
+  },
+  en:{
+    s1:"Space Setup", s1s:"Shooting space dimensions",
+    s2:"Camera Body", s2s:"Sensor · Base ISO · Internal ND",
+    s3:"Lens & Exposure", s3s:"Required lux per aperture",
+    s4:"Light Selection", s4s:"Match output to target",
+    s5:"Distance · Dimmer · IRE", s5s:"Final exposure result",
+    preset:"Preset", custom:"Custom",
+    width:"Width (m)", depth:"Depth (m)", height:"Height (m)",
+    camera:"Select Camera", sensor:"Sensor", baseiso:"Base ISO",
+    ndinternal:"Internal ND", gamma:"Gamma / Codec",
+    lens:"Select Lens", lbrand:"Brand", lseries:"Lens Series", lfocal:"Focal Length",
+    fstop:"Max Aperture", shutter:"Shutter angle (°)", fps:"FPS",
+    needlux:"Sensor Target Lux", reqlux:"Source Lux (ND comp.)",
+    perap:"Required lux per aperture", tapselect:"tap to select",
+    aperture:"Aperture (T)", fullstop:"Full-stop quick select", noND:"No ND",
+    selectlight:"Select a light", distance:"Distance (m)", dimmer:"Dimmer (%)", cct:"CCT (K)",
+    accessory:"Light Accessory (beam)", filter:"Diffusion / Lee Filter",
+    atdistance:"at distance", targetreach:"Target reaching lux", effsrc:"Effective source",
+    pickbrand:"Select a brand to see its lights.",
+    lighttype:"Source Type", ledform:"LED Form Factor", brand:"Brand",
+    picktype:"First select a source type (LED/HMI).",
+    reaching:"Reaching Lux", target:"Target(41 IRE)", result:"Final IRE",
+    over:"OVER", under:"UNDER", perfect:"PERFECT",
+    editable:"Tap any value to edit it directly.",
+    saved:"Saved", calc:"Calculate", reset:"Reset",
+    stops:"Stop deviation"
+  }
+};
+let LANG=localStorage.getItem('sm_lang')||'ko';
+const t=k=>I18N[LANG][k];
+
+// ---- Equipment DB (calculable presets; editable) ----
+// Cameras with full detail. d = detail fields shown when expanded.
+const PRESET_CAMERAS=[
+  {id:'alexa65',name:'ARRI ALEXA 65',sensor:'65 format (54.12×25.58)',baseISO:800,nd:'IFM-1 (optional)',gamma:'logc',
+    d:{mount:'XPL (LDS)',formats:'Open Gate 6560×3102, 1.78 / 1.5 crop',isoMin:200,isoMax:3200,sensorMM:'54.12 × 25.58 mm',res:'6.5K (6560×3102)',maxFps:'60 (Open Gate, SXR)',ana:'없음 (스페리컬 65mm)',media:'Codex SXR Capture Drive',shutter:'롤링, 5.0°–358.0°',dr:'>14 stop'}},
+  {id:'alexa35',name:'ARRI ALEXA 35',sensor:'Super 35 (27.99×19.22)',baseISO:800,nd:'none',gamma:'logc',
+    d:{mount:'LPL (PL 어댑터)',formats:'4.6K 3:2 Open Gate, 4K 16:9, 2:1, 6:5 ana',isoMin:160,isoMax:6400,sensorMM:'27.99 × 19.22 mm',res:'4.6K (4608×3164)',maxFps:'120 (4K 16:9)',ana:'2x / 1.3x 디스퀴즈 (6:5, 4:3)',media:'Codex Compact Drive (SE/HE)',shutter:'롤링, 5.0°–358.0°',dr:'17 stop (REVEAL)'}},
+  {id:'alexa-mini-lf',name:'ARRI ALEXA Mini LF',sensor:'Large Format (36.70×25.54)',baseISO:800,nd:'FSND 내장 모터(별도)',gamma:'logc',
+    d:{mount:'LPL (PL 어댑터)',formats:'LF Open Gate 4448×3096, 16:9, 2.39:1',isoMin:160,isoMax:3200,sensorMM:'36.70 × 25.54 mm',res:'4.5K (4448×3096)',maxFps:'90 (LF 2.39:1)',ana:'2x / 1.3x 디스퀴즈',media:'Codex Compact Drive (1TB/2TB)',shutter:'롤링, 5.0°–358.0°',dr:'14+ stop'}},
+  {id:'amira',name:'ARRI AMIRA',sensor:'Super 35 (26.40×14.85)',baseISO:800,nd:'내장 ND 모터 (별도 옵션)',gamma:'logc',
+    d:{mount:'PL (EF 옵션)',formats:'HD / 2K / UHD',isoMin:160,isoMax:3200,sensorMM:'26.40 × 14.85 mm',res:'3.4K → UHD',maxFps:'200 (HD)',ana:'없음',media:'CFast 2.0',shutter:'롤링, 5.0°–358.0°',dr:'14 stop'}},
+  {id:'venice2',name:'Sony VENICE 2 (8.6K)',sensor:'Full Frame 8.6K (35.9×24.0)',baseISO:800,nd:'내장 8단 (0.3–2.4)',gamma:'slog3',
+    d:{mount:'E-mount + PL (탈착)',formats:'FF 8.6K 3:2, S35 5.8K, ana 6:5',isoMin:80,isoMax:25600,sensorMM:'35.9 × 24.0 mm',res:'8.6K (8640×5760)',maxFps:'90 (FF 8.6K) / 120 (S35)',ana:'2x / 1.3x 디스퀴즈',media:'AXS Memory Card (A 슬롯) + CFexpress B',shutter:'롤링',dr:'16 stop',dualISO:'Dual Base ISO 800 / 3200'}},
+  {id:'venice1',name:'Sony VENICE (6K)',sensor:'Full Frame 6K (36.2×24.1)',baseISO:500,nd:'내장 8단 (0.3–2.4)',gamma:'slog3',
+    d:{mount:'E-mount + PL (탈착)',formats:'FF 6K 3:2, S35 4K',isoMin:100,isoMax:25600,sensorMM:'36.2 × 24.1 mm',res:'6K (6048×4032)',maxFps:'60 (6K) / 110 (4K)',ana:'2x / 1.3x 디스퀴즈',media:'AXS Memory Card (A) + SxS Pro+',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 500 / 2500'}},
+  {id:'fx9',name:'Sony FX9 (PXW-FX9)',sensor:'Full Frame 6K (35.7×18.8)',baseISO:800,nd:'전자식 가변 ND',gamma:'slog3',
+    d:{mount:'E-mount',formats:'FF 6K → 4K, S35 크롭',isoMin:80,isoMax:102400,sensorMM:'35.7 × 18.8 mm',res:'6K (6008×3168)',maxFps:'120 (4K S35)',ana:'없음 (디스퀴즈 표시만)',media:'CFexpress Type A / SD (듀얼 슬롯)',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 800 / 4000'}},
+  {id:'fx6',name:'Sony FX6 (ILME-FX6)',sensor:'Full Frame 4K (35.6×18.8)',baseISO:800,nd:'전자식 가변 ND',gamma:'slog3',
+    d:{mount:'E-mount',formats:'4K DCI/UHD, FHD',isoMin:80,isoMax:409600,sensorMM:'35.6 × 18.8 mm',res:'4.2K (4208×2376)',maxFps:'120 (4K) / 240 (FHD)',ana:'없음',media:'CFexpress Type A / SD (듀얼)',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 800 / 12800'}},
+  {id:'fx3',name:'Sony FX3 (ILME-FX3)',sensor:'Full Frame 4K (35.6×23.8)',baseISO:800,nd:'없음 (전자 ND 미지원)',gamma:'slog3',
+    d:{mount:'E-mount',formats:'4K UHD/DCI, FHD',isoMin:80,isoMax:409600,sensorMM:'35.6 × 23.8 mm',res:'4K (오버샘플 12.1MP)',maxFps:'120 (4K) / 240 (FHD)',ana:'없음',media:'CFexpress Type A / SD (듀얼)',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 800 / 12800'}},
+  {id:'v-raptor',name:'RED V-RAPTOR 8K VV',sensor:'Full Frame VV (40.96×21.60)',baseISO:800,nd:'none',gamma:'log3g10',
+    d:{mount:'RF / 로커블 (PL,LPL 옵션)',formats:'8K VV 17:9, 8K 2:1, S35 크롭',isoMin:250,isoMax:12800,sensorMM:'40.96 × 21.60 mm',res:'8K (8192×4320)',maxFps:'120 (8K) / 240 (4K S35)',ana:'2x / 1.3x 디스퀴즈',media:'RED PRO CFexpress (Type B)',shutter:'롤링',dr:'17+ stop'}},
+  {id:'komodo-x',name:'RED KOMODO-X 6K',sensor:'Super 35 (27.03×14.26)',baseISO:800,nd:'none',gamma:'log3g10',
+    d:{mount:'RF',formats:'6K 17:9, 2:1, 4K 크롭',isoMin:250,isoMax:12800,sensorMM:'27.03 × 14.26 mm',res:'6K (6144×3240)',maxFps:'80 (6K) / 120 (4K)',ana:'2x / 1.3x 디스퀴즈',media:'CFexpress Type B',shutter:'글로벌 셔터',dr:'16+ stop'}},
+  {id:'c500',name:'Canon EOS C500 Mk II',sensor:'Full Frame 5.9K (38.1×20.1)',baseISO:800,nd:'내장 ND 2/4/6/8/10 stop',gamma:'clog',
+    d:{mount:'EF / PL (교체식)',formats:'FF 5.9K, S35 4K 크롭, S16',isoMin:100,isoMax:102400,sensorMM:'38.1 × 20.1 mm',res:'5.9K (5952×3140)',maxFps:'60 (5.9K) / 120 (2K 크롭)',ana:'없음',media:'CFexpress Type B + SD (듀얼)',shutter:'롤링',dr:'15+ stop',codec:'Cinema RAW Light / XF-AVC'}},
+  {id:'c70',name:'Canon EOS C70',sensor:'Super 35 DGO (26.2×13.8)',baseISO:800,nd:'내장 ND 2/4/6/8/10 stop',gamma:'clog',
+    d:{mount:'RF',formats:'4K DCI/UHD, 2K',isoMin:100,isoMax:102400,sensorMM:'26.2 × 13.8 mm',res:'4K (오버샘플 5.9K)',maxFps:'120 (4K) / 180 (2K)',ana:'없음',media:'SD UHS-II (듀얼)',shutter:'롤링',dr:'16 stop (DGO)',codec:'Cinema RAW Light / XF-AVC'}}
+];
+// Brand → Series → lenses.  fl = focal lengths (mm), T = max aperture, type: prime|zoom|ana
+const PRESET_LENS_DB={
+  "ARRI":{
+    "Signature Prime":{T:1.8,type:'prime',fl:[12,15,18,21,25,29,35,40,47,58,75,95,125,150,200,280],meta:{mount:'LPL',ic:46,cover:'LF / FF',front:114},
+      perFL:{
+        12:{T:1.8,len:239,front:134,wt:2.8,cf:0.07},
+        15:{T:1.8,len:197,front:156,wt:2.8,cf:0.10},
+        18:{T:1.8,len:178,front:114,wt:2.0,cf:0.13},
+        21:{T:1.8,len:178,front:114,wt:1.9,cf:0.13},
+        25:{T:1.8,len:178,front:114,wt:1.9,cf:0.13},
+        29:{T:1.8,len:178,front:114,wt:1.8,cf:0.13},
+        35:{T:1.8,len:178,front:114,wt:1.7,cf:0.13},
+        40:{T:1.8,len:178,front:114,wt:1.8,cf:0.13},
+        47:{T:1.8,len:178,front:114,wt:1.8,cf:0.23},
+        58:{T:1.8,len:178,front:114,wt:2.0,cf:0.23},
+        75:{T:1.8,len:178,front:114,wt:1.9,cf:0.43},
+        95:{T:1.8,len:178,front:114,wt:1.9,cf:0.63},
+        125:{T:1.8,len:178,front:114,wt:2.3,cf:0.78},
+        150:{T:1.8,len:208,front:114,wt:3.25,cf:1.25},
+        200:{T:2.5,len:218,front:114,wt:3.1,cf:1.54},
+        280:{T:2.8,len:278,front:134,wt:4.3,cf:2.18}
+      }},
+    "Master Prime":{T:1.3,type:'prime',fl:[12,14,16,18,21,25,27,32,35,40,50,65,75,100,135,150],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:114},
+      perFL:{
+        12:{T:1.3,len:212,front:114,wt:2.4,cf:0.35},
+        14:{T:1.3,len:179,front:114,wt:2.1,cf:0.35},
+        16:{T:1.3,len:179,front:114,wt:2.1,cf:0.30},
+        18:{T:1.3,len:179,front:114,wt:2.1,cf:0.35},
+        21:{T:1.3,len:179,front:114,wt:2.1,cf:0.40},
+        25:{T:1.3,len:179,front:114,wt:2.2,cf:0.30},
+        27:{T:1.3,len:179,front:114,wt:2.2,cf:0.35},
+        32:{T:1.3,len:179,front:114,wt:2.2,cf:0.35},
+        35:{T:1.3,len:179,front:114,wt:2.3,cf:0.35},
+        40:{T:1.3,len:179,front:114,wt:2.4,cf:0.40},
+        50:{T:1.3,len:179,front:114,wt:2.4,cf:0.45},
+        65:{T:1.3,len:179,front:114,wt:2.6,cf:0.65},
+        75:{T:1.3,len:179,front:114,wt:2.6,cf:0.70},
+        100:{T:1.3,len:179,front:114,wt:2.8,cf:1.00},
+        135:{T:1.3,len:206,front:114,wt:3.5,cf:1.30},
+        150:{T:1.3,len:206,front:114,wt:3.6,cf:1.50}
+      }},
+    "Ultra Prime":{T:1.9,type:'prime',fl:[8,10,12,14,16,20,24,28,32,40,50,65,85,100,135,180],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:95},
+      perFL:{
+        8:{T:2.8,len:130,front:95,wt:1.2,cf:0.35},
+        10:{T:2.1,len:115,front:95,wt:1.0,cf:0.35},
+        12:{T:2.0,len:140,front:95,wt:1.1,cf:0.30},
+        14:{T:1.9,len:112,front:95,wt:1.0,cf:0.22},
+        16:{T:1.9,len:94,front:95,wt:0.9,cf:0.25},
+        20:{T:1.9,len:94,front:95,wt:0.9,cf:0.24},
+        24:{T:1.9,len:94,front:95,wt:0.9,cf:0.30},
+        28:{T:1.9,len:94,front:95,wt:0.9,cf:0.26},
+        32:{T:1.9,len:94,front:95,wt:0.9,cf:0.35},
+        40:{T:1.9,len:94,front:95,wt:0.9,cf:0.38},
+        50:{T:1.9,len:94,front:95,wt:0.9,cf:0.60},
+        65:{T:1.9,len:94,front:95,wt:1.0,cf:0.65},
+        85:{T:1.9,len:103,front:95,wt:1.1,cf:0.95},
+        100:{T:1.9,len:103,front:95,wt:1.2,cf:1.00},
+        135:{T:1.9,len:135,front:95,wt:1.5,cf:1.50},
+        180:{T:1.9,len:175,front:95,wt:2.1,cf:2.00}
+      }},
+    "Master Macro 100":{T:2.0,type:'prime',fl:[100],meta:{mount:'PL',ic:31.4,cover:'Super 35',front:114}},
+    "Signature Zoom 16-32":{T:2.8,type:'zoom',fl:[16,32],meta:{mount:'LPL',ic:46,cover:'LF / FF',front:114,zoomx:'2x',wt:2.8,len:243,cf:0.65}},
+    "Signature Zoom 45-135":{T:2.8,type:'zoom',fl:[45,135],meta:{mount:'LPL',ic:46,cover:'LF / FF',front:114,zoomx:'3x',wt:2.6,len:243,cf:0.95}},
+    "Signature Zoom 65-300":{T:2.8,type:'zoom',fl:[65,300],meta:{mount:'LPL',ic:46,cover:'LF / FF',front:114,zoomx:'4.6x',wt:4.7,len:340,cf:1.55}},
+    "Alura Zoom 18-80":{T:2.6,type:'zoom',fl:[18,80],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:114,zoomx:'4.4x',wt:2.7,len:236,cf:0.70}},
+    "Alura Zoom 45-250":{T:2.6,type:'zoom',fl:[45,250],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:134,zoomx:'5.6x',wt:5.3,len:359,cf:1.20}},
+    "Master Anamorphic":{T:1.9,type:'ana',fl:[28,35,40,50,60,75,100,135,180],meta:{mount:'PL',ic:'31.4 (2x)',cover:'Super 35 (2x squeeze)',front:114},
+      perFL:{
+        28:{T:1.9,len:209,front:114,wt:2.6,cf:0.62},
+        35:{T:1.9,len:209,front:114,wt:2.6,cf:0.65},
+        40:{T:1.9,len:209,front:114,wt:2.6,cf:0.75},
+        50:{T:1.9,len:209,front:114,wt:2.6,cf:0.75},
+        60:{T:1.9,len:209,front:114,wt:2.6,cf:0.85},
+        75:{T:1.9,len:209,front:114,wt:2.7,cf:0.92},
+        100:{T:1.9,len:209,front:114,wt:2.8,cf:1.20},
+        135:{T:1.9,len:230,front:114,wt:3.3,cf:1.50},
+        180:{T:1.9,len:260,front:114,wt:3.9,cf:2.00}
+      }}
+  },
+  "Cooke":{
+    "S8/i FF":{T:1.4,type:'prime',fl:[18,25,32,40,50,75,100,135],meta:{mount:'PL / LPL',ic:46.3,cover:'FF+ / LF',front:104},
+      perFL:{
+        18:{T:1.4,len:155,front:104,wt:2.6,cf:0.30},
+        25:{T:1.4,len:140,front:104,wt:2.2,cf:0.25},
+        32:{T:1.4,len:140,front:104,wt:2.1,cf:0.30},
+        40:{T:1.4,len:140,front:104,wt:2.1,cf:0.30},
+        50:{T:1.4,len:140,front:104,wt:2.1,cf:0.35},
+        75:{T:1.4,len:140,front:104,wt:2.4,cf:0.45},
+        100:{T:1.4,len:155,front:104,wt:2.8,cf:0.65},
+        135:{T:1.4,len:175,front:104,wt:3.18,cf:0.85}
+      }},
+    "S7/i FF":{T:2.0,type:'prime',fl:[16,18,25,32,40,50,75,100,135,180],meta:{mount:'PL / LPL',ic:46.31,cover:'FF+ / LF',front:110},
+      perFL:{
+        16:{T:2.0,len:148,front:110,wt:3.0,cf:0.40},
+        18:{T:2.0,len:148,front:110,wt:3.0,cf:0.40},
+        25:{T:2.0,len:148,front:110,wt:3.0,cf:0.35},
+        32:{T:2.0,len:148,front:110,wt:3.1,cf:0.35},
+        40:{T:2.0,len:148,front:110,wt:3.1,cf:0.35},
+        50:{T:2.0,len:148,front:110,wt:3.2,cf:0.35},
+        75:{T:2.0,len:148,front:110,wt:3.3,cf:0.45},
+        100:{T:2.0,len:148,front:110,wt:3.5,cf:0.50},
+        135:{T:2.0,len:165,front:110,wt:3.7,cf:0.475},
+        180:{T:2.8,len:210,front:110,wt:4.0,cf:0.70}
+      }},
+    "S4/i":{T:2.0,type:'prime',fl:[12,14,16,18,21,25,27,32,35,40,50,65,75,100,135,150,180],meta:{mount:'PL',ic:31.4,cover:'Super 35',front:110},
+      perFL:{
+        12:{T:2.0,len:135,front:110,wt:1.95,cf:0.23},
+        14:{T:2.0,len:127,front:110,wt:1.8,cf:0.20},
+        16:{T:2.0,len:127,front:110,wt:1.7,cf:0.20},
+        18:{T:2.0,len:127,front:110,wt:1.7,cf:0.20},
+        21:{T:2.0,len:127,front:110,wt:1.7,cf:0.23},
+        25:{T:2.0,len:127,front:110,wt:1.7,cf:0.25},
+        27:{T:2.0,len:127,front:110,wt:1.7,cf:0.27},
+        32:{T:2.0,len:127,front:110,wt:1.7,cf:0.30},
+        35:{T:2.0,len:127,front:110,wt:1.7,cf:0.35},
+        40:{T:2.0,len:127,front:110,wt:1.75,cf:0.38},
+        50:{T:2.0,len:127,front:110,wt:1.75,cf:0.45},
+        65:{T:2.0,len:127,front:110,wt:1.8,cf:0.65},
+        75:{T:2.0,len:127,front:110,wt:1.85,cf:0.75},
+        100:{T:2.0,len:127,front:110,wt:1.95,cf:0.90},
+        135:{T:2.0,len:153,front:110,wt:2.5,cf:1.10},
+        150:{T:2.0,len:153,front:110,wt:2.5,cf:1.30},
+        180:{T:2.0,len:178,front:110,wt:2.9,cf:1.75}
+      }},
+    "5/i":{T:1.4,type:'prime',fl:[18,25,32,40,50,65,75,100,135],meta:{mount:'PL (/i)',ic:31.4,cover:'Super 35',front:110},
+      perFL:{
+        18:{T:1.4,len:135,front:110,wt:2.0,cf:0.25},
+        25:{T:1.4,len:128,front:110,wt:1.9,cf:0.25},
+        32:{T:1.4,len:128,front:110,wt:1.9,cf:0.30},
+        40:{T:1.4,len:128,front:110,wt:1.9,cf:0.38},
+        50:{T:1.4,len:128,front:110,wt:1.95,cf:0.45},
+        65:{T:1.4,len:128,front:110,wt:2.0,cf:0.68},
+        75:{T:1.4,len:128,front:110,wt:2.0,cf:0.79},
+        100:{T:1.4,len:128,front:110,wt:2.1,cf:0.91},
+        135:{T:1.4,len:155,front:110,wt:2.6,cf:1.10}
+      }},
+    "Panchro/i Classic":{T:2.2,type:'prime',fl:[18,25,32,40,50,65,75,100,135],meta:{mount:'PL (/i)',ic:34,cover:'Super 35 / U35',front:87},
+      perFL:{
+        18:{T:2.2,len:114,front:87,wt:1.3,cf:0.25},
+        25:{T:2.2,len:110,front:87,wt:1.2,cf:0.25},
+        32:{T:2.2,len:110,front:87,wt:1.2,cf:0.30},
+        40:{T:2.2,len:110,front:87,wt:1.2,cf:0.38},
+        50:{T:2.2,len:110,front:87,wt:1.25,cf:0.45},
+        65:{T:2.4,len:110,front:87,wt:1.3,cf:0.68},
+        75:{T:2.5,len:110,front:87,wt:1.35,cf:0.79},
+        100:{T:2.8,len:110,front:87,wt:1.4,cf:0.91},
+        135:{T:2.8,len:130,front:87,wt:1.7,cf:1.10}
+      }},
+    "Speed Panchro":{T:2.2,type:'prime',fl:[18,25,32,40,50,75,100],meta:{mount:'PL (리하우징)',ic:31.4,cover:'Super 35',front:110},
+      perFL:{
+        18:{T:2.2,len:110,front:110,wt:1.3,cf:0.30},
+        25:{T:2.0,len:110,front:110,wt:1.2,cf:0.25},
+        32:{T:2.0,len:110,front:110,wt:1.2,cf:0.30},
+        40:{T:2.3,len:110,front:110,wt:1.2,cf:0.35},
+        50:{T:2.0,len:110,front:110,wt:1.2,cf:0.40},
+        75:{T:2.5,len:110,front:110,wt:1.3,cf:0.70},
+        100:{T:2.8,len:110,front:110,wt:1.4,cf:0.90}
+      }},
+    "Anamorphic/i":{T:2.3,type:'ana',fl:[25,32,40,50,65,75,100,135,180,300],meta:{mount:'PL (/i)',ic:'33.54 (2x)',cover:'Super 35 (2x squeeze)',front:110},
+      perFL:{
+        25:{T:2.3,len:158,front:136,wt:2.7,cf:0.69},
+        32:{T:2.3,len:158,front:110,wt:2.6,cf:0.64},
+        40:{T:2.3,len:158,front:110,wt:2.6,cf:0.69},
+        50:{T:2.3,len:158,front:110,wt:2.7,cf:0.74},
+        65:{T:2.6,len:158,front:136,wt:2.9,cf:0.18},
+        75:{T:2.3,len:158,front:110,wt:2.7,cf:0.84},
+        100:{T:2.3,len:158,front:110,wt:2.8,cf:0.97},
+        135:{T:2.3,len:175,front:110,wt:3.2,cf:1.17},
+        180:{T:2.8,len:210,front:110,wt:3.8,cf:1.42},
+        300:{T:4.0,len:300,front:136,wt:5.5,cf:2.30}
+      }},
+    "Anamorphic/i SF":{T:2.3,type:'ana',fl:[32,40,50,75,100,135],meta:{mount:'PL (/i)',ic:'33.54 (2x)',cover:'Super 35 (2x squeeze)',front:110},
+      perFL:{
+        32:{T:2.3,len:158,front:110,wt:2.6,cf:0.64},
+        40:{T:2.3,len:158,front:110,wt:2.6,cf:0.69},
+        50:{T:2.3,len:158,front:110,wt:2.7,cf:0.74},
+        75:{T:2.3,len:158,front:110,wt:2.7,cf:0.84},
+        100:{T:2.3,len:158,front:110,wt:2.8,cf:0.97},
+        135:{T:2.3,len:175,front:110,wt:3.2,cf:1.17}
+      }},
+    "Varotal/i 30-95":{T:2.9,type:'zoom',fl:[30,95],meta:{mount:'PL / LPL',ic:46.31,cover:'FF / LF',front:110,zoomx:'3.2x',wt:3.3,len:243,cf:0.66}}
+  },
+  "Zeiss":{
+    "Supreme Prime":{T:1.5,type:'prime',fl:[15,18,21,25,29,35,40,50,65,85,100,135,150,200],meta:{mount:'PL / LPL / E',ic:46.3,cover:'FF / LF (FF+)',front:95},
+      perFL:{
+        15:{T:1.8,len:127,front:114,wt:1.6,cf:0.27},
+        18:{T:1.5,len:118,front:95,wt:1.5,cf:0.30},
+        21:{T:1.5,len:118,front:95,wt:1.45,cf:0.26},
+        25:{T:1.5,len:118,front:95,wt:1.42,cf:0.25},
+        29:{T:1.5,len:118,front:95,wt:1.61,cf:0.33},
+        35:{T:1.5,len:118,front:95,wt:1.5,cf:0.32},
+        40:{T:1.5,len:118,front:95,wt:1.5,cf:0.45},
+        50:{T:1.5,len:118,front:95,wt:1.22,cf:0.45},
+        65:{T:1.5,len:118,front:95,wt:1.5,cf:0.61},
+        85:{T:1.5,len:118,front:95,wt:1.42,cf:0.84},
+        100:{T:1.5,len:131,front:95,wt:1.8,cf:1.14},
+        135:{T:1.5,len:153,front:114,wt:2.3,cf:1.35},
+        150:{T:2.8,len:153,front:114,wt:2.4,cf:1.45},
+        200:{T:2.8,len:218,front:114,wt:3.2,cf:1.90}
+      }},
+    "Supreme Prime Radiance":{T:1.5,type:'prime',fl:[18,21,25,29,35,40,50,65,85,100,135],meta:{mount:'PL / LPL',ic:46.3,cover:'FF / LF (FF+)',front:95},
+      perFL:{
+        18:{T:1.5,len:118,front:95,wt:1.5,cf:0.30},
+        21:{T:1.5,len:118,front:95,wt:1.45,cf:0.26},
+        25:{T:1.5,len:118,front:95,wt:1.42,cf:0.25},
+        29:{T:1.5,len:118,front:95,wt:1.61,cf:0.33},
+        35:{T:1.5,len:118,front:95,wt:1.5,cf:0.32},
+        40:{T:1.5,len:118,front:95,wt:1.5,cf:0.45},
+        50:{T:1.5,len:118,front:95,wt:1.22,cf:0.45},
+        65:{T:1.5,len:118,front:95,wt:1.5,cf:0.61},
+        85:{T:1.5,len:118,front:95,wt:1.42,cf:0.84},
+        100:{T:1.5,len:131,front:95,wt:1.8,cf:1.14},
+        135:{T:1.5,len:153,front:114,wt:2.3,cf:1.35}
+      }},
+    "Master Prime":{T:1.3,type:'prime',fl:[12,14,16,18,21,25,27,32,35,40,50,65,75,100,135,150],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:114},
+      perFL:{
+        12:{T:1.3,len:212,front:114,wt:2.4,cf:0.35},14:{T:1.3,len:179,front:114,wt:2.1,cf:0.35},
+        16:{T:1.3,len:179,front:114,wt:2.1,cf:0.30},18:{T:1.3,len:179,front:114,wt:2.1,cf:0.35},
+        21:{T:1.3,len:179,front:114,wt:2.1,cf:0.40},25:{T:1.3,len:179,front:114,wt:2.2,cf:0.30},
+        27:{T:1.3,len:179,front:114,wt:2.2,cf:0.35},32:{T:1.3,len:179,front:114,wt:2.2,cf:0.35},
+        35:{T:1.3,len:179,front:114,wt:2.3,cf:0.35},40:{T:1.3,len:179,front:114,wt:2.4,cf:0.40},
+        50:{T:1.3,len:179,front:114,wt:2.4,cf:0.45},65:{T:1.3,len:179,front:114,wt:2.6,cf:0.65},
+        75:{T:1.3,len:179,front:114,wt:2.6,cf:0.70},100:{T:1.3,len:179,front:114,wt:2.8,cf:1.00},
+        135:{T:1.3,len:206,front:114,wt:3.5,cf:1.30},150:{T:1.3,len:206,front:114,wt:3.6,cf:1.50}
+      }},
+    "Ultra Prime":{T:1.9,type:'prime',fl:[16,20,24,28,32,40,50,65,85,100,135],meta:{mount:'PL (LDS)',ic:31.4,cover:'Super 35',front:95},
+      perFL:{
+        16:{T:1.9,len:94,front:95,wt:0.9,cf:0.25},20:{T:1.9,len:94,front:95,wt:0.9,cf:0.24},
+        24:{T:1.9,len:94,front:95,wt:0.9,cf:0.30},28:{T:1.9,len:94,front:95,wt:0.9,cf:0.26},
+        32:{T:1.9,len:94,front:95,wt:0.9,cf:0.35},40:{T:1.9,len:94,front:95,wt:0.9,cf:0.38},
+        50:{T:1.9,len:94,front:95,wt:0.9,cf:0.60},65:{T:1.9,len:94,front:95,wt:1.0,cf:0.65},
+        85:{T:1.9,len:103,front:95,wt:1.1,cf:0.95},100:{T:1.9,len:103,front:95,wt:1.2,cf:1.00},
+        135:{T:1.9,len:135,front:95,wt:1.5,cf:1.50}
+      }},
+    "CP.3 / CP.3 XD":{T:2.1,type:'prime',fl:[15,18,21,25,28,35,50,85,100,135],meta:{mount:'PL / EF / E / MFT',ic:43.3,cover:'Full Frame',front:95},
+      perFL:{
+        15:{T:2.9,len:96,front:114,wt:0.92,cf:0.30},18:{T:2.9,len:84,front:95,wt:0.72,cf:0.25},
+        21:{T:2.9,len:84,front:95,wt:0.72,cf:0.24},25:{T:2.1,len:84,front:95,wt:0.71,cf:0.26},
+        28:{T:2.1,len:84,front:95,wt:0.72,cf:0.29},35:{T:2.1,len:84,front:95,wt:0.71,cf:0.30},
+        50:{T:2.1,len:84,front:95,wt:0.68,cf:0.45},85:{T:2.1,len:84,front:95,wt:0.71,cf:1.00},
+        100:{T:2.1,len:103,front:95,wt:0.95,cf:0.70},135:{T:2.1,len:127,front:95,wt:1.1,cf:0.97}
+      }},
+    "CP.2":{T:2.1,type:'prime',fl:[15,18,21,25,28,35,50,85,100,135],meta:{mount:'PL / EF / E / F',ic:43.3,cover:'Full Frame',front:114},
+      perFL:{
+        15:{T:2.9,len:107,front:114,wt:0.97,cf:0.30},18:{T:3.6,len:96,front:114,wt:0.90,cf:0.30},
+        21:{T:2.9,len:96,front:114,wt:0.90,cf:0.24},25:{T:2.1,len:96,front:114,wt:0.92,cf:0.17},
+        28:{T:2.1,len:96,front:114,wt:0.94,cf:0.24},35:{T:2.1,len:96,front:114,wt:0.92,cf:0.30},
+        50:{T:2.1,len:96,front:114,wt:0.88,cf:0.45},85:{T:2.1,len:96,front:114,wt:0.96,cf:1.00},
+        100:{T:2.1,len:131,front:114,wt:1.3,cf:0.70},135:{T:2.1,len:153,front:114,wt:1.5,cf:1.00}
+      }},
+    "Compact Zoom CZ.2 28-80":{T:2.9,type:'zoom',fl:[28,80],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95,zoomx:'2.9x',wt:2.0,len:201,cf:0.83}},
+    "Compact Zoom CZ.2 70-200":{T:2.9,type:'zoom',fl:[70,200],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95,zoomx:'2.9x',wt:2.3,len:236,cf:1.52}},
+    "LWZ.3 21-100":{T:2.9,type:'zoom',fl:[21,100],meta:{mount:'PL / EF',ic:34,cover:'Super 35',front:114,zoomx:'4.8x',wt:2.0,len:200,cf:0.82}}
+  },
+  "Leitz / Leica":{
+    "Hektor":{T:2.1,type:'prime',fl:[18,25,35,50,73,100],meta:{mount:'E / RF / Z / L (스왑)',ic:47.8,cover:'Full Frame / VV',front:80},
+      perFL:{
+        18:{T:2.1,len:104,front:80,wt:0.95,cf:0.22},
+        25:{T:2.1,len:98,front:80,wt:0.68,cf:0.24},
+        35:{T:2.1,len:98,front:80,wt:0.70,cf:0.30},
+        50:{T:2.1,len:98,front:80,wt:0.72,cf:0.45},
+        73:{T:2.1,len:100,front:80,wt:0.82,cf:0.68},
+        100:{T:2.1,len:108,front:80,wt:0.95,cf:0.90}
+      }},
+    "Summilux-C":{T:1.4,type:'prime',fl:[16,18,21,25,29,35,40,50,65,75,100,135],meta:{mount:'PL (티타늄)',ic:34,cover:'Super 35',front:95},
+      perFL:{
+        16:{T:1.4,len:142,front:95,wt:1.72,cf:0.46},
+        18:{T:1.4,len:142,front:95,wt:1.7,cf:0.36},
+        21:{T:1.4,len:142,front:95,wt:1.65,cf:0.30},
+        25:{T:1.4,len:142,front:95,wt:1.65,cf:0.30},
+        29:{T:1.4,len:142,front:95,wt:1.65,cf:0.36},
+        35:{T:1.4,len:142,front:95,wt:1.63,cf:0.36},
+        40:{T:1.4,len:142,front:95,wt:1.65,cf:0.41},
+        50:{T:1.4,len:142,front:95,wt:1.7,cf:0.51},
+        65:{T:1.4,len:142,front:95,wt:1.75,cf:0.66},
+        75:{T:1.4,len:142,front:95,wt:1.78,cf:0.76},
+        100:{T:1.4,len:142,front:95,wt:1.8,cf:0.91},
+        135:{T:1.4,len:168,front:114,wt:2.1,cf:1.32}
+      }},
+    "Summicron-C":{T:2.0,type:'prime',fl:[15,18,21,25,29,35,40,50,75,100,135],meta:{mount:'PL (단종)',ic:36,cover:'Super 35+',front:95},
+      perFL:{
+        15:{T:2.0,len:120,front:95,wt:1.6,cf:0.30},
+        18:{T:2.0,len:101,front:95,wt:1.4,cf:0.36},
+        21:{T:2.0,len:101,front:95,wt:1.35,cf:0.30},
+        25:{T:2.0,len:101,front:95,wt:1.35,cf:0.30},
+        29:{T:2.0,len:101,front:95,wt:1.35,cf:0.36},
+        35:{T:2.0,len:101,front:95,wt:1.4,cf:0.36},
+        40:{T:2.0,len:101,front:95,wt:1.4,cf:0.41},
+        50:{T:2.0,len:101,front:95,wt:1.45,cf:0.51},
+        75:{T:2.0,len:101,front:95,wt:1.5,cf:0.76},
+        100:{T:2.0,len:101,front:95,wt:1.55,cf:0.91},
+        135:{T:2.0,len:127,front:95,wt:1.8,cf:1.32}
+      }},
+    "Thalia":{T:2.6,type:'prime',fl:[24,30,35,45,55,70,90,100,120,180],meta:{mount:'PL / LPL',ic:60,cover:'65 / LF / FF',front:114},
+      perFL:{
+        24:{T:3.6,len:140,front:114,wt:2.5,cf:0.35},
+        30:{T:2.6,len:140,front:114,wt:2.5,cf:0.35},
+        35:{T:2.6,len:140,front:114,wt:2.5,cf:0.35},
+        45:{T:2.6,len:140,front:114,wt:2.6,cf:0.45},
+        55:{T:2.6,len:140,front:114,wt:2.6,cf:0.50},
+        70:{T:2.6,len:140,front:114,wt:2.7,cf:0.65},
+        90:{T:2.2,len:140,front:114,wt:2.8,cf:0.85},
+        100:{T:2.6,len:140,front:114,wt:2.9,cf:0.95},
+        120:{T:3.0,len:150,front:114,wt:3.1,cf:1.10},
+        180:{T:3.2,len:175,front:114,wt:3.6,cf:1.70}
+      }},
+    "Leitz Prime":{T:1.8,type:'prime',fl:[18,21,25,29,35,40,50,65,75,100,135,180],meta:{mount:'LPL (PL/E 옵션)',ic:46.5,cover:'LF / FF',front:114},
+      perFL:{
+        18:{T:1.8,len:158,front:114,wt:2.7,cf:0.30},
+        21:{T:1.8,len:147,front:114,wt:2.4,cf:0.30},
+        25:{T:1.8,len:147,front:114,wt:2.4,cf:0.30},
+        29:{T:1.8,len:147,front:114,wt:2.4,cf:0.33},
+        35:{T:1.8,len:147,front:114,wt:2.4,cf:0.33},
+        40:{T:1.8,len:147,front:114,wt:2.5,cf:0.38},
+        50:{T:1.8,len:147,front:114,wt:2.5,cf:0.45},
+        65:{T:1.8,len:147,front:114,wt:2.6,cf:0.60},
+        75:{T:1.8,len:147,front:114,wt:2.7,cf:0.70},
+        100:{T:1.8,len:147,front:114,wt:2.8,cf:0.95},
+        135:{T:1.8,len:170,front:114,wt:3.3,cf:1.25},
+        180:{T:2.0,len:195,front:114,wt:3.8,cf:1.60}
+      }},
+    "Leitz Zoom 25-75":{T:2.8,type:'zoom',fl:[25,75],meta:{mount:'PL / LPL',ic:46.5,cover:'LF / FF',front:114,zoomx:'3x',wt:3.4,len:265,cf:0.72}},
+    "Leitz Zoom 55-125":{T:2.8,type:'zoom',fl:[55,125],meta:{mount:'PL / LPL',ic:46.5,cover:'LF / FF',front:114,zoomx:'2.3x',wt:3.4,len:265,cf:1.20}}
+  },
+  "DZOFilm":{
+    "Arcana Anamorphic":{T:2.1,type:'ana',fl:[32,45,75],meta:{mount:'PL',ic:'43.3 (1.5x)',cover:'Full Frame (1.5x squeeze)',front:80},
+      perFL:{
+        32:{T:2.1,len:80,front:80,wt:0.71,cf:0.48},
+        45:{T:2.1,len:80,front:80,wt:0.695,cf:0.53},
+        75:{T:2.1,len:80,front:80,wt:0.709,cf:0.78}
+      }},
+    "Arles FF/VV Prime":{T:1.4,type:'prime',fl:[18,25,35,50,75,100],meta:{mount:'PL / EF / LPL',ic:46.5,cover:'FF / VistaVision',front:95},
+      perFL:{
+        18:{T:1.4,len:121,front:95,wt:1.66,cf:0.29},
+        25:{T:1.4,len:121,front:95,wt:1.49,cf:0.28},
+        35:{T:1.4,len:121,front:95,wt:1.6,cf:0.33},
+        50:{T:1.4,len:121,front:95,wt:1.6,cf:0.45},
+        75:{T:1.4,len:121,front:95,wt:1.7,cf:0.70},
+        100:{T:1.4,len:121,front:95,wt:1.83,cf:0.95}
+      }},
+    "Arles Lustre":{T:1.6,type:'prime',fl:[25,35,50,75,100],meta:{mount:'PL / EF',ic:46.5,cover:'FF / VistaVision',front:95},
+      perFL:{
+        25:{T:1.6,len:121,front:95,wt:1.4,cf:0.30},
+        35:{T:1.6,len:121,front:95,wt:1.5,cf:0.33},
+        50:{T:1.6,len:121,front:95,wt:1.6,cf:0.45},
+        75:{T:1.6,len:121,front:95,wt:1.8,cf:0.70},
+        100:{T:1.6,len:121,front:95,wt:1.9,cf:0.95}
+      }},
+    "Vespid Prime":{T:2.1,type:'prime',fl:[16,21,25,35,40,50,75,90,100,125,150],meta:{mount:'PL / EF',ic:43.3,cover:'Full Frame',front:80},
+      perFL:{
+        16:{T:2.8,len:96,front:80,wt:0.78,cf:0.30},
+        21:{T:2.1,len:96,front:80,wt:0.92,cf:0.30},
+        25:{T:2.1,len:96,front:80,wt:0.90,cf:0.25},
+        35:{T:2.1,len:96,front:80,wt:0.85,cf:0.35},
+        40:{T:2.1,len:96,front:80,wt:0.85,cf:0.40},
+        50:{T:2.1,len:96,front:80,wt:0.80,cf:0.50},
+        75:{T:2.1,len:96,front:80,wt:0.85,cf:0.70},
+        90:{T:2.8,len:96,front:80,wt:0.95,cf:0.85,note:'macro'},
+        100:{T:2.1,len:96,front:80,wt:0.95,cf:0.95},
+        125:{T:2.1,len:120,front:80,wt:1.3,cf:1.15},
+        150:{T:2.1,len:120,front:80,wt:1.4,cf:1.45}
+      }},
+    "Pictor Zoom 20-55":{T:2.8,type:'zoom',fl:[20,55],meta:{mount:'PL / EF',ic:33.5,cover:'Super 35',front:95,zoomx:'2.75x',wt:1.5,len:202,cf:0.65}},
+    "Pictor Zoom 50-125":{T:2.8,type:'zoom',fl:[50,125],meta:{mount:'PL / EF',ic:33.5,cover:'Super 35',front:95,zoomx:'2.5x',wt:1.66,len:202,cf:0.95}},
+    "Catta FF Zoom 18-35":{T:2.9,type:'zoom',fl:[18,35],meta:{mount:'PL / EF / E / L',ic:46.5,cover:'Full Frame',front:114,zoomx:'1.94x',wt:1.6,len:188,cf:0.55}},
+    "Catta FF Zoom 35-80":{T:2.9,type:'zoom',fl:[35,80],meta:{mount:'PL / EF / E / L',ic:46.5,cover:'Full Frame',front:114,zoomx:'2.3x',wt:1.6,len:188,cf:0.65}}
+  },
+  "Canon":{
+    "Sumire Prime":{T:1.3,type:'prime',fl:[14,20,24,35,50,85,135],meta:{mount:'PL (→EF 교체)',ic:46.3,cover:'FF / S35',front:114},
+      perFL:{
+        14:{T:3.1,len:112,front:114,wt:1.2,cf:0.20},
+        20:{T:1.5,len:119,front:114,wt:1.2,cf:0.30},
+        24:{T:1.5,len:119,front:114,wt:1.2,cf:0.30},
+        35:{T:1.5,len:119,front:114,wt:1.1,cf:0.45},
+        50:{T:1.3,len:119,front:114,wt:1.1,cf:0.45},
+        85:{T:1.3,len:119,front:114,wt:1.3,cf:0.95},
+        135:{T:2.2,len:133,front:114,wt:1.4,cf:1.00}
+      }},
+    "CN-E Prime":{T:1.3,type:'prime',fl:[14,20,24,35,50,85,135],meta:{mount:'EF',ic:46.3,cover:'FF / S35',front:114},
+      perFL:{
+        14:{T:3.1,len:112,front:114,wt:1.2,cf:0.20},
+        20:{T:1.5,len:119,front:114,wt:1.2,cf:0.30},
+        24:{T:1.5,len:119,front:114,wt:1.2,cf:0.30},
+        35:{T:1.5,len:119,front:114,wt:1.1,cf:0.45},
+        50:{T:1.3,len:119,front:114,wt:1.1,cf:0.45},
+        85:{T:1.3,len:119,front:114,wt:1.3,cf:0.95},
+        135:{T:2.2,len:133,front:114,wt:1.4,cf:1.00}
+      }},
+    "K35":{T:1.4,type:'prime',fl:[18,24,35,55,85],meta:{mount:'PL / EF',ic:31.4,cover:'Super 35',front:'110 (리하우징)'},
+      perFL:{
+        18:{T:1.5,len:110,front:110,wt:1.5,cf:0.35},
+        24:{T:1.6,len:110,front:110,wt:1.4,cf:0.30},
+        35:{T:1.3,len:110,front:110,wt:1.4,cf:0.35},
+        55:{T:1.3,len:110,front:110,wt:1.5,cf:0.55},
+        85:{T:1.3,len:110,front:110,wt:1.6,cf:0.85}
+      }},
+    "CN-E Flex Zoom 20-50":{T:2.4,type:'zoom',fl:[20,50],meta:{mount:'PL / EF',ic:46.3,cover:'FF / S35',front:114,zoomx:'2.5x',wt:2.9,len:255,cf:0.60}},
+    "CN-E Flex Zoom 45-135":{T:2.4,type:'zoom',fl:[45,135],meta:{mount:'PL / EF',ic:46.3,cover:'FF / S35',front:114,zoomx:'3x',wt:2.9,len:255,cf:0.90}},
+    "CN7x17 Cine-Servo 17-120":{T:2.95,type:'zoom',fl:[17,120],meta:{mount:'PL / EF',ic:34,cover:'Super 35',front:114,zoomx:'7x',wt:2.9,len:269,cf:0.85}}
+  },
+  "Angenieux":{
+    "Optimo 15-40":{T:2.6,type:'zoom',fl:[15,40],meta:{mount:'PL (→PV/EF)',ic:31.4,cover:'Super 35',front:114,zoomx:'2.7x',wt:1.92,len:186,cf:0.60}},
+    "Optimo 28-76":{T:2.6,type:'zoom',fl:[28,76],meta:{mount:'PL (→PV/EF)',ic:31.4,cover:'Super 35',front:114,zoomx:'2.7x',wt:1.9,len:200,cf:0.60}},
+    "Optimo 45-120":{T:2.8,type:'zoom',fl:[45,120],meta:{mount:'PL (→PV/EF)',ic:31.4,cover:'Super 35',front:114,zoomx:'2.7x',wt:2.0,len:205,cf:0.85}},
+    "Optimo 17-80":{T:2.2,type:'zoom',fl:[17,80],meta:{mount:'PL',ic:31.4,cover:'Super 35',front:136,zoomx:'4.7x',wt:4.7,len:280,cf:0.80}},
+    "Optimo 24-290":{T:2.8,type:'zoom',fl:[24,290],meta:{mount:'PL',ic:31.4,cover:'Super 35',front:162,zoomx:'12x',wt:11.0,len:440,cf:1.22}},
+    "Optimo 25-250":{T:3.5,type:'zoom',fl:[25,250],meta:{mount:'PL',ic:31.4,cover:'Super 35',front:162,zoomx:'10x',wt:7.4,len:374,cf:1.22}},
+    "Optimo Ultra 12x 36-435":{T:4.2,type:'zoom',fl:[36,435],meta:{mount:'PL',ic:46,cover:'FF / U35 / S35 (스위치)',front:136,zoomx:'12x',wt:11.0,len:440,cf:1.24}},
+    "EZ-1 30-90 (FF)":{T:2.0,type:'zoom',fl:[30,90],meta:{mount:'PL / EF / E',ic:46,cover:'FF (리어 교체)',front:114,zoomx:'3x',wt:2.3,len:222,cf:0.68}},
+    "EZ-2 15-40 (FF)":{T:2.0,type:'zoom',fl:[15,40],meta:{mount:'PL / EF / E',ic:46,cover:'FF (리어 교체)',front:114,zoomx:'2.7x',wt:2.3,len:222,cf:0.66}},
+    "EZ-3 45-135 (FF)":{T:2.3,type:'zoom',fl:[45,135],meta:{mount:'PL / EF / E',ic:46,cover:'FF (리어 교체)',front:114,zoomx:'3x',wt:2.3,len:222,cf:0.95}},
+    "Optimo Prime":{T:1.8,type:'prime',fl:[18,21,24,28,32,40,50,60,75,100,135,200],meta:{mount:'PL / LPL',ic:46,cover:'FF / LF',front:114},
+      perFL:{
+        18:{T:1.8,len:152,front:114,wt:2.4,cf:0.32},
+        21:{T:1.8,len:152,front:114,wt:2.3,cf:0.30},
+        24:{T:1.8,len:152,front:114,wt:2.3,cf:0.30},
+        28:{T:1.8,len:152,front:114,wt:2.3,cf:0.33},
+        32:{T:1.8,len:152,front:114,wt:2.3,cf:0.35},
+        40:{T:1.8,len:152,front:114,wt:2.4,cf:0.40},
+        50:{T:1.8,len:152,front:114,wt:2.4,cf:0.45},
+        60:{T:1.8,len:152,front:114,wt:2.5,cf:0.55},
+        75:{T:1.8,len:152,front:114,wt:2.6,cf:0.70},
+        100:{T:1.8,len:152,front:114,wt:2.7,cf:0.95},
+        135:{T:1.8,len:170,front:114,wt:3.0,cf:1.20},
+        200:{T:2.0,len:210,front:114,wt:3.8,cf:1.70}
+      }}
+  },
+  "Atlas":{
+    "Orion Anamorphic":{T:2.0,type:'ana',fl:[25,32,40,50,65,80,100],meta:{mount:'PL / EF',ic:'31 (2x)',cover:'Super 35 (2x squeeze)',front:114},
+      perFL:{
+        25:{T:2.0,len:138,front:114,wt:1.9,cf:0.51},
+        32:{T:2.0,len:130,front:114,wt:2.09,cf:0.61},
+        40:{T:2.0,len:138,front:114,wt:2.40,cf:0.55},
+        50:{T:2.0,len:138,front:114,wt:2.31,cf:0.71},
+        65:{T:2.0,len:145,front:114,wt:2.5,cf:0.84},
+        80:{T:2.0,len:175,front:114,wt:3.1,cf:0.91},
+        100:{T:2.0,len:185,front:114,wt:3.3,cf:1.07}
+      }},
+    "Mercury Anamorphic FF":{T:2.2,type:'ana',fl:[36,42,54,72,95],meta:{mount:'PL / LPL',ic:'44 (1.5x)',cover:'FF / LF (1.5x squeeze)',front:114}},
+    "Mercury Prime":{T:1.4,type:'prime',fl:[25,32,40,50,65,80,100],meta:{mount:'PL / LPL',ic:43.3,cover:'Full Frame',front:114}}
+  },
+  "Blazar":{
+    "Apex 1.33x AF Anamorphic":{T:1.8,type:'ana',fl:[35,50],meta:{mount:'E / RF / L (AF)',ic:'S35 (1.33x)',cover:'Super 35 / APS-C (1.33x)',front:80},
+      perFL:{
+        35:{T:1.8,len:116,front:80,wt:0.723,cf:0.33},
+        50:{T:1.8,len:116,front:80,wt:0.717,cf:0.65}
+      }},
+    "Cato 2x Anamorphic":{T:2.0,type:'ana',fl:[40,55,85,125],meta:{mount:'PL / EF',ic:'43.3 (2x)',cover:'Full Frame (2x squeeze)',front:85},
+      perFL:{
+        40:{T:2.0,len:110,front:95,wt:0.898,cf:0.65},
+        55:{T:2.0,len:114,front:85,wt:0.95,cf:0.75},
+        85:{T:2.8,len:124,front:85,wt:0.98,cf:0.95},
+        125:{T:4.0,len:134,front:85,wt:1.02,cf:1.30}
+      }},
+    "Mantis 1.33x Anamorphic":{T:2.0,type:'ana',fl:[25,35,50,75,100],meta:{mount:'PL / E / EF / RF / L / Z',ic:'43.3 (1.33x)',cover:'Full Frame (1.33x)',front:80},
+      perFL:{
+        25:{T:2.4,len:100,front:80,wt:0.65,cf:0.38},
+        35:{T:2.0,len:100,front:80,wt:0.70,cf:0.45},
+        50:{T:2.0,len:100,front:80,wt:0.72,cf:0.50},
+        75:{T:2.0,len:105,front:80,wt:0.76,cf:0.70},
+        100:{T:2.4,len:110,front:80,wt:0.79,cf:0.90}
+      }},
+    "Remus 1.5x Anamorphic":{T:2.0,type:'ana',fl:[33,45,50,65,85,100,125],meta:{mount:'PL / EF',ic:'43.3 (1.5x)',cover:'Full Frame (1.5x squeeze)',front:80},
+      perFL:{
+        33:{T:1.8,len:90,front:80,wt:0.70,cf:0.60},
+        45:{T:2.0,len:90,front:80,wt:0.72,cf:0.68},
+        50:{T:2.0,len:95,front:80,wt:0.75,cf:0.65},
+        65:{T:2.0,len:100,front:80,wt:0.782,cf:0.69},
+        85:{T:2.8,len:110,front:80,wt:0.78,cf:0.85},
+        100:{T:2.8,len:120,front:80,wt:0.788,cf:0.71},
+        125:{T:2.8,len:125,front:80,wt:0.85,cf:1.10}
+      }},
+    "Remus-M 1.5x Anamorphic":{T:2.0,type:'ana',fl:[33,50,65,85,125],meta:{mount:'E / RF / L',ic:'43.3 (1.5x)',cover:'Full Frame (1.5x squeeze)',front:80},
+      perFL:{
+        33:{T:1.8,len:90,front:80,wt:0.70,cf:0.60},
+        50:{T:2.0,len:95,front:80,wt:0.73,cf:0.65},
+        65:{T:2.0,len:100,front:80,wt:0.76,cf:0.69},
+        85:{T:2.8,len:110,front:80,wt:0.76,cf:0.85},
+        125:{T:2.8,len:125,front:80,wt:0.83,cf:1.10}
+      }}
+  },
+  "Sigma":{
+    "Cine FF High Speed Prime":{T:1.5,type:'prime',fl:[14,20,24,28,35,40,50,65,85,105,135],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95},
+      perFL:{
+        14:{T:2.0,len:140,front:'95 (→162)',wt:1.17,cf:0.27},
+        20:{T:1.5,len:116,front:95,wt:0.94,cf:0.23},
+        24:{T:1.5,len:116,front:95,wt:0.93,cf:0.25},
+        28:{T:1.5,len:116,front:95,wt:0.96,cf:0.30},
+        35:{T:1.5,len:116,front:95,wt:1.0,cf:0.30},
+        40:{T:1.5,len:122,front:95,wt:1.13,cf:0.40},
+        50:{T:1.5,len:116,front:95,wt:1.0,cf:0.48},
+        65:{T:1.5,len:122,front:95,wt:1.1,cf:0.55},
+        85:{T:1.5,len:126,front:95,wt:1.2,cf:0.84},
+        105:{T:1.5,len:131,front:95,wt:1.4,cf:1.00},
+        135:{T:1.8,len:131,front:95,wt:1.4,cf:1.25}
+      }},
+    "Cine FF Classic Prime":{T:2.5,type:'prime',fl:[20,24,28,35,40,50,85,105,135],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95},
+      perFL:{
+        20:{T:2.5,len:116,front:95,wt:1.0,cf:0.23},
+        24:{T:2.5,len:116,front:95,wt:1.0,cf:0.25},
+        28:{T:2.5,len:116,front:95,wt:1.0,cf:0.30},
+        35:{T:2.5,len:116,front:95,wt:1.05,cf:0.30},
+        40:{T:2.5,len:122,front:95,wt:1.15,cf:0.40},
+        50:{T:2.5,len:116,front:95,wt:1.05,cf:0.48},
+        85:{T:2.5,len:126,front:95,wt:1.25,cf:0.84},
+        105:{T:2.5,len:131,front:95,wt:1.45,cf:1.00},
+        135:{T:2.5,len:131,front:95,wt:1.45,cf:1.25}
+      }},
+    "Cine Zoom 18-35":{T:2.0,type:'zoom',fl:[18,35],meta:{mount:'PL / EF / E',ic:28.4,cover:'Super 35',front:95,zoomx:'1.9x',wt:1.5,len:160,cf:0.28}},
+    "Cine Zoom 50-100":{T:2.0,type:'zoom',fl:[50,100],meta:{mount:'PL / EF / E',ic:28.4,cover:'Super 35',front:95,zoomx:'2x',wt:1.85,len:176,cf:0.95}},
+    "Cine FF Zoom 28-45":{T:2.0,type:'zoom',fl:[28,45],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95,zoomx:'1.6x',wt:1.9,len:157,cf:0.45}}
+  },
+  "Viltrox":{
+    "EPIC 1.33x Anamorphic":{T:2.0,type:'ana',fl:[18,21,25,29,35,40,50,65,75,100,135],meta:{mount:'PL / E / L / RF',ic:'43.3 (1.33x)',cover:'FF + ALEXA65 약 90% (1.33x)',front:95},
+      perFL:{
+        18:{T:2.8,len:133,front:95,wt:1.98,cf:0.55},
+        21:{T:2.4,len:133,front:95,wt:1.98,cf:0.60},
+        25:{T:2.0,len:133,front:95,wt:1.98,cf:0.70},
+        29:{T:2.0,len:133,front:95,wt:1.98,cf:0.75},
+        35:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        40:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        50:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        65:{T:2.0,len:133,front:95,wt:1.98,cf:0.90},
+        75:{T:2.0,len:133,front:95,wt:1.98,cf:0.99},
+        100:{T:2.0,len:133,front:95,wt:1.98,cf:1.20},
+        135:{T:2.0,len:133,front:95,wt:1.98,cf:1.50}
+      }},
+    "EPIC Memento (실버 플레어)":{T:2.0,type:'ana',fl:[25,35,50,65,75,100,135],meta:{mount:'PL / E / L / RF',ic:'43.3 (1.33x)',cover:'Full Frame (1.33x) · 실버 플레어',front:95},
+      perFL:{
+        25:{T:2.0,len:133,front:95,wt:1.98,cf:0.70},
+        35:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        50:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        65:{T:2.0,len:133,front:95,wt:1.98,cf:0.90},
+        75:{T:2.0,len:133,front:95,wt:1.98,cf:0.99},
+        100:{T:2.0,len:133,front:95,wt:1.98,cf:1.20},
+        135:{T:2.0,len:133,front:95,wt:1.98,cf:1.50}
+      }},
+    "EPIC Maestro (무플레어)":{T:2.0,type:'ana',fl:[25,35,50,65,75,100,135],meta:{mount:'PL / E / L / RF',ic:'43.3 (1.33x)',cover:'Full Frame (1.33x) · 플레어 억제',front:95},
+      perFL:{
+        25:{T:2.0,len:133,front:95,wt:1.98,cf:0.70},
+        35:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        50:{T:2.0,len:133,front:95,wt:1.98,cf:0.787},
+        65:{T:2.0,len:133,front:95,wt:1.98,cf:0.90},
+        75:{T:2.0,len:133,front:95,wt:1.98,cf:0.99},
+        100:{T:2.0,len:133,front:95,wt:1.98,cf:1.20},
+        135:{T:2.0,len:133,front:95,wt:1.98,cf:1.50}
+      }},
+    "Raze AF (DL 마운트)":{T:1.8,type:'prime',fl:[16,24,28,35,50,85],meta:{mount:'DJI DL (Ronin 4D / Inspire)',ic:43.3,cover:'Full Frame · AF + LiDAR 연동',front:85},
+      perFL:{
+        16:{T:1.8,len:92,front:85,wt:0.44,cf:0.25},
+        24:{T:1.8,len:78,front:70,wt:0.35,cf:0.24},
+        28:{T:1.8,len:78,front:70,wt:0.34,cf:0.26},
+        35:{T:1.8,len:78,front:70,wt:0.32,cf:0.30},
+        50:{T:1.8,len:78,front:70,wt:0.36,cf:0.45},
+        85:{T:1.8,len:90,front:81,wt:0.473,cf:0.80}
+      }},
+    "S Cine FF Prime":{T:2.0,type:'prime',fl:[20,25,35,50,75],meta:{mount:'E / L / PL',ic:43.2,cover:'Full Frame',front:80},
+      perFL:{
+        20:{T:2.0,len:101,front:80,wt:0.81,cf:0.25},
+        25:{T:2.0,len:101,front:80,wt:0.80,cf:0.25},
+        35:{T:2.0,len:101,front:80,wt:0.80,cf:0.30},
+        50:{T:2.0,len:101,front:80,wt:0.82,cf:0.45},
+        75:{T:2.0,len:101,front:80,wt:0.85,cf:0.70}
+      }}
+  }
+};
+// Build a flat lookup so existing logic (find by id) keeps working — built by rebuildEquipment()
+let LENSES=[];
+// Lights: brand → models.  lux1m at full spot/standard reflector, 100% dimmer.
+// type: 'led' | 'hmi'.  form (LED only): 'cob' | 'panel' | 'flex' | 'tube'
+const PRESET_LIGHT_DB={
+  "ARRI":[
+    {id:'skypanel-x21',name:'SkyPanel X21',lux1m:16602,cct:[1500,20000],beam:'soft 106° / hard 11°',type:'led',form:'panel'},
+    {id:'skypanel-x23',name:'SkyPanel X23',lux1m:49808,cct:[1500,20000],beam:'soft 106° / hard 11°',type:'led',form:'panel'},
+    {id:'orbiter-15',name:'Orbiter (15° optic)',lux1m:32500,cct:[2000,10000],beam:'15°',type:'led',form:'cob'},
+    {id:'orbiter-30',name:'Orbiter (30° optic)',lux1m:13000,cct:[2000,10000],beam:'30°',type:'led',form:'cob'},
+    {id:'skypanel-s30',name:'SkyPanel S30-C',lux1m:1383,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
+    {id:'skypanel-s60',name:'SkyPanel S60-C',lux1m:2255,cct:[2800,10000],beam:'soft 110°',type:'led',form:'panel'},
+    {id:'skypanel-s120',name:'SkyPanel S120-C',lux1m:4140,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
+    {id:'l7c',name:'L7-C Fresnel',lux1m:5000,cct:[2800,10000],beam:'15-50°',type:'led',form:'cob'}
+  ],
+  "Aputure":[
+    {id:'storm-xt52',name:'Electro Storm XT52',lux1m:153000,cct:[2700,10000],beam:'hyper reflector',type:'led',form:'cob'},
+    {id:'storm-xt26',name:'Electro Storm XT26',lux1m:96300,cct:[2700,6500],beam:'reflector',type:'led',form:'cob'},
+    {id:'storm-cs15',name:'Electro Storm CS15',lux1m:54000,cct:[2000,10000],beam:'reflector',type:'led',form:'cob'},
+    {id:'storm-1200x',name:'STORM 1200x',lux1m:99000,cct:[2500,10000],beam:'hyper reflector',type:'led',form:'cob'},
+    {id:'storm-1000c',name:'STORM 1000c',lux1m:36000,cct:[1800,20000],beam:'hyper reflector',type:'led',form:'cob'},
+    {id:'storm-400x',name:'STORM 400x',lux1m:36000,cct:[2500,10000],beam:'reflector',type:'led',form:'cob'},
+    {id:'storm-80c',name:'STORM 80c',lux1m:20185,cct:[1800,20000],beam:'point source',type:'led',form:'cob'},
+    {id:'600d',name:'LS 600d Pro',lux1m:76500,cct:[5600,5600],beam:'hyper reflector',type:'led',form:'cob'},
+    {id:'600x',name:'LS 600x Pro',lux1m:50490,cct:[2700,6500],beam:'hyper reflector',type:'led',form:'cob'},
+    {id:'1200d',name:'LS 1200d Pro',lux1m:99000,cct:[5600,5600],beam:'hyper reflector (med)',type:'led',form:'cob'},
+    {id:'300x',name:'LS 300x',lux1m:26140,cct:[2700,6500],beam:'reflector',type:'led',form:'cob'},
+    {id:'nova-p600c',name:'Nova P600c',lux1m:6200,cct:[2000,10000],beam:'panel',type:'led',form:'panel'},
+    {id:'infinibar-pb12',name:'Infinibar PB12',lux1m:1020,cct:[2000,10000],beam:'tube',type:'led',form:'tube'}
+  ],
+  "Nanlux":[
+    {id:'evoke-2400b',name:'Evoke 2400B',lux1m:377190,cct:[2700,6500],beam:'45° reflector',type:'led',form:'cob'},
+    {id:'evoke-1200',name:'Evoke 1200',lux1m:166140,cct:[5600,5600],beam:'45° reflector',type:'led',form:'cob'},
+    {id:'evoke-1200b',name:'Evoke 1200B',lux1m:166140,cct:[2700,6500],beam:'45° reflector',type:'led',form:'cob'},
+    {id:'evoke-900c',name:'Evoke 900C',lux1m:116460,cct:[1800,20000],beam:'45° reflector',type:'led',form:'cob'},
+    {id:'dyno-650c',name:'Dyno 650C',lux1m:6800,cct:[2000,20000],beam:'soft panel',type:'led',form:'panel'}
+  ],
+  "Creamsource":[
+    {id:'vortex8',name:'Vortex8',lux1m:73500,cct:[2200,15000],beam:'20° hard',type:'led',form:'panel'},
+    {id:'vortex4',name:'Vortex4',lux1m:36750,cct:[2200,15000],beam:'20° hard',type:'led',form:'panel'},
+    {id:'spacex',name:'SpaceX',lux1m:8800,cct:[2200,15000],beam:'soft',type:'led',form:'flex'}
+  ],
+  "Godox KNOWLED":[
+    {id:'mg2400bi',name:'KNOWLED MG2400Bi',lux1m:1400000,cct:[2800,6500],beam:'프레넬 (G마운트)',type:'led',form:'cob'},
+    {id:'mg1200bi',name:'KNOWLED MG1200Bi',lux1m:709200,cct:[2800,6500],beam:'프레넬 (G마운트)',type:'led',form:'cob'},
+    {id:'m600bi',name:'KNOWLED M600Bi',lux1m:157500,cct:[2800,6500],beam:'리플렉터 (Bowens)',type:'led',form:'cob'},
+    {id:'m600d',name:'KNOWLED M600D',lux1m:141300,cct:[5600,5600],beam:'리플렉터 (Bowens)',type:'led',form:'cob'},
+    {id:'mg1200r',name:'KNOWLED MG1200R (RGB)',lux1m:191700,cct:[1800,10000],beam:'45° 리플렉터 (G마운트)',type:'led',form:'cob'},
+    {id:'mg2400r',name:'KNOWLED MG2400R (RGB)',lux1m:378000,cct:[1800,10000],beam:'45° 리플렉터 (G마운트)',type:'led',form:'cob'},
+    {id:'m600r',name:'KNOWLED M600R (RGB)',lux1m:136000,cct:[1800,10000],beam:'리플렉터 (Bowens)',type:'led',form:'cob'},
+    {id:'f400r',name:'KNOWLED F400R 플렉시블 (RGB)',lux1m:13300,cct:[1800,10000],beam:'소프트 (61×122cm 매트)',type:'led',form:'flex'},
+    {id:'f800r',name:'KNOWLED F800R 플렉시블 (RGB)',lux1m:19000,cct:[1800,10000],beam:'소프트 (122×122cm 매트)',type:'led',form:'flex'},
+    {id:'ms60r',name:'KNOWLED MS60R (소형 RGB)',lux1m:11000,cct:[1800,10000],beam:'렌즈 리플렉터',type:'led',form:'cob'},
+    {id:'ms60bi',name:'KNOWLED MS60Bi (소형)',lux1m:17400,cct:[2800,6500],beam:'렌즈 리플렉터',type:'led',form:'cob'}
+  ],
+  "LiteGear":[
+    {id:'litemat-4',name:'LiteMat 4 Spectrum',lux1m:850,cct:[2200,6700],beam:'soft panel',type:'led',form:'flex'},
+    {id:'litemat-8',name:'LiteMat 8 Spectrum',lux1m:1600,cct:[2200,6700],beam:'soft panel',type:'led',form:'flex'},
+    {id:'auroris-x',name:'Auroris X (2024)',lux1m:2200,cct:[2000,10000],beam:'soft panel',type:'led',form:'flex'}
+  ],
+  "Astera":[
+    {id:'titan-tube',name:'Titan Tube',lux1m:280,cct:[1750,20000],beam:'tube',type:'led',form:'tube'},
+    {id:'helios-tube',name:'Helios Tube',lux1m:150,cct:[1750,20000],beam:'tube',type:'led',form:'tube'},
+    {id:'leo-fresnel',name:'Leo FreeStyle (2023)',lux1m:1450,cct:[1750,20000],beam:'fresnel',type:'led',form:'cob'}
+  ],
+  "amaran":[
+    {id:'amaran-f22c',name:'F22c (2x2 RGBWW Mat)',lux1m:6420,cct:[2500,7500],beam:'soft mat',type:'led',form:'flex'},
+    {id:'amaran-f21c',name:'F21c (2x1 RGBWW Mat)',lux1m:3660,cct:[2500,7500],beam:'soft mat',type:'led',form:'flex'}
+  ],
+  "HMI (기타)":[
+    {id:'joker800',name:'K5600 Joker 800 (PAR)',lux1m:67500,cct:[5600,5600],beam:'PAR med',type:'hmi'},
+    {id:'joker400',name:'K5600 Joker 400 (PAR)',lux1m:34000,cct:[5600,5600],beam:'PAR med',type:'hmi'},
+    {id:'joker1600',name:'K5600 Joker 1600 (PAR)',lux1m:135000,cct:[5600,5600],beam:'PAR med',type:'hmi'},
+    {id:'arri-m8',name:'ARRI M8 HMI',lux1m:34000,cct:[6000,6000],beam:'flood 49°',type:'hmi'},
+    {id:'arri-m18',name:'ARRI M18 HMI',lux1m:76000,cct:[6000,6000],beam:'flood 49°',type:'hmi'},
+    {id:'arri-m40',name:'ARRI M40 HMI',lux1m:170000,cct:[6000,6000],beam:'flood 49°',type:'hmi'},
+    {id:'arri-m90',name:'ARRI M90 HMI',lux1m:763000,cct:[6000,6000],beam:'flood 49°',type:'hmi'},
+    {id:'arri-d12',name:'ARRISUN 12 PAR',lux1m:160000,cct:[6000,6000],beam:'PAR med lens',type:'hmi'},
+    {id:'arri-d25',name:'ARRISUN 25/40 PAR',lux1m:340000,cct:[6000,6000],beam:'PAR med lens',type:'hmi'},
+    {id:'arri-x40',name:'ARRI X40 HMI Fresnel',lux1m:120000,cct:[6000,6000],beam:'18-54°',type:'hmi'},
+    {id:'arri-x60',name:'ARRI X60 HMI Fresnel',lux1m:200000,cct:[6000,6000],beam:'15-50°',type:'hmi'},
+    {id:'arri-compact125',name:'ARRI Compact 125 HMI',lux1m:12000,cct:[6000,6000],beam:'Fresnel med',type:'hmi'},
+    {id:'arri-compact575',name:'ARRI Compact 575 HMI',lux1m:48000,cct:[6000,6000],beam:'Fresnel med',type:'hmi'},
+    {id:'arri-compact1200',name:'ARRI Compact 1200 HMI',lux1m:100000,cct:[6000,6000],beam:'Fresnel med',type:'hmi'},
+    {id:'arri-compact2500',name:'ARRI Compact 2500/4000 HMI',lux1m:200000,cct:[6000,6000],beam:'Fresnel med',type:'hmi'},
+    {id:'arri-compact6000',name:'ARRI Compact 6000/12000 HMI',lux1m:480000,cct:[6000,6000],beam:'Fresnel med',type:'hmi'}
+  ]
+};
+
+// ===== Working equipment stores (presets + user additions) =====
+// User equipment persisted separately so presets always remain intact.
+let USER_EQ=JSON.parse(localStorage.getItem('sm_userEquip')||'null')||{cameras:[],lenses:[],lights:[]};
+function saveUserEq(){localStorage.setItem('sm_userEquip',JSON.stringify(USER_EQ));}
+
+// Mutable working copies consumed everywhere in the app.
+let CAMERAS=[];
+let LENS_DB={};
+let LIGHT_DB={};
+let LIGHTS=[];
+
+function deepCloneLensDB(src){
+  const o={};
+  for(const b in src){o[b]={};for(const s in src[b]){o[b][s]={...src[b][s],fl:[...src[b][s].fl]};}}
+  return o;
+}
+function rebuildEquipment(){
+  // cameras
+  CAMERAS=[...PRESET_CAMERAS, ...USER_EQ.cameras];
+  // lens DB (brand→series→{T,type,fl})
+  LENS_DB=deepCloneLensDB(PRESET_LENS_DB);
+  USER_EQ.lenses.forEach(L=>{
+    if(!LENS_DB[L.brand]) LENS_DB[L.brand]={};
+    LENS_DB[L.brand][L.series]={T:L.T,type:L.type,fl:[...L.fl],_user:true};
+  });
+  // flat LENSES
+  LENSES=[];
+  for(const brand in LENS_DB){
+    for(const series in LENS_DB[brand]){
+      const s=LENS_DB[brand][series];
+      s.fl.forEach(f=>{
+        LENSES.push({id:`${brand}|${series}|${f}`,brand,series,fl:f,fstop:s.T,type:s.type,
+          name:`${brand} ${series} ${f}mm T${s.T}`});
+      });
+    }
+  }
+  // light DB
+  LIGHT_DB={};
+  for(const b in PRESET_LIGHT_DB){LIGHT_DB[b]=PRESET_LIGHT_DB[b].map(L=>({...L}));}
+  USER_EQ.lights.forEach(L=>{
+    if(!LIGHT_DB[L.brand]) LIGHT_DB[L.brand]=[];
+    LIGHT_DB[L.brand].push({...L,_user:true});
+  });
+  // flat LIGHTS
+  LIGHTS=[];
+  for(const brand in LIGHT_DB){LIGHT_DB[brand].forEach(L=>{L.brand=brand;
+    if(L.watts===undefined) L.watts=WATTS[L.id] || estWatts(L);
+    LIGHTS.push(L);});}
+}
+// known max power draw (W). HMI watts = lamp wattage (ballast draw is higher; approx).
+const WATTS={
+  // ARRI LED
+  'skypanel-x21':1200,'skypanel-x23':800,'orbiter-15':400,'orbiter-30':400,
+  'skypanel-s30':480,'skypanel-s60':480,'skypanel-s120':960,'l7c':210,
+  // Aputure
+  'storm-xt52':5200,'storm-xt26':2600,'storm-cs15':1500,'storm-1200x':1440,
+  'storm-1000c':1200,'storm-400x':600,'storm-80c':100,'600d':720,'600x':720,
+  '1200d':1440,'300x':350,'nova-p600c':720,'infinibar-pb12':60,
+  // Nanlux
+  'evoke-2400b':2400,'evoke-1200':1430,'evoke-1200b':1430,'evoke-900c':940,'dyno-650c':780,
+  // Creamsource
+  'vortex8':650,'vortex4':325,'spacex':450,
+  // Godox KNOWLED
+  'mg2400bi':2900,'mg1200bi':1400,'m600bi':730,'m600d':740,'mg1200r':1500,'m600r':720,
+  'mg2400r':2650,'f400r':400,'f800r':800,'ms60r':60,'ms60bi':60,
+  // LiteGear / amaran
+  'litemat-4':450,'litemat-8':900,'auroris-x':600,'amaran-f22c':240,'amaran-f21c':100,
+  // Astera
+  'titan-tube':52,'helios-tube':32,'leo-fresnel':70,
+  // HMI (lamp wattage)
+  'joker400':400,'joker800':800,'joker1600':1600,
+  'arri-m8':800,'arri-m18':1800,'arri-m40':4000,'arri-m90':9000,
+  'arri-d12':1200,'arri-d25':2500,'arri-x40':4000,'arri-x60':6000,
+  'arri-compact125':125,'arri-compact575':575,'arri-compact1200':1200,
+  'arri-compact2500':2500,'arri-compact6000':6000
+};
+function estWatts(L){ // fallback estimate for user/unknown lights
+  if(L.type==='hmi') return 1200;
+  return Math.round(Math.max(50, L.lux1m/12)); // rough LED estimate
+}
+rebuildEquipment();
+
+// Accessories — multiply lux@1m by `mult`, and override/narrow beam.
+// "Hard" optics increase center lux; soft modifiers spread & reduce it.
+const ACCESSORIES=[
+  {id:'none',name:'기본 / 없음',name_en:'None / bare',mult:1.0},
+  {id:'spot',name:'스팟 리플렉터 (좁은 빔)',name_en:'Spot reflector',mult:2.6},
+  {id:'medium',name:'미디엄 리플렉터',name_en:'Medium reflector',mult:1.5},
+  {id:'wide',name:'와이드 리플렉터',name_en:'Wide reflector',mult:0.7},
+  {id:'dome',name:'라이트 돔 / 돔 미니',name_en:'Light Dome',mult:0.42},
+  {id:'softbox-s',name:'소프트박스 (소)',name_en:'Softbox (small)',mult:0.5},
+  {id:'softbox-l',name:'소프트박스 (대) + 그리드',name_en:'Softbox (large)+grid',mult:0.35},
+  {id:'lantern',name:'랜턴 (전방향)',name_en:'Lantern',mult:0.22},
+  {id:'fresnel',name:'프레넬 스팟',name_en:'Fresnel spot',mult:3.2}
+];
+
+// Lee diffusion / filters — stop = light loss in stops (transmission Y -> stops).
+const LEE_FILTERS=[
+  {id:'lee-none',name:'없음',name_en:'None',stop:0,Y:100},
+  {id:'lee-452',name:'452 Sixteenth White',name_en:'452 1/16 White',stop:0.2,Y:87},
+  {id:'lee-252',name:'252 Eighth White',name_en:'252 1/8 White',stop:0.3,Y:81},
+  {id:'lee-251',name:'251 Quarter White',name_en:'251 1/4 White',stop:0.5,Y:71},
+  {id:'lee-450',name:'450 Three Eighth White',name_en:'450 3/8 White',stop:0.65,Y:64},
+  {id:'lee-250',name:'250 Half White',name_en:'250 1/2 White',stop:0.75,Y:60},
+  {id:'lee-416',name:'416 Three Quarter White',name_en:'416 3/4 White',stop:1.0,Y:50},
+  {id:'lee-216',name:'216 White Diffusion',name_en:'216 Full White',stop:1.5,Y:36},
+  {id:'lee-400',name:'400 LEELux',name_en:'400 LEELux',stop:1.5,Y:36},
+  {id:'lee-430',name:'430 Grid Cloth',name_en:'430 Grid Cloth',stop:1.2,Y:44},
+  {id:'lee-410',name:'410 Opal Frost',name_en:'410 Opal Frost',stop:0.6,Y:66},
+  {id:'lee-228',name:'228 Brushed Silk',name_en:'228 Brushed Silk',stop:0.75,Y:60}
+];
+
+// ---- State ----
+let S=JSON.parse(localStorage.getItem('sm_state')||'null')||{
+  space:{preset:'sq3',w:3,d:3,h:2.7},
+  cam:null, lensBrand:null, lensSeries:null, lens:null, fstop:null,
+  shutter:48, fps:24,
+  light:null, lightType:null, lightForm:null, lightBrand:null, accessory:'none', filter:'lee-none',
+  l3d:{angle:45, height:2.0, beam:30, view:'3d'},
+  dist:2, dimmer:100, cct:5600,
+  view:'home',
+  open:1
+};
+function save(){localStorage.setItem('sm_state',JSON.stringify(S));}
+
+// ---- Multi-stack state (cameras[] & lights[]) ----
+let _uid=Date.now();
+function uid(){return 'x'+(++_uid);}
+function ensureStacks(){
+  if(!Array.isArray(S.cams)){
+    S.cams=[{uid:uid(), cam:S.cam||null, lensBrand:S.lensBrand||null, lensSeries:S.lensSeries||null,
+      lens:S.lens||null, fstop:S.fstop||null, shutter:S.shutter||48, fps:S.fps||24, label:'A-CAM'}];
+  }
+  // migrate: derive shutter angle from legacy denominator (default 180°)
+  S.cams.forEach(c=>{
+    if(typeof c.angle!=='number'||!isFinite(c.angle)||c.angle<=0){
+      const fps=c.fps||24, den=c.shutter||fps*2;
+      let a=denomToAngle(den,fps);
+      if(!isFinite(a)||a<=0) a=180;
+      c.angle=Math.round(a*10)/10;
+    }
+  });
+  if(!Array.isArray(S.lights)){
+    S.lights=[];
+    if(S.light){S.lights.push({uid:uid(), light:S.light, accessory:S.accessory||'none',
+      filter:S.filter||'lee-none', dist:S.dist||2, dimmer:S.dimmer||100, cct:S.cct||5600, label:'KEY',
+      az:S.l3d&&S.l3d.angle?S.l3d.angle:40, h:2.0, beam:30});}
+  }
+  // backfill 3D placement fields on older light entries
+  (S.lights||[]).forEach((e,i)=>{
+    if(e.az===undefined) e.az=[40,310,180,150,90,0][i]||((i*60)%360);
+    if(e.h===undefined) e.h=2.0;
+    if(e.beam===undefined) e.beam=30;
+  });
+  // transient UI filters for the light picker
+  if(!S.pick) S.pick={type:null, form:null, brand:null, forUid:null};
+  if(S.sel3d===undefined) S.sel3d=null; // selected light uid in 3D editor
+}
+ensureStacks();
+
+// ---- CORE CALC ----
+// Incident metering: E = (N^2 / t) * (C / ISO)... using illuminance form
+// Standard: lux = (N^2 * K) / (ISO * t)  with K=12.5 (incident constant ~ 250 reflective)
+// We use the ISO-3 incident relation: t = K*N^2/(ISO*E)  ->  E = K*N^2/(ISO*t)
+// Calibrated so that proper exposure lands 18% grey at 41 IRE.
+const K=12.5;
+const REFL=0.18;
+const T_STOPS=[1.0,1.4,2.0,2.8,4.0,5.6,8.0,11,16,22];
+// Reflected-meter equation (K=12.5) converted to incident illuminance on subject.
+// shutter angle → exposure time denominator:  t = angle/(360*fps)  =>  1/t = 360*fps/angle
+const SHUTTER_ANGLES=[11.25,22.5,45,72,90,144,172.8,180,270,360];
+function angleToDenom(angle,fps){return (360*fps)/angle;}      // e.g. 180° @24fps => 48  (1/48s)
+function denomToAngle(denom,fps){return (360*fps)/denom;}
+function shutterSecLabel(angle,fps){
+  const d=angleToDenom(angle,fps);
+  return '1/'+(d>=10?Math.round(d):d.toFixed(1))+'s';
+}
+// Luminance of an 18% grey lit by E lux:  L = E*REFL/pi
+// Reflected meter:  t = K*N^2/(ISO*L)  =>  E = (N^2 * K * pi) / (ISO * t * REFL)
+// shutter passed as denominator (e.g. 48 => 1/48 s)
+function requiredLux(N,iso,shutter){
+  const t=1/shutter;
+  return (N*N*K*Math.PI)/(iso*t*REFL);
+}
+// same, but from shutter angle + fps
+function requiredLuxAngle(N,iso,angle,fps){
+  return requiredLux(N,iso,angleToDenom(angle,fps));
+}
+
+function ndStops(label){ // internal ND nominal: assume user sets 0 unless chosen; here 0
+  return 0;
+}
+
+// IRE mapping per gamma. We work in stops relative to 18% grey (=0 stop => 41 IRE).
+function ireFromStops(stops,gamma){
+  // linear scene value relative to mid grey
+  const lin=0.18*Math.pow(2,stops);
+  let v; // normalized code 0..1
+  if(gamma==='slog3'){
+    // Sony S-Log3 official
+    const x=lin;
+    if(x>=0.01125000) v=(420 + Math.log10((x+0.01)/(0.18+0.01))*261.5)/1023;
+    else v=(x*(171.2102946929-95)/0.01125000+95)/1023;
+    return v*100*1.0888; // approx IRE (code/1023 *100) — 18% ->~41
+  }
+  if(gamma==='log3g10'){
+    const a=0.224282,b=155.975327,c=0.01;
+    const x=lin+c;
+    v=x<0?0: a*Math.log10(x*b+1);
+    return v*100; // 18% grey ~ 1/3 => ~33; rescale to 41 baseline below
+  }
+  if(gamma==='logc'||gamma==='clog'){
+    // ARRI LogC3 EI800 (Canon Log approximated with same shape)
+    const x=lin;
+    const cut=0.010591,a=5.555556,b=0.052272,c=0.247190,d=0.385537,e=5.367655,f=0.092809;
+    v=x>cut? c*Math.log10(a*x+b)+d : e*x+f;
+    return v*100;
+  }
+  return 41;
+}
+// normalize so each gamma reads 41 IRE at 0 stops
+const IRE_BASE={};
+['slog3','log3g10','logc','clog'].forEach(g=>{IRE_BASE[g]=ireFromStops(0,g)-41;});
+function IRE(stops,gamma){return Math.max(0,Math.min(110, ireFromStops(stops,gamma)-(IRE_BASE[gamma]||0)));}
+
+// ---- RENDER ----
+function el(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild;}
+function toast(msg){const x=document.getElementById('toast');x.textContent=msg;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1400);}
+
+function render(){
+  updateHeader();
+  if(S.view==='home') return renderHome();
+  if(S.view==='equip') return renderEquip();
+  if(S.view==='set3d') return renderSet3D();
+  return renderCalc();
+}
+function updateHeader(){
+  const back=document.getElementById('backBtn');
+  if(back) back.style.display = (S.view!=='home') ? 'flex' : 'none';
+  const sub=document.getElementById('headerSub');
+  if(sub){
+    sub.textContent = S.view==='calc' ? (LANG==='ko'?'노출 계산기':'Exposure Calculator')
+      : S.view==='equip' ? (LANG==='ko'?'장비 데이터베이스':'Equipment Database')
+      : S.view==='set3d' ? (LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D') : '';
+  }
+}
+function go(view){S.view=view;save();window.scrollTo(0,0);render();}
+
+function renderHome(){
+  const app=document.getElementById('app');
+  const cam=CAMERAS.find(c=>c.id===S.cam),lens=LENSES.find(l=>l.id===S.lens),light=LIGHTS.find(l=>l.id===S.light);
+  const hasProgress=cam||lens||light;
+  const progress=hasProgress?`
+    <div class="home-resume" onclick="go('calc')">
+      <div class="hr-label">${LANG==='ko'?'이어서 작업하기':'Resume session'}</div>
+      <div class="hr-row">
+        <span>${cam?cam.name:'—'}</span><span class="hr-dot">·</span>
+        <span>${lens?lens.series+' '+lens.fl+'mm':'—'}</span><span class="hr-dot">·</span>
+        <span>${light?light.name:'—'}</span>
+      </div>
+    </div>`:'';
+  app.innerHTML=`
+    <div class="home">
+      <div class="hero">
+        <div class="hero-logo">Shot<span class="dot">·</span>Master</div>
+        <div class="hero-tag">${LANG==='ko'?'촬영 노출·조명 계산 도구':'Cinematography Exposure & Lighting Toolkit'}</div>
+      </div>
+      ${progress}
+      <div class="tool-card primary" onclick="go('calc')">
+        <div class="tc-icon">📐</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'노출 계산기':'Exposure Calculator'}</div>
+          <div class="tc-desc">${LANG==='ko'?'공간 → 카메라 → 렌즈 → 라이트 → IRE까지 5단계로 적정 노출을 계산합니다.':'5-step flow: space → camera → lens → light → IRE.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="tool-card primary" onclick="go('set3d')">
+        <div class="tc-icon">🎬</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D'}</div>
+          <div class="tc-desc">${LANG==='ko'?'공간·라이트 배치와 빛 분포를 3D / 톱다운으로 시각화합니다.':'Visualize space, light placement & falloff in 3D / top-down.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="tool-card primary" onclick="go('equip')">
+        <div class="tc-icon">🗂️</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'장비 데이터베이스':'Equipment Database'}</div>
+          <div class="tc-desc">${LANG==='ko'?'카메라·렌즈·라이트를 직접 추가하면 계산기에서 바로 사용됩니다.':'Add cameras/lenses/lights — instantly usable in the calculator.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="home-stats">
+        <div class="hs"><div class="hs-n">${CAMERAS.length}</div><div class="hs-l">${LANG==='ko'?'카메라':'Cameras'}</div></div>
+        <div class="hs"><div class="hs-n">${LENSES.length}</div><div class="hs-l">${LANG==='ko'?'렌즈':'Lenses'}</div></div>
+        <div class="hs"><div class="hs-n">${LIGHTS.length}</div><div class="hs-l">${LANG==='ko'?'라이트':'Lights'}</div></div>
+        <div class="hs"><div class="hs-n">${LEE_FILTERS.length-1}</div><div class="hs-l">${LANG==='ko'?'필터':'Filters'}</div></div>
+      </div>
+    </div>`;
+}
+
+// ===== Equipment Database screen =====
+let EQ_TAB='camera'; // camera | lens | light
+let EQ_OPEN=false;   // is the "add" form expanded?
+let EQ_DETAIL=null;  // expanded equipment detail id
+let EQ_BRAND={};     // expanded brands: key `${tab}:${brand}` => true means EXPANDED (default collapsed)
+function renderEquip(){
+  const app=document.getElementById('app');
+  const ko=LANG==='ko';
+  const tabs=[['camera',ko?'카메라':'Cameras'],['lens',ko?'렌즈':'Lenses'],['light',ko?'라이트':'Lights']];
+  const tabBar=`<div class="pills" style="margin-bottom:16px">${
+    tabs.map(([k,l])=>`<div class="pill ${EQ_TAB===k?'sel':''}" onclick="setEqTab('${k}')">${l}</div>`).join('')}</div>`;
+  let body='';
+  if(EQ_TAB==='camera') body=eqCameras(ko);
+  else if(EQ_TAB==='lens') body=eqLenses(ko);
+  else body=eqLights(ko);
+  app.innerHTML=`<div class="home"><div style="padding:6px 2px 14px"><div style="font-size:22px;font-weight:800">${ko?'장비 데이터베이스':'Equipment Database'}</div>
+    <div style="font-size:13px;color:var(--txt2);margin-top:4px">${ko?'추가한 장비는 계산기 목록에 바로 나타납니다. 기본 장비는 그대로 유지됩니다.':'Added gear appears in the calculator instantly. Presets stay intact.'}</div></div>
+    ${tabBar}${body}</div>`;
+}
+function setEqTab(k){EQ_TAB=k;EQ_OPEN=false;render();}
+function toggleEqForm(){EQ_OPEN=!EQ_OPEN;render();}
+function toggleEqDetail(id){EQ_DETAIL=(EQ_DETAIL===id)?null:id;render();}
+function toggleBrand(tab,brand){const k=tab+':'+brand;EQ_BRAND[k]=!EQ_BRAND[k];render();}
+// collapsible brand section: header toggles, body hidden when collapsed
+function brandWrap(tab,brand,count,innerHtml){
+  const collapsed=!EQ_BRAND[tab+':'+brand];
+  const safe=brand.replace(/'/g,'');
+  return `<div class="eqbrand eqbrand-head ${collapsed?'collapsed':''}" onclick="toggleBrand('${tab}','${safe}')">
+    <span class="eqchev ${collapsed?'':'open'}" style="font-size:11px">▸</span>
+    <span>${brand}</span><span class="eqbrand-count">${count}</span></div>
+  <div class="eqlist" style="display:${collapsed?'none':'block'}">${innerHtml}</div>`;
+}
+// collapsible "add" form wrapper
+function eqFormWrap(title,inner){
+  const ko=LANG==='ko';
+  return `<div class="eqform">
+    <div class="eqform-head" onclick="toggleEqForm()">
+      <span class="eqform-title" style="margin:0">＋ ${title}</span>
+      <span class="eqform-chev ${EQ_OPEN?'open':''}">▸</span>
+    </div>
+    <div class="eqform-body" style="display:${EQ_OPEN?'block':'none'}">${inner}</div>
+  </div>`;
+}
+
+function eqList(items,renderRow){
+  if(!items.length) return `<p class="hint" style="margin:8px 0 16px">${LANG==='ko'?'추가된 사용자 장비가 없습니다.':'No user equipment yet.'}</p>`;
+  return `<div class="eqlist">${items.map(renderRow).join('')}</div>`;
+}
+function eqCameras(ko){
+  const rows=eqList(USER_EQ.cameras,c=>`
+    <div class="eqrow">
+      <div><div class="eqname">${c.name}</div><div class="eqsub">${c.sensor} · ISO ${c.baseISO} · ${c.gamma.toUpperCase()}</div></div>
+      <button class="eqdel" onclick="delCam('${c.id}')">✕</button>
+    </div>`);
+  return `
+  ${eqFormWrap(ko?'카메라 추가':'Add Camera', `
+    <label>${ko?'이름':'Name'}</label><input id="c_name" placeholder="e.g. Blackmagic PYXIS 6K">
+    <label>${ko?'센서 크기':'Sensor'}</label><input id="c_sensor" placeholder="Full Frame (36×24)">
+    <div class="row">
+      <div><label>${ko?'베이스 ISO':'Base ISO'}</label><input id="c_iso" type="number" value="800"></div>
+      <div><label>${ko?'내장 ND':'Internal ND'}</label><input id="c_nd" placeholder="none"></div>
+    </div>
+    <label>${ko?'감마 (IRE 계산용)':'Gamma (for IRE)'}</label>
+    <select id="c_gamma">
+      <option value="logc">ARRI LogC3</option>
+      <option value="slog3">Sony S-Log3</option>
+      <option value="log3g10">RED Log3G10</option>
+    </select>
+    <button class="btn-primary" onclick="addCam()">${ko?'추가':'Add'}</button>
+  `)}
+  <div class="eqsection-title">${ko?'내 카메라':'My Cameras'}</div>
+  ${rows}
+  <div class="eqsection-title" style="margin-top:22px">${ko?'기본 제공 카메라':'Built-in Cameras'}</div>
+  ${presetCamList()}`;
+}
+function presetCamList(){
+  const ko=LANG==='ko';
+  // group by leading brand word
+  const groups={};
+  PRESET_CAMERAS.forEach(c=>{const b=c.name.split(' ')[0];(groups[b]=groups[b]||[]).push(c);});
+  return Object.keys(groups).map(b=>{
+    const inner=groups[b].map(c=>{
+      const open=EQ_DETAIL===c.id;
+      return `<div class="eqrow preset eqclick" onclick="toggleEqDetail('${c.id}')">
+        <div style="flex:1"><div class="eqname">${c.name} <span class="eqchev ${open?'open':''}">▸</span></div>
+        <div class="eqsub">${c.sensor} · ISO ${c.baseISO} · ${c.gamma.toUpperCase()}</div>
+        ${open?camDetailHtml(c,ko):''}</div>
+      </div>`;
+    }).join('');
+    return brandWrap('camera',b,groups[b].length,inner);
+  }).join('');
+}
+function camDetailHtml(c,ko){
+  const d=c.d||{};
+  const rows=[
+    [ko?'마운트':'Mount', d.mount],
+    [ko?'센서 크기':'Sensor size', d.sensorMM],
+    [ko?'해상도':'Resolution', d.res],
+    [ko?'포맷':'Formats', d.formats],
+    [ko?'ISO 범위':'ISO range', (d.isoMin&&d.isoMax)?`${d.isoMin} – ${d.isoMax} (base ${c.baseISO})`:null],
+    [ko?'듀얼 베이스':'Dual base', d.dualISO],
+    [ko?'최대 프레임레이트':'Max frame rate', d.maxFps],
+    [ko?'다이내믹 레인지':'Dynamic range', d.dr],
+    [ko?'아나모픽 디스퀴즈':'Anamorphic desqueeze', d.ana],
+    [ko?'내장 ND':'Internal ND', c.nd],
+    [ko?'미디어 / 메모리':'Media / slot', d.media],
+    [ko?'셔터':'Shutter', d.shutter],
+    [ko?'코덱':'Codec', d.codec],
+    [ko?'감마':'Gamma', c.gamma.toUpperCase()]
+  ].filter(r=>r[1]);
+  return `<div class="eqdetail">${rows.map(([k,v])=>`<div class="eqdrow"><span class="eqdk">${k}</span><span class="eqdv">${v}</span></div>`).join('')}</div>`;
+}
+function eqLenses(ko){
+  const rows=eqList(USER_EQ.lenses,l=>`
+    <div class="eqrow">
+      <div><div class="eqname">${l.brand} ${l.series}</div><div class="eqsub">T${l.T} · ${l.type} · ${l.fl.join('/')}mm</div></div>
+      <button class="eqdel" onclick="delLens('${l.id}')">✕</button>
+    </div>`);
+  return `
+  ${eqFormWrap(ko?'렌즈 시리즈 추가':'Add Lens Series', `
+    <div class="row">
+      <div><label>${ko?'브랜드':'Brand'}</label><input id="l_brand" placeholder="Cooke"></div>
+      <div><label>${ko?'시리즈':'Series'}</label><input id="l_series" placeholder="S8/i"></div>
+    </div>
+    <div class="row">
+      <div><label>${ko?'최대 개방 (T)':'Max T'}</label><input id="l_T" type="number" step="0.1" value="2.0"></div>
+      <div><label>${ko?'타입':'Type'}</label><select id="l_type"><option value="prime">prime</option><option value="zoom">zoom</option><option value="ana">anamorphic</option></select></div>
+    </div>
+    <label>${ko?'초점거리 (쉼표로 구분, mm)':'Focal lengths (comma, mm)'}</label>
+    <input id="l_fl" placeholder="18, 25, 32, 40, 50, 75, 100">
+    <button class="btn-primary" onclick="addLens()">${ko?'추가':'Add'}</button>
+  `)}
+  <div class="eqsection-title">${ko?'내 렌즈':'My Lenses'}</div>
+  ${rows}
+  <div class="eqsection-title" style="margin-top:22px">${ko?'기본 제공 렌즈':'Built-in Lenses'}</div>
+  ${presetLensList()}`;
+}
+function presetLensList(){
+  const ko=LANG==='ko';
+  const lensRow=(b,se,d)=>{
+    const tag=d.type==='ana'?'⬭':(d.type==='zoom'?'⇄':'');
+    const range=d.type==='prime'?`${d.fl.length}${ko?'개':' lenses'} (${d.fl[0]}–${d.fl.slice(-1)[0]}mm)`:`${d.fl[0]}-${d.fl.slice(-1)[0]}mm`;
+    const key='ln_'+b+'|'+se;
+    const open=EQ_DETAIL===key;
+    return `<div class="eqrow preset eqclick" onclick="toggleEqDetail('${key.replace(/'/g,'')}')">
+      <div style="flex:1"><div class="eqname">${se} ${tag} <span class="eqchev ${open?'open':''}">▸</span></div>
+      <div class="eqsub">T${d.T} · ${d.type} · ${range}${d.type==='ana'?' · '+b:''}</div>
+      ${open?lensDetailHtml(b,se,d,ko):''}</div>
+    </div>`;};
+  // 1) Anamorphic group at the very top (all brands)
+  let anaItems=[];
+  Object.keys(PRESET_LENS_DB).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).forEach(b=>{const s=PRESET_LENS_DB[b];
+    Object.keys(s).forEach(se=>{if(s[se].type==='ana') anaItems.push(lensRow(b,se,s[se]));});});
+  const anaSection=anaItems.length?brandWrap('lens','⬭ '+(ko?'아나모픽 (전체)':'Anamorphic (all)'),anaItems.length,anaItems.join('')):'';
+  // 2) Per-brand sections (alphabetical); within each brand list anamorphic first
+  const brandSections=Object.keys(PRESET_LENS_DB).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).map(b=>{
+    const series=PRESET_LENS_DB[b];
+    const keys=Object.keys(series).sort((x,y)=>{
+      const ax=series[x].type==='ana'?0:1, ay=series[y].type==='ana'?0:1;
+      return ax-ay;});
+    const items=keys.map(se=>lensRow(b,se,series[se])).join('');
+    return brandWrap('lens',b,keys.length,items);
+  }).join('');
+  return anaSection+brandSections;
+}
+function lensDetailHtml(brand,se,d,ko){
+  const typeTxt=d.type==='ana'?(ko?'아나모픽 (2x/1.5x)':'Anamorphic'):(d.type==='zoom'?(ko?'줌':'Zoom'):(ko?'단렌즈 (프라임)':'Prime'));
+  const m=d.meta||{};
+  const icTxt=m.ic?(typeof m.ic==='number'?m.ic+'mm':m.ic+'mm'):null;
+  const frontTxt=m.front?(typeof m.front==='number'?m.front+'mm':m.front+'mm'):null;
+  const rows=[
+    [ko?'브랜드':'Brand', brand],
+    [ko?'타입':'Type', typeTxt],
+    [ko?'최대 개방':'Max aperture', 'T'+d.T],
+    [d.type==='zoom'?(ko?'줌 범위':'Zoom range'):(ko?'초점거리':'Focal lengths'), d.type==='zoom'?`${d.fl[0]}–${d.fl.slice(-1)[0]}mm`:d.fl.map(f=>f+'mm').join(', ')],
+    [d.type!=='zoom'?(ko?'구성 개수':'Count'):null, d.type!=='zoom'?`${d.fl.length}${ko?'종':''}`:null],
+    [ko?'마운트':'Mount', m.mount||null],
+    [ko?'이미지서클':'Image circle', icTxt],
+    [ko?'커버리지':'Coverage', m.cover||null],
+    [ko?'프론트 직경':'Front Ø', frontTxt],
+    [d.type==='zoom'&&m.zoomx?(ko?'줌 배율':'Zoom ratio'):null, m.zoomx||null],
+    [d.type==='zoom'&&m.cf?(ko?'최단 촬영거리':'Close focus'):null, m.cf?m.cf+'m':null],
+    [d.type==='zoom'&&m.len?(ko?'길이':'Length'):null, m.len?m.len+'mm':null],
+    [d.type==='zoom'&&m.wt?(ko?'무게':'Weight'):null, m.wt?m.wt+'kg':null]
+  ].filter(r=>r[0]&&r[1]);
+  let html=`<div class="eqdetail">${rows.map(([k,v])=>`<div class="eqdrow"><span class="eqdk">${k}</span><span class="eqdv">${v}</span></div>`).join('')}</div>`;
+  // per-focal-length table when available
+  if(d.perFL){
+    const hdr=ko?['초점','T','길이','프론트','무게','최단']:['FL','T','Len','Front','Wt','MOD'];
+    const body=d.fl.filter(f=>d.perFL[f]).map(f=>{const p=d.perFL[f];
+      return `<tr><td>${f}mm</td><td>T${p.T}</td><td>${p.len}mm</td><td>${p.front}mm</td><td>${p.wt}kg</td><td>${p.cf}m</td></tr>`;}).join('');
+    html+=`<div class="eqfltbl-wrap"><div class="eqfltbl-title">${ko?'초점거리별 사양':'Per-focal-length specs'}</div>
+      <table class="eqfltbl"><thead><tr>${hdr.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  return html;
+}
+function eqLights(ko){
+  const rows=eqList(USER_EQ.lights,L=>`
+    <div class="eqrow">
+      <div><div class="eqname">${L.brand} · ${L.name}</div><div class="eqsub">${L.lux1m.toLocaleString()} lux@1m · ${L.type.toUpperCase()}${L.form?'/'+L.form:''} · ${L.cct[0]}-${L.cct[1]}K</div></div>
+      <button class="eqdel" onclick="delLight('${L.id}')">✕</button>
+    </div>`);
+  return `
+  ${eqFormWrap(ko?'라이트 추가':'Add Light', `
+    <div class="row">
+      <div><label>${ko?'브랜드':'Brand'}</label><input id="li_brand" placeholder="Aputure"></div>
+      <div><label>${ko?'모델명':'Model'}</label><input id="li_name" placeholder="LS 1200d Pro"></div>
+    </div>
+    <label>${ko?'1m 조도 (lux@1m, 풀 출력)':'Lux @1m (full power)'}</label>
+    <input id="li_lux" type="number" placeholder="10100">
+    <div class="row">
+      <div><label>${ko?'최소 색온도':'Min CCT'}</label><input id="li_cmin" type="number" value="2700"></div>
+      <div><label>${ko?'최대 색온도':'Max CCT'}</label><input id="li_cmax" type="number" value="6500"></div>
+    </div>
+    <label>${ko?'광원 타입':'Source Type'}</label>
+    <select id="li_type" onchange="document.getElementById('li_formwrap').style.display=this.value==='led'?'block':'none'">
+      <option value="led">LED</option><option value="hmi">HMI</option>
+    </select>
+    <div id="li_formwrap">
+      <label>${ko?'LED 폼팩터':'LED Form'}</label>
+      <select id="li_form"><option value="cob">COB</option><option value="panel">Panel</option><option value="flex">Flexible</option><option value="tube">Tube</option></select>
+    </div>
+    <label>${ko?'빔 설명 (선택)':'Beam note (optional)'}</label><input id="li_beam" placeholder="15° reflector">
+    <button class="btn-primary" onclick="addLight()">${ko?'추가':'Add'}</button>
+  `)}
+  <div class="eqsection-title">${ko?'내 라이트':'My Lights'}</div>
+  ${rows}
+  <div class="eqsection-title" style="margin-top:22px">${ko?'기본 제공 라이트':'Built-in Lights'}</div>
+  ${presetLightList(ko)}`;
+}
+function presetLightList(ko){
+  return Object.keys(PRESET_LIGHT_DB).map(b=>{
+    const list=LIGHT_DB[b].filter(L=>!L._user);
+    const items=list.map(L=>{
+      const tag=L.type==='hmi'?'HMI':(L.form||'').toUpperCase();
+      const open=EQ_DETAIL===('li_'+L.id);
+      return `<div class="eqrow preset eqclick" onclick="toggleEqDetail('li_${L.id}')">
+        <div style="flex:1"><div class="eqname">${L.name} <span class="eqchev ${open?'open':''}">▸</span></div>
+        <div class="eqsub">${L.lux1m.toLocaleString()} lux@1m · ${L.watts||'—'}W · ${tag} · ${L.cct[0]}-${L.cct[1]}K</div>
+        ${open?lightDetailHtml(L,ko):''}</div>
+      </div>`;}).join('');
+    return brandWrap('light',b,list.length,items);
+  }).join('');
+}
+// Battery operability per fixture (manufacturer-accurate).
+// 'full' = runs at full power on battery; 'half'/'limited' = reduced; 'no' = AC/ballast only.
+const LIGHT_BATTERY={
+  // Aputure — DC battery friendly
+  '600d':'limited','600x':'limited','300x':'full','storm-80c':'full','nova-p600c':'full','infinibar-pb12':'full',
+  '1200d':'no','storm-xt52':'no','storm-xt26':'no','storm-cs15':'no','storm-1200x':'no','storm-1000c':'no','storm-400x':'limited',
+  // amaran flex — V-mount, half power on battery
+  'amaran-f22c':'half','amaran-f21c':'half',
+  // Astera — built-in battery
+  'titan-tube':'full','helios-tube':'full','leo-fresnel':'full',
+  // LiteGear — DC
+  'litemat-4':'full','litemat-8':'limited','auroris-x':'limited',
+  // ARRI
+  'orbiter-15':'limited','orbiter-30':'limited','l7c':'full','skypanel-s30':'limited','skypanel-s60':'limited','skypanel-s120':'no',
+  'skypanel-x21':'no','skypanel-x23':'no',
+  // Nanlux
+  'dyno-650c':'limited','evoke-900c':'no','evoke-1200':'no','evoke-1200b':'no','evoke-2400b':'no',
+  // Creamsource — 48V DC capable
+  'vortex4':'limited','vortex8':'limited','spacex':'full',
+  // Godox KNOWLED
+  'm600bi':'limited','m600d':'limited','mg1200bi':'no','mg2400bi':'no','m600r':'limited','mg1200r':'no',
+  'mg2400r':'no','f400r':'limited','f800r':'limited','ms60r':'full','ms60bi':'full'
+};
+function lightBattery(L,ko){
+  if(L.type==='hmi') return ko?'불가 — 발라스트/제너레이터 필요':'No — needs ballast/genny';
+  const s=LIGHT_BATTERY[L.id];
+  if(s==='full') return ko?'가능 — 풀파워 (V마운트 등)':'Yes — full power';
+  if(s==='half') return ko?'가능 — 배터리 시 1/2 출력':'Yes — half power on battery';
+  if(s==='limited') return ko?'조건부 — 26~48V/듀얼 배터리 필요':'Limited — needs 26–48V / dual battery';
+  if(s==='no') return ko?'불가 — AC 전용 (고출력)':'No — AC only (high power)';
+  return ko?'제조사 사양 확인 필요':'Check manufacturer spec';
+}
+// can this light realistically run off a standard V-mount? (for runtime calc)
+function lightBatteryOK(L){
+  if(L.type==='hmi') return false;
+  const s=LIGHT_BATTERY[L.id];
+  return s==='full'||s==='half'||s==='limited';
+}
+function lightDetailHtml(L,ko){
+  // derived figures
+  const at3m=Math.round(L.lux1m/9);
+  const at5m=Math.round(L.lux1m/25);
+  const fc1m=Math.round(L.lux1m/10.764); // footcandles
+  const dim=L.type==='hmi'?(ko?'기계식(셔터)/일부 전자식':'mechanical/limited'):(ko?'0–100% 무단계':'0–100% stepless');
+  const cctTxt=L.cct[0]===L.cct[1]?`${L.cct[0]}K 고정`:`${L.cct[0]} – ${L.cct[1]}K 가변`;
+  const rows=[
+    [ko?'광원 타입':'Type', L.type==='hmi'?'HMI':('LED · '+(L.form||'').toUpperCase())],
+    [ko?'1m 조도':'Lux @1m', L.lux1m.toLocaleString()+' lux ('+fc1m.toLocaleString()+' fc)'],
+    [ko?'3m 조도':'Lux @3m', at3m.toLocaleString()+' lux'],
+    [ko?'5m 조도':'Lux @5m', at5m.toLocaleString()+' lux'],
+    [ko?'소비전력':'Power', (L.watts||'—')+' W'],
+    [ko?'색온도':'CCT', cctTxt],
+    [ko?'빔 / 옵틱':'Beam / optic', L.beam||'—'],
+    [ko?'디밍':'Dimming', dim],
+    [ko?'배터리 구동':'Battery', lightBattery(L,ko)]
+  ].filter(r=>r[1]);
+  return `<div class="eqdetail">${rows.map(([k,v])=>`<div class="eqdrow"><span class="eqdk">${k}</span><span class="eqdv">${v}</span></div>`).join('')}</div>`;
+}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function addCam(){
+  const name=val('c_name'); if(!name){toast(LANG==='ko'?'이름을 입력하세요':'Enter a name');return;}
+  USER_EQ.cameras.push({id:'u_'+Date.now(),name,sensor:val('c_sensor')||'—',
+    baseISO:+val('c_iso')||800,nd:val('c_nd')||'none',gamma:val('c_gamma')||'logc'});
+  saveUserEq();rebuildEquipment();toast(LANG==='ko'?'추가됨':'Added');render();
+}
+function addLens(){
+  const brand=val('l_brand'),series=val('l_series');
+  if(!brand||!series){toast(LANG==='ko'?'브랜드/시리즈를 입력하세요':'Enter brand & series');return;}
+  const fl=val('l_fl').split(',').map(x=>+x.trim()).filter(x=>x>0);
+  if(!fl.length){toast(LANG==='ko'?'초점거리를 입력하세요':'Enter focal lengths');return;}
+  USER_EQ.lenses.push({id:'u_'+Date.now(),brand,series,T:+val('l_T')||2.0,type:val('l_type')||'prime',fl});
+  saveUserEq();rebuildEquipment();toast(LANG==='ko'?'추가됨':'Added');render();
+}
+function addLight(){
+  const brand=val('li_brand'),name=val('li_name');
+  if(!brand||!name){toast(LANG==='ko'?'브랜드/모델을 입력하세요':'Enter brand & model');return;}
+  const lux=+val('li_lux'); if(!lux){toast(LANG==='ko'?'1m 조도를 입력하세요':'Enter lux@1m');return;}
+  const type=val('li_type')||'led';
+  const L={id:'u_'+Date.now(),name,lux1m:lux,cct:[+val('li_cmin')||2700,+val('li_cmax')||6500],
+    beam:val('li_beam')||'—',type};
+  if(type==='led') L.form=val('li_form')||'cob';
+  USER_EQ.lights.push({...L,brand});
+  saveUserEq();rebuildEquipment();toast(LANG==='ko'?'추가됨':'Added');render();
+}
+function delCam(id){USER_EQ.cameras=USER_EQ.cameras.filter(c=>c.id!==id);
+  if(S.cam===id)S.cam=null; saveUserEq();rebuildEquipment();save();render();}
+function delLens(id){const l=USER_EQ.lenses.find(x=>x.id===id);
+  USER_EQ.lenses=USER_EQ.lenses.filter(x=>x.id!==id);
+  if(l&&S.lensBrand===l.brand&&S.lensSeries===l.series){S.lensSeries=null;S.lens=null;}
+  saveUserEq();rebuildEquipment();save();render();}
+function delLight(id){USER_EQ.lights=USER_EQ.lights.filter(x=>x.id!==id);
+  if(S.light===id)S.light=null; saveUserEq();rebuildEquipment();save();render();}
+
+function renderCalc(){
+  const cam=CAMERAS.find(c=>c.id===S.cam);
+  const lens=LENSES.find(l=>l.id===S.lens);
+  const light=LIGHTS.find(l=>l.id===S.light);
+  const app=document.getElementById('app');
+  app.innerHTML='';
+  renderCalcBody(cam,lens,light,app);
+}
+
+// ===== Set Lighting 3D =====
+let _scene3d=null;
+function renderSet3D(){
+  const app=document.getElementById('app');
+  const ko=LANG==='ko';
+  ensureStacks();
+  const c0=(S.cams||[])[0];
+  S._reqLux = c0 ? camRequiredLux(c0) : null;
+  const placed=(S.lights||[]).filter(e=>e.light);
+  // selected light to edit (default first placed)
+  if(!S.sel3d || !placed.some(e=>e.uid===S.sel3d)) S.sel3d = placed[0]?placed[0].uid:null;
+  const sel=placed.find(e=>e.uid===S.sel3d);
+  const hasAny=placed.length>0;
+  const need=S._reqLux||null;
+  const v=S.l3d.view;
+  app.innerHTML=`<div class="home">
+    <div style="padding:6px 2px 12px">
+      <div style="font-size:22px;font-weight:800">${ko?'세트 라이팅 3D':'Set Lighting 3D'}</div>
+      <div style="font-size:13px;color:var(--txt2);margin-top:4px">${ko?'스택의 모든 라이트가 배치됩니다. 칩으로 편집할 라이트를 고르세요.':'All stack lights are placed. Pick a light to edit.'}</div>
+    </div>
+    <div class="pills" style="margin-bottom:12px">
+      <div class="pill ${v==='3d'?'sel':''}" onclick="set3dView('3d')">${ko?'3D 입체':'3D View'}</div>
+      <div class="pill ${v==='top'?'sel':''}" onclick="set3dView('top')">${ko?'톱다운 평면도':'Top-down'}</div>
+    </div>
+    <div id="canvasWrap" style="position:relative;width:100%;aspect-ratio:1/1;max-height:62vh;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;overflow:hidden;touch-action:none">
+      <canvas id="gl" style="width:100%;height:100%;display:block"></canvas>
+      ${hasAny?`<div class="zoomctl">
+        <button onclick="zoom3d(1.15)">+</button>
+        <button onclick="zoom3d(0.87)">−</button>
+      </div>`:''}
+      ${hasAny?'':`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--txt2);font-size:13px;padding:20px">${ko?'계산기에서 라이트를 추가하면 여기에 배치됩니다.':'Add lights in the Calculator to place them here.'}</div>`}
+    </div>
+    ${hasAny?`
+    <div class="pills" style="margin-top:12px">
+      ${placed.map(e=>{const L=LIGHTS.find(x=>x.id===e.light);return `<div class="pill ${S.sel3d===e.uid?'sel':''}" style="flex:0 0 auto" onclick="sel3dLight('${e.uid}')">${e.label||(L?L.name:'?')}</div>`;}).join('')}
+    </div>
+    ${sel?`<div class="result" style="margin-top:12px">
+      <h3>${(LIGHTS.find(x=>x.id===sel.light)||{}).name||''} <span style="color:var(--txt3);font-weight:600">· ${sel.label||''}</span></h3>
+      ${stepRow(ko?'방위각 (°)':'Azimuth (°)', (sel.az||0)+'°', 0, 360, 5, sel.az||0, `setL3d('${sel.uid}','az',VAL)`)}
+      ${stepRow(ko?'높이 (m)':'Height (m)', (sel.h||2).toFixed(1)+' m', 0.3, 4, 0.1, sel.h||2, `setL3d('${sel.uid}','h',VAL)`)}
+      ${stepRow(ko?'거리 (m)':'Distance (m)', sel.dist.toFixed(2)+' m', 0.5, 50, 0.1, sel.dist, `setL3d('${sel.uid}','dist',VAL)`)}
+      ${stepRow(ko?'빔 각도 (°)':'Beam (°)', (sel.beam||30)+'°', 10, 120, 5, sel.beam||30, `setL3d('${sel.uid}','beam',VAL)`)}
+    </div>`:''}
+    ${need?`<div class="hint" style="margin-top:10px">${ko?'바닥 색상: 모든 라이트 합산 조도 대비 밝기 (초록=적정, 파랑=부족, 빨강=과다)':'Floor = summed exposure vs target (green ok, blue under, red over)'}</div>`:''}
+    ${set3dInfoPanel(ko)}
+    `:`<div style="margin-top:14px"><button class="btn-primary" onclick="go('calc')">${ko?'계산기로 가기':'Go to Calculator'}</button></div>`}
+  </div>`;
+  if(hasAny) setTimeout(()=>init3d(),50);
+}
+// installed lights & cameras info for 3D view
+function set3dInfoPanel(ko){
+  const total=totalReach(), W=totalWatts();
+  const lightRows=(S.lights||[]).filter(e=>e.light).map(e=>{
+    const L=LIGHTS.find(x=>x.id===e.light);
+    return `<div class="inforow"><span class="info-tag">${e.label||''}</span>
+      <span class="info-main">${L?L.name:'—'}</span>
+      <span class="info-meta">${e.dist.toFixed(1)}m · ${e.dimmer}% · ${entryReach(e).toFixed(0)}lx · ${entryWatts(e)}W</span></div>`;
+  }).join('')||`<div class="info-meta" style="padding:6px 0">${ko?'라이트 없음':'No lights'}</div>`;
+  const camRows=(S.cams||[]).filter(c=>c.cam).map(ce=>{
+    const cam=CAMERAS.find(c=>c.id===ce.cam), lens=LENSES.find(l=>l.id===ce.lens);
+    let ire='—';
+    if(cam&&lens){const need=camRequiredLux(ce);const st=Math.log2(total/need);ire=isFinite(st)?IRE(st,cam.gamma).toFixed(0)+' IRE':'—';}
+    return `<div class="inforow"><span class="info-tag cam">${ce.label||''}</span>
+      <span class="info-main">${cam?cam.name:'—'}</span>
+      <span class="info-meta">${lens?'T'+(ce.fstop||lens.fstop):''} · ISO${cam?cam.baseISO:''} · ${ire}</span></div>`;
+  }).join('')||`<div class="info-meta" style="padding:6px 0">${ko?'카메라 없음':'No cameras'}</div>`;
+  return `<div class="result" style="margin-top:14px">
+    <h3>☼ ${ko?'설치된 라이트':'Installed Lights'} · ${(S.lights||[]).filter(e=>e.light).length}</h3>
+    ${lightRows}
+    <div style="height:1px;background:var(--line);margin:12px 0"></div>
+    <h3>⦿ ${ko?'카메라':'Cameras'} · ${(S.cams||[]).filter(c=>c.cam).length}</h3>
+    ${camRows}
+    <div class="delta" style="margin-top:12px">
+      <div class="box"><div class="lbl">${ko?'합산 조도':'Total lux'}</div><div class="num" style="font-size:17px">${total.toFixed(0)}</div></div>
+      <div class="box"><div class="lbl">${ko?'총 전력':'Total power'}</div><div class="num" style="font-size:17px">${W.toLocaleString()}<small style="font-size:11px">W</small></div></div>
+    </div>
+  </div>`;
+}
+function set3dView(v){S.l3d.view=v;save();renderSet3D();}
+function sel3dLight(u){S.sel3d=u;save();renderSet3D();}
+function setL3d(u,k,v){const e=(S.lights||[]).find(x=>x.uid===u);if(!e)return;e[k]=+v;save();renderSet3D();}
+
+function init3d(){
+  if(typeof THREE==='undefined'){
+    const w=document.getElementById('canvasWrap');
+    if(w)w.insertAdjacentHTML('beforeend',`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--txt2);font-size:13px">3D 라이브러리 로딩 실패 (인터넷 연결 확인)</div>`);
+    return;
+  }
+  const canvas=document.getElementById('gl'); if(!canvas) return;
+  const W=canvas.clientWidth, H=canvas.clientHeight;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));
+  renderer.setSize(W,H,false);
+  const scene=new THREE.Scene();
+  const rw=S.space.w||3, rd=S.space.d||3, rh=S.space.h||2.7;
+
+  // camera
+  const top = S.l3d.view==='top';
+  let camera;
+  if(top){
+    const m=Math.max(rw,rd)*0.62;
+    camera=new THREE.OrthographicCamera(-m,m,m,-m,0.1,100);
+    camera.position.set(0,12,0.001); camera.lookAt(0,0,0);
+  }else{
+    camera=new THREE.PerspectiveCamera(45,W/H,0.1,100);
+  }
+
+  // lights (scene illumination, not the fixture)
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const dl=new THREE.DirectionalLight(0xffffff,0.5); dl.position.set(3,6,4); scene.add(dl);
+
+  // room: floor + wireframe walls
+  const floorGeo=new THREE.PlaneGeometry(rw,rd,1,1);
+  // falloff heatmap texture
+  const tex=makeFalloffTexture(rw,rd);
+  const floorMat=new THREE.MeshBasicMaterial({map:tex});
+  const floor=new THREE.Mesh(floorGeo,floorMat);
+  floor.rotation.x=-Math.PI/2; scene.add(floor);
+  // room edges
+  const box=new THREE.BoxGeometry(rw,rh,rd);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box),
+    new THREE.LineBasicMaterial({color:0x3a4150}));
+  edges.position.y=rh/2; scene.add(edges);
+
+  // subject (person) at center
+  const subj=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,1.7,16),
+    new THREE.MeshStandardMaterial({color:0x6b7280}));
+  subj.position.y=0.85; scene.add(subj);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.13,16,16),
+    new THREE.MeshStandardMaterial({color:0x8b93a1}));
+  head.position.y=1.78; scene.add(head);
+
+  // camera marker (in front of subject, -Z)
+  const camY=1.4;
+  const camMk=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.22,0.4),
+    new THREE.MeshStandardMaterial({color:0x00e0a4}));
+  camMk.position.set(0,camY,-Math.min(rd/2-0.3, 1.4)); scene.add(camMk);
+
+  // place EVERY light in the stack
+  const targetV=new THREE.Vector3(0,1.0,0);
+  (S.lights||[]).filter(e=>e.light).forEach(e=>{
+    const az=(e.az||0)*Math.PI/180;
+    const fx=Math.sin(az)*e.dist, fz=Math.cos(az)*e.dist, fy=e.h||2;
+    const sel=(S.sel3d===e.uid);
+    const col=sel?0x00e0a4:0xffd27a;
+    const fixture=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.13),
+      new THREE.MeshStandardMaterial({color:col,emissive:sel?0x00e0a4:0xffb020,emissiveIntensity:0.6}));
+    fixture.position.set(fx,fy,fz); scene.add(fixture);
+    const fpos=new THREE.Vector3(fx,fy,fz);
+    const dir=new THREE.Vector3().subVectors(targetV,fpos);
+    const len=dir.length();
+    const radius=Math.tan((e.beam||30)*Math.PI/180/2)*len;
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(radius,len,24,1,true),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:sel?0.22:0.13,side:THREE.DoubleSide}));
+    cone.position.copy(fpos).add(dir.clone().multiplyScalar(0.5));
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir.clone().normalize());
+    scene.add(cone);
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([fpos,targetV]),
+      new THREE.LineBasicMaterial({color:sel?0x00e0a4:0xffb020})));
+  });
+
+  // orbit state
+  let rot={x:0.9,y:0.6}, dist3=Math.max(rw,rd,rh)*2.1;
+  const minD=Math.max(rw,rd,rh)*0.8, maxD=Math.max(rw,rd,rh)*5;
+  function place(){
+    if(top) return;
+    camera.position.set(Math.sin(rot.y)*Math.cos(rot.x)*dist3,
+      Math.sin(rot.x)*dist3+0.6, Math.cos(rot.y)*Math.cos(rot.x)*dist3);
+    camera.lookAt(0,rh*0.35,0);
+  }
+  place();
+
+  // interaction: orbit (drag) + zoom (wheel / pinch)
+  const wrap=document.getElementById('canvasWrap');
+  let drag=false,px=0,py=0,pinch=0;
+  function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY};}
+  function dist2(e){const a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+  function applyZoom(factor){
+    if(top){camera.zoom=Math.max(0.4,Math.min(4,camera.zoom*factor));camera.updateProjectionMatrix();}
+    else{dist3=Math.max(minD,Math.min(maxD,dist3/factor));place();}
+  }
+  function down(e){if(e.touches&&e.touches.length===2){pinch=dist2(e);return;}drag=true;const p=pt(e);px=p.x;py=p.y;}
+  function move(e){
+    if(e.touches&&e.touches.length===2){e.preventDefault();const d=dist2(e);if(pinch)applyZoom(d/pinch);pinch=d;return;}
+    if(!drag||top)return;const p=pt(e);
+    rot.y-=(p.x-px)*0.01; rot.x=Math.max(0.15,Math.min(1.45,rot.x+(p.y-py)*0.01));
+    px=p.x;py=p.y;place();}
+  function up(){drag=false;pinch=0;}
+  wrap.onmousedown=down; wrap.onmousemove=move; window.onmouseup=up;
+  wrap.ontouchstart=down; wrap.ontouchmove=move; wrap.ontouchend=up;
+  wrap.onwheel=(e)=>{e.preventDefault();applyZoom(e.deltaY<0?1.1:0.9);};
+
+  let raf;
+  function loop(){renderer.render(scene,camera);raf=requestAnimationFrame(loop);}
+  loop();
+  _scene3d={renderer,stop:()=>cancelAnimationFrame(raf),zoom:applyZoom};
+}
+function zoom3d(f){ if(_scene3d&&_scene3d.zoom)_scene3d.zoom(f); }
+
+// floor heatmap: summed exposure vs target across ALL lights
+function makeFalloffTexture(rw,rd){
+  const N=96;
+  const c=document.createElement('canvas'); c.width=N; c.height=N;
+  const ctx=c.getContext('2d');
+  const img=ctx.createImageData(N,N);
+  const need=S._reqLux||500;
+  // precompute each light's ground position + eff lux
+  const Ls=(S.lights||[]).filter(e=>e.light).map(e=>{
+    const az=(e.az||0)*Math.PI/180;
+    return {lx:Math.sin(az)*e.dist, lz:Math.cos(az)*e.dist, ly:e.h||2,
+      eff:entryEff1m(e)*(e.dimmer/100)};
+  });
+  for(let j=0;j<N;j++){
+    for(let i=0;i<N;i++){
+      const x=(i/(N-1)-0.5)*rw;
+      const z=(j/(N-1)-0.5)*rd;
+      let E=0;
+      for(const L of Ls){ const d2=(x-L.lx)*(x-L.lx)+(z-L.lz)*(z-L.lz)+L.ly*L.ly; E+=L.eff/d2; }
+      const stops=E>0?Math.log2(E/need):-6;
+      let r,g,b;
+      // map stops: -3..0..+3 => blue..green..red
+      const s=Math.max(-3,Math.min(3,stops));
+      if(s<0){const t=(s+3)/3; r=20+t*0; g=60+t*150; b=200-t*120;}
+      else{const t=s/3; r=40+t*210; g=210-t*150; b=80-t*60;}
+      const k=(j*N+i)*4;
+      img.data[k]=r; img.data[k+1]=g; img.data[k+2]=b; img.data[k+3]=235;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  const tex=new THREE.CanvasTexture(c);
+  tex.needsUpdate=true;
+  return tex;
+}
+function update3d(){
+  if(_scene3d&&_scene3d.stop)_scene3d.stop();
+  // re-render the panel labels + scene
+  const ko=LANG==='ko';
+  // update slider value labels live without full re-render of canvas container
+  renderSet3D();
+}
+
+// Reusable slider+stepper. label/val are display; the range + −/+ buttons call onfn(value).
+// onfn is a string like "setLightField('uid','dist',VAL)" where VAL is replaced.
+// Smoothness: during drag (oninput) we only update the live readout; full recompute fires on release (onchange).
+function stepRow(label,valTxt,min,max,step,cur,onfnTemplate,extraStyle){
+  const dec=(+cur - +step); const inc=(+cur + +step);
+  const decClamped=Math.max(min,Math.round(dec/step)*step);
+  const incClamped=Math.min(max,Math.round(inc/step)*step);
+  const fix=(step<1)?2:0;
+  const mk=(v)=>onfnTemplate.replace('VAL',(+v).toFixed(fix));
+  const u=(step<1)?(valTxt.replace(/[0-9.]+/,'')):''; // trailing unit like " m" / "%" / "°"
+  const unit=valTxt.replace(/^[-0-9.]+/,''); // unit suffix
+  return `<div class="slider-row" style="${extraStyle||''}">
+    <div class="sl-top"><span>${label}</span><span class="val" data-live>${valTxt}</span></div>
+    <div class="sl-ctl">
+      <button class="stepbtn" onclick="${mk(decClamped)}">−</button>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${cur}"
+        oninput="this.closest('.slider-row').querySelector('[data-live]').textContent=(+this.value).toFixed(${fix})+'${unit}'"
+        onchange="${onfnTemplate.replace('VAL','+this.value')}">
+      <button class="stepbtn" onclick="${mk(incClamped)}">+</button>
+    </div></div>`;
+}
+// integer-index stepper (for aperture dial)
+function stepRowIdx(label,valTxt,min,max,curIdx,onfnTemplate){
+  const dec=Math.max(min,curIdx-1), inc=Math.min(max,curIdx+1);
+  return `<div class="slider-row" style="margin-top:10px">
+    <div class="sl-top"><span>${label}</span><span class="val" data-live>${valTxt}</span></div>
+    <div class="sl-ctl">
+      <button class="stepbtn" onclick="${onfnTemplate.replace('IDX',dec)}">−</button>
+      <input type="range" min="${min}" max="${max}" step="1" value="${curIdx}"
+        onchange="${onfnTemplate.replace('IDX','this.value')}">
+      <button class="stepbtn" onclick="${onfnTemplate.replace('IDX',inc)}">+</button>
+    </div></div>`;
+}
+
+function renderCalcBody(cam,lens,light,app){
+  ensureStacks();
+  const ko=LANG==='ko';
+  const total=totalReach();
+
+  // ---- SPACE ----
+  app.appendChild(el(`
+  <div class="step open">
+    <div class="step-head"><div class="step-num">◳</div>
+      <div style="flex:1"><div class="step-title">${t('s1')}</div><div class="step-sub">${S.space.w}×${S.space.d}×${S.space.h} m</div></div>
+    </div>
+    <div class="step-body">
+      <div class="pills">
+        <div class="pill ${S.space.preset==='sq3'?'sel':''}" onclick="setSpace('sq3')">3×3 m²</div>
+        <div class="pill ${S.space.preset==='rect'?'sel':''}" onclick="setSpace('rect')">3×2 m</div>
+        <div class="pill ${S.space.preset==='custom'?'sel':''}" onclick="setSpace('custom')">${t('custom')}</div>
+      </div>
+      <div class="spec" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="field"><label>${t('width')}</label><input class="v" type="number" value="${S.space.w}" onchange="S.space.w=+this.value;S.space.preset='custom';save()"></div>
+        <div class="field"><label>${t('depth')}</label><input class="v" type="number" value="${S.space.d}" onchange="S.space.d=+this.value;S.space.preset='custom';save()"></div>
+        <div class="field"><label>${t('height')}</label><input class="v" type="number" value="${S.space.h}" onchange="S.space.h=+this.value;S.space.preset='custom';save()"></div>
+      </div>
+    </div>
+  </div>`));
+
+  // ---- CAMERA STACK (first: defines target lux) ----
+  const camCards=(S.cams||[]).map((ce,i)=>camEntryCard(ce,i,ko,total)).join('');
+  app.appendChild(el(`
+  <div class="step open">
+    <div class="step-head"><div class="step-num">⦿</div>
+      <div style="flex:1"><div class="step-title">${ko?'카메라 스택':'Camera Stack'}</div>
+      <div class="step-sub">${(S.cams||[]).length}${ko?'대 · 합산 조도 기준 IRE 비교':' cams · IRE under total light'}</div></div>
+    </div>
+    <div class="step-body">
+      ${camCards}
+      <button class="btn-ghost" style="width:100%;margin-top:12px" onclick="addCamEntry()">+ ${ko?'카메라 추가':'Add Camera'}</button>
+    </div>
+  </div>`));
+
+  // ---- LIGHT STACK ----
+  const lightCards=(S.lights||[]).map((e,i)=>lightEntryCard(e,i,ko)).join('');
+  app.appendChild(el(`
+  <div class="step open">
+    <div class="step-head"><div class="step-num">☼</div>
+      <div style="flex:1"><div class="step-title">${ko?'라이트 스택':'Light Stack'}</div>
+      <div class="step-sub">${(S.lights||[]).length}${ko?'개 · 합산 도달 ':' lights · total '}${total.toFixed(0)} lux</div></div>
+    </div>
+    <div class="step-body">
+      ${lightCards||`<p class="hint">${ko?'아래 + 버튼으로 라이트를 추가하세요.':'Add a light with + below.'}</p>`}
+      <div id="lightpicker"></div>
+      <button class="btn-ghost" style="width:100%;margin-top:12px" onclick="addLightEntry()">+ ${ko?'라이트 추가':'Add Light'}</button>
+      <div class="result" style="margin-top:14px">
+        <h3>${ko?'합산 도달 조도 (피사체)':'Total reaching illuminance'}</h3>
+        <div class="big">${total.toFixed(0)}<small> lux</small></div>
+        <div class="formula">${ko?'각 라이트의 도달 조도를 합산':'Sum of reaching lux'}: Σ (lux@1m ×acc ×filter / d² × dim%)</div>
+      </div>
+      ${powerSummary(ko)}
+      ${circuitPlan(ko)}
+      ${batterySummary(ko)}
+    </div>
+  </div>`));
+
+  // ---- LIGHTING DESIGN (ratio / pattern / softness) ----
+  if((S.lights||[]).some(e=>e.light)){
+    app.appendChild(el(`
+    <div class="step open">
+      <div class="step-head"><div class="step-num">◐</div>
+        <div style="flex:1"><div class="step-title">${ko?'조명 설계':'Lighting Design'}</div>
+        <div class="step-sub">${ko?'명암비 · 쉐도우 패턴 · 소프트니스':'Ratio · pattern · softness'}</div></div>
+      </div>
+      <div class="step-body">
+        ${ratioCard(ko)}
+        ${patternCard(ko)}
+        ${softnessCard(ko)}
+      </div>
+    </div>`));
+  }
+
+  // render light picker if open
+  if(S.pick && S.pick.forUid) fillLightPicker();
+}
+
+// ---------- LIGHT ENTRY ----------
+function lightEntryCard(e,i,ko){
+  const L=LIGHTS.find(x=>x.id===e.light);
+  const reach=entryReach(e);
+  const accName=()=>{const a=ACCESSORIES.find(a=>a.id===e.accessory)||ACCESSORIES[0];return LANG==='ko'?a.name:a.name_en;};
+  const filName=()=>{const f=LEE_FILTERS.find(f=>f.id===e.filter)||LEE_FILTERS[0];return LANG==='ko'?f.name:f.name_en;};
+  const cctRange=L?`${L.cct[0]}-${L.cct[1]}K`:'';
+  return `
+  <div class="entry">
+    <div class="entry-top">
+      <input class="entry-label" value="${e.label||''}" onchange="setLightField('${e.uid}','label',this.value)" placeholder="KEY">
+      <button class="eqdel" onclick="delLightEntry('${e.uid}')">✕</button>
+    </div>
+    <div class="entry-pick" onclick="openLightPicker('${e.uid}')">
+      ${L?`<b>${L.name}</b> <span class="entry-meta">${L.lux1m.toLocaleString()} lux@1m · ${cctRange}</span>`:`<span style="color:var(--accent)">${ko?'＋ 라이트 선택':'＋ Select light'}</span>`}
+      <span style="float:right;color:var(--txt3)">▾</span>
+    </div>
+    ${L?`
+    <div class="row" style="margin-top:8px">
+      <div><label>${ko?'액세서리':'Accessory'}</label>
+        <select onchange="setLightField('${e.uid}','accessory',this.value)">
+          ${ACCESSORIES.map(a=>`<option value="${a.id}" ${e.accessory===a.id?'selected':''}>${LANG==='ko'?a.name:a.name_en} (×${a.mult})</option>`).join('')}
+        </select></div>
+    </div>
+    <label>${ko?'디퓨전 / Lee 필터':'Diffusion / Lee'}</label>
+    <select onchange="setLightField('${e.uid}','filter',this.value)">
+      ${LEE_FILTERS.map(f=>`<option value="${f.id}" ${e.filter===f.id?'selected':''}>${LANG==='ko'?f.name:f.name_en} · -${f.stop}st · Y${f.Y}%</option>`).join('')}
+    </select>
+    ${stepRow(ko?'거리':'Distance', e.dist.toFixed(2)+' m', 0.5, 50, 0.1, e.dist, `setLightField('${e.uid}','dist',VAL)`, 'margin-top:10px')}
+    ${stepRow(ko?'디머':'Dimmer', e.dimmer+'%', 1, 100, 1, e.dimmer, `setLightField('${e.uid}','dimmer',VAL)`)}
+    <div class="entry-reach">${ko?'이 라이트 도달':'Reach'}: <b>${reach.toFixed(0)} lux</b> · ${entryWatts(e)}W · ${accName()} · ${filName()}</div>
+    `:''}
+  </div>`;
+}
+
+// ---------- CAMERA ENTRY ----------
+function camEntryCard(ce,i,ko,total){
+  const cam=CAMERAS.find(c=>c.id===ce.cam);
+  const lens=LENSES.find(l=>l.id===ce.lens);
+  let ireHtml='';
+  if(cam&&lens){
+    const need=camRequiredLux(ce);
+    const stops=Math.log2(total/need);
+    const ire=isFinite(stops)?IRE(stops,cam.gamma):0;
+    const cls=Math.abs(stops)<0.25?'ok':(stops>0?'hi':'lo');
+    ireHtml=`
+    <div class="result" style="margin-top:10px">
+      <h3>${cam.gamma.toUpperCase()} · T${(ce.fstop||lens.fstop).toFixed?(ce.fstop||lens.fstop).toFixed(2):(ce.fstop||lens.fstop)} · ISO${cam.baseISO} · ${ce.angle}° (${shutterSecLabel(ce.angle||180,ce.fps||24)})</h3>
+      <div class="big" style="font-size:34px">${(isFinite(ire)?ire:0).toFixed(1)}<small> IRE</small></div>
+      <div class="irebar"><div class="target"></div><div class="iremark" data-l="${(isFinite(ire)?ire:0).toFixed(0)}" style="left:${Math.min(98,Math.max(0,ire))}%"></div></div>
+      <div class="delta">
+        <div class="box"><div class="lbl">${ko?'필요조도':'Need'}</div><div class="num" style="font-size:17px">${need.toFixed(0)}</div></div>
+        <div class="box"><div class="lbl">${ko?'합산조도':'Have'}</div><div class="num" style="font-size:17px">${total.toFixed(0)}</div></div>
+        <div class="box"><div class="lbl">${ko?'편차':'Δ stop'}</div><div class="num ${cls}" style="font-size:17px">${stops>0?'+':''}${isFinite(stops)?stops.toFixed(2):'—'}</div></div>
+      </div>
+    </div>`;
+  }
+  // lens selectors
+  const brandOpts=Object.keys(LENS_DB).map(b=>`<option value="${b}" ${ce.lensBrand===b?'selected':''}>${b}</option>`).join('');
+  let seriesSel='', focalSel='', apDial='';
+  if(ce.lensBrand && LENS_DB[ce.lensBrand]){
+    seriesSel=`<label>${ko?'시리즈':'Series'}</label><select onchange="setCamLensSeries('${ce.uid}',this.value)"><option value="">—</option>${
+      Object.keys(LENS_DB[ce.lensBrand]).map(se=>{const d=LENS_DB[ce.lensBrand][se];const tag=d.type==='ana'?' ⬭':(d.type==='zoom'?' ⇄':'');return `<option value="${se}" ${ce.lensSeries===se?'selected':''}>${se} · T${d.T}${tag}</option>`;}).join('')}</select>`;
+  }
+  if(ce.lensBrand && ce.lensSeries && LENS_DB[ce.lensBrand][ce.lensSeries]){
+    const sObj=LENS_DB[ce.lensBrand][ce.lensSeries];
+    focalSel=`<label>${ko?'초점거리':'Focal'}</label><div class="pills" style="margin-top:0">${
+      sObj.fl.map(f=>{const id=`${ce.lensBrand}|${ce.lensSeries}|${f}`;const isZoom=sObj.type!=='prime';
+        if(isZoom && f!==sObj.fl[0]) return '';
+        const lbl=isZoom?`${sObj.fl[0]}-${sObj.fl.slice(-1)[0]}mm`:`${f}mm`;
+        return `<div class="pill ${ce.lens===id?'sel':''}" style="min-width:58px;flex:0 0 auto" onclick="setCamLens('${ce.uid}','${id}',${sObj.T})">${lbl}</div>`;}).join('')}</div>`;
+    if(lens){
+      apDial=camApertureDial(ce,lens,ko);
+    }
+  }
+  return `
+  <div class="entry">
+    <div class="entry-top">
+      <input class="entry-label" value="${ce.label||''}" onchange="setCamField('${ce.uid}','label',this.value)" placeholder="A-CAM">
+      ${(S.cams.length>1)?`<button class="eqdel" onclick="delCamEntry('${ce.uid}')">✕</button>`:''}
+    </div>
+    <label>${ko?'카메라 바디':'Camera'}</label>
+    <select onchange="setCamBody('${ce.uid}',this.value)"><option value="">—</option>${CAMERAS.map(c=>`<option value="${c.id}" ${ce.cam===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
+    ${cam?`<div class="row" style="margin-top:8px">
+      <div><label>FPS</label><input type="number" value="${ce.fps}" onchange="setCamFps('${ce.uid}',+this.value)"></div>
+      <div><label>${ko?'셔터 각도 (°)':'Shutter angle (°)'}</label><input type="number" step="0.1" value="${ce.angle}" onchange="setCamAngle('${ce.uid}',+this.value)"></div>
+    </div>
+    <div class="pills" style="margin-top:6px">
+      ${SHUTTER_ANGLES.map(a=>`<div class="pill ${Math.abs((ce.angle||180)-a)<0.05?'sel':''}" style="flex:0 0 auto" onclick="setCamAngle('${ce.uid}',${a})">${a}°</div>`).join('')}
+    </div>
+    <div class="info-meta" style="margin-top:4px">${ko?'노출시간':'Exposure'} ${shutterSecLabel(ce.angle||180,ce.fps||24)} · ${ko?'각도 유지 시 fps가 바뀌어도 모션블러 일정':'constant motion blur across fps'}</div>`:''}
+    <label>${ko?'렌즈 브랜드':'Lens Brand'}</label>
+    <select onchange="setCamLensBrand('${ce.uid}',this.value)"><option value="">—</option>${brandOpts}</select>
+    ${seriesSel}${focalSel}${apDial}
+    ${ireHtml}
+  </div>`;
+}
+
+function camApertureDial(ce,lens,ko){
+  const steps=Math.round(Math.log2(22/lens.fstop)*10);
+  if(ce.fstop===null||ce.fstop===undefined||ce.fstop<lens.fstop-0.001) ce.fstop=lens.fstop;
+  let idx=Math.max(0,Math.min(steps,Math.round(Math.log2(ce.fstop/lens.fstop)*10)));
+  const T=+(lens.fstop*Math.pow(2,idx*0.05)).toFixed(2);
+  return stepRowIdx(`${ko?'조리개':'Aperture'} (T)`, `T ${T.toFixed(2)}`, 0, steps, idx,
+    `setCamApIdx('${ce.uid}',IDX,${lens.fstop})`)
+    + `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-top:4px;font-family:'JetBrains Mono'"><span>T${lens.fstop}</span><span>1/10 stop</span><span>T22</span></div>`;
+}
+
+// ---------- LIGHT PICKER (type→form→brand→model) ----------
+function openLightPicker(uid){S.pick={type:null,form:null,brand:null,forUid:uid};save();render();}
+function fillLightPicker(){
+  const box=document.getElementById('lightpicker'); if(!box) return;
+  const ko=LANG==='ko';
+  const P=S.pick;
+  const typeChips=`<div class="pill ${P.type==='led'?'sel':''}" onclick="pickSet('type','led')">LED</div><div class="pill ${P.type==='hmi'?'sel':''}" onclick="pickSet('type','hmi')">HMI</div>`;
+  let formChips='';
+  if(P.type==='led'){const forms=[['cob','COB'],['panel','Panel'],['flex','Flexible'],['tube','Tube']];
+    formChips=`<div class="pills" style="margin-top:6px">${forms.map(([k,l])=>`<div class="pill ${P.form===k?'sel':''}" onclick="pickSet('form','${k}')">${l}</div>`).join('')}</div>`;}
+  function match(L){if(P.type&&L.type!==P.type)return false;if(P.type==='led'&&P.form&&L.form!==P.form)return false;return true;}
+  let brandChips='',list='';
+  if(P.type){
+    const brands=Object.keys(LIGHT_DB).filter(b=>LIGHT_DB[b].some(match));
+    brandChips=`<div class="pills" style="margin-top:6px">${brands.map(b=>`<div class="pill ${P.brand===b?'sel':''}" style="min-width:0" onclick="pickSet('brand','${b}')">${b}</div>`).join('')}</div>`;
+    if(P.brand){
+      list=`<div class="lightlist" style="margin-top:10px">${LIGHT_DB[P.brand].filter(match).map(L=>{
+        const tag=L.type==='hmi'?'HMI':(L.form||'').toUpperCase();
+        return `<div class="lightcard" onclick="chooseLight('${L.id}')"><div class="ln">${L.name}</div><div class="lspec">${L.lux1m.toLocaleString()} lux@1m · ${tag} · ${L.cct[0]}-${L.cct[1]}K</div></div>`;}).join('')}</div>`;
+    }
+  }
+  box.innerHTML=`<div class="picker"><div class="picker-h">${ko?'라이트 선택':'Select light'} <span onclick="closeLightPicker()" style="float:right;cursor:pointer;color:var(--txt3)">✕</span></div>
+    <div class="pills" style="margin-top:6px">${typeChips}</div>${formChips}${brandChips}${list}</div>`;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function pickSet(k,v){const P=S.pick;if(k==='type'){P.type=P.type===v?null:v;P.form=null;P.brand=null;}else if(k==='form'){P.form=P.form===v?null:v;P.brand=null;}else{P.brand=P.brand===v?null:v;}save();fillLightPicker();}
+function closeLightPicker(){S.pick.forUid=null;save();render();}
+function chooseLight(id){
+  const e=S.lights.find(x=>x.uid===S.pick.forUid);
+  if(e){const L=LIGHTS.find(l=>l.id===id);e.light=id;if(L)e.cct=Math.round((L.cct[0]+L.cct[1])/2);}
+  S.pick.forUid=null;save();render();
+}
+
+// ---------- stack mutations ----------
+function addLightEntry(){const labels=['KEY','FILL','BACK','RIM','BG','PRACT'];
+  const n=(S.lights||[]).length;
+  const lbl=labels[n]||('L'+(n+1));
+  // sensible default azimuth per role so new lights don't stack on top of each other
+  const defAz=[40,-50,180,150,90,0][n]||((n*60)%360);
+  S.lights.push({uid:uid(),light:null,accessory:'none',filter:'lee-none',dist:2,dimmer:100,cct:5600,label:lbl,
+    az:((defAz%360)+360)%360, h:2.0, beam:30});
+  save();render();}
+function delLightEntry(u){S.lights=S.lights.filter(e=>e.uid!==u);save();render();}
+function setLightField(u,k,v){const e=S.lights.find(x=>x.uid===u);if(!e)return;e[k]=v;save();render();}
+function addCamEntry(){const labels=['A-CAM','B-CAM','C-CAM','D-CAM'];
+  const lbl=labels[(S.cams||[]).length]||('CAM'+((S.cams||[]).length+1));
+  S.cams.push({uid:uid(),cam:null,lensBrand:null,lensSeries:null,lens:null,fstop:null,shutter:48,angle:180,fps:24,label:lbl});
+  save();render();}
+function delCamEntry(u){S.cams=S.cams.filter(c=>c.uid!==u);save();render();}
+function setCamField(u,k,v){const c=S.cams.find(x=>x.uid===u);if(!c)return;c[k]=v;save();render();}
+function setCamBody(u,id){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.cam=id||null;save();render();}
+function setCamFps(u,v){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.fps=v;c.shutter=angleToDenom(c.angle||180,v);save();render();}
+function setCamAngle(u,v){const c=S.cams.find(x=>x.uid===u);if(!c)return;
+  let a=+v; if(!isFinite(a)||a<=0)a=180; a=Math.max(1,Math.min(360,a));
+  c.angle=a; c.shutter=angleToDenom(a,c.fps||24); save();render();}
+function setCamLensBrand(u,b){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.lensBrand=b||null;c.lensSeries=null;c.lens=null;c.fstop=null;save();render();}
+function setCamLensSeries(u,se){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.lensSeries=se||null;c.lens=null;c.fstop=null;save();render();}
+function setCamLens(u,id,T){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.lens=id;c.fstop=T;save();render();}
+function setCamApIdx(u,i,wide){const c=S.cams.find(x=>x.uid===u);if(!c)return;c.fstop=+(wide*Math.pow(2,(+i)*0.05)).toFixed(2);save();render();}
+// live update without losing slider focus: re-render only result numbers is complex; do full render (acceptable on mobile)
+let _liveTimer=null;
+function updateStackLive(){clearTimeout(_liveTimer);_liveTimer=setTimeout(()=>render(),60);}
+
+function fillLux(cam,lens){
+  const c0=(S.cams&&S.cams[0])||{};
+  const t_s=angleToDenom(c0.angle||S.angle||180, c0.fps||S.fps||24); // denominator from shutter angle
+  // Continuous 1/10-stop dial. Stop index n => T = lens.fstop * 2^(n/2 *? ) ; use absolute T via stops from wide-open.
+  // Represent aperture as stops closed from wide-open (0 = wide open).
+  const maxStopsClosed=Math.log2(22/lens.fstop); // up to T22
+  const steps=Math.round(maxStopsClosed*10); // 1/10-stop steps
+  if(S.fstop===null || S.fstop<lens.fstop-0.001) S.fstop=lens.fstop;
+  let sClosed=Math.log2(S.fstop/lens.fstop);
+  let idx=Math.max(0,Math.min(steps,Math.round(sClosed*10)));
+  S.fstop=+(lens.fstop*Math.pow(2,idx/10/1)).toFixed(2); // recompute snapped (1/10-stop: each step = 0.1 stop => T*2^(0.05))
+  // NOTE: 1 stop = sqrt2 in T, so 0.1 stop multiplier = 2^(0.05)
+  S.fstop=+(lens.fstop*Math.pow(2,idx*0.05)).toFixed(2);
+  const base=requiredLux(S.fstop,cam.baseISO,t_s);
+  S._apMax=steps;
+  // standard full-stop chips
+  const FULL=[1.0,1.4,2.0,2.8,4.0,5.6,8.0,11,16,22].filter(n=>n>=lens.fstop-0.001);
+  const chips=FULL.map(N=>`<div class="pill ${Math.abs(N-S.fstop)<0.06?'sel':''}" style="min-width:50px;flex:0 0 auto" onclick="setFstopT(${N},${lens.fstop})">T${N}</div>`).join('');
+  // fractional label: how far past the nearest lower standard 1/3 mark
+  const frac=fracStopLabel(S.fstop,lens.fstop);
+  document.getElementById('luxout').innerHTML=`
+    <div class="result">
+      <h3>${t('needlux')} · ISO${cam.baseISO} · 1/${t_s}s</h3>
+      <div class="big">${base.toFixed(0)}<small> lux</small></div>
+      <div class="slider-row" style="margin-top:18px">
+        <div class="sl-top"><span>${t('aperture')}</span><span class="val">T ${S.fstop.toFixed(2)} <span style="color:var(--txt3);font-size:12px">${frac}</span></span></div>
+        <input type="range" min="0" max="${steps}" step="1" value="${idx}" oninput="setFstopIdx(this.value,${lens.fstop})">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-top:4px;font-family:'JetBrains Mono'">
+          <span>T${lens.fstop} (개방)</span><span>1/10 stop</span><span>T22</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px">${t('fullstop')}</div>
+      <div class="pills" style="margin-top:0">${chips}</div>
+      <div class="formula" style="margin-top:14px">E = (N² · K · π) / (ISO · t · 0.18)<br>K=12.5 · N=${S.fstop.toFixed(2)} · ISO=${cam.baseISO} · t=1/${t_s}s</div>
+    </div>
+    <button class="btn-primary" onclick="openStep(4)">${t('calc')} →</button>`;
+  S._reqLux=base;
+}
+// nearest standard 1/3 mark + fractional remainder in 1/4-stop terms
+function fracStopLabel(T,wide){
+  const THIRD=[1.0,1.1,1.2,1.4,1.6,1.8,2.0,2.2,2.5,2.8,3.2,3.5,4.0,4.5,5.0,5.6,6.3,7.1,8.0,9.0,10,11,13,14,16,18,20,22];
+  // find nearest lower standard
+  let lower=THIRD[0];
+  for(const m of THIRD){ if(m<=T+0.001) lower=m; }
+  const extra=Math.log2(T/lower); // stops above the lower mark
+  if(extra<0.04) return '';
+  const q=Math.round(extra*4); // quarter-stop resolution label
+  const names={1:'+¼',2:'+½',3:'+¾'};
+  return names[q]?`(T${lower} ${names[q]})`:`(+${extra.toFixed(2)} stop)`;
+}
+
+// effective lux@1m after accessory (beam-shaping) and Lee filter (transmission loss)
+function effectiveLux1m(L){
+  const acc=ACCESSORIES.find(a=>a.id===S.accessory)||ACCESSORIES[0];
+  const fil=LEE_FILTERS.find(f=>f.id===S.filter)||LEE_FILTERS[0];
+  return L.lux1m * acc.mult * (fil.Y/100);
+}
+// per light-entry effective lux@1m using that entry's own accessory/filter
+function entryEff1m(entry){
+  const L=LIGHTS.find(x=>x.id===entry.light); if(!L) return 0;
+  const acc=ACCESSORIES.find(a=>a.id===entry.accessory)||ACCESSORIES[0];
+  const fil=LEE_FILTERS.find(f=>f.id===entry.filter)||LEE_FILTERS[0];
+  return L.lux1m * acc.mult * (fil.Y/100);
+}
+// reach (lux at subject) from one light entry
+function entryReach(entry){
+  const d=Math.max(0.1,entry.dist);
+  return (entryEff1m(entry)/(d*d))*(entry.dimmer/100);
+}
+// total summed illuminance at subject from all lights in the stack
+function totalReach(){
+  return (S.lights||[]).reduce((sum,e)=>sum+entryReach(e),0);
+}
+// power draw (W) of one light entry. LED scales ~linearly with dimmer; HMI ~constant.
+function entryWatts(e){
+  const L=LIGHTS.find(x=>x.id===e.light); if(!L) return 0;
+  const w=L.watts||0;
+  if(L.type==='hmi') return w; // HMI draws full regardless of mechanical dimming
+  return Math.round(w*(e.dimmer/100));
+}
+function totalWatts(){return (S.lights||[]).reduce((s,e)=>s+entryWatts(e),0);}
+// power summary card (W, A, household circuits, kWh/hr)
+function powerSummary(ko){
+  if(!(S.lights||[]).some(e=>e.light)) return '';
+  const W=totalWatts();
+  const V=S.power&&S.power.volt?S.power.volt:230; // 230V default (KR/EU); user can switch to 120V
+  const amps=W/V;
+  const circuitA=(S.power&&S.power.circuit)?S.power.circuit:16; // breaker amps
+  const safe=circuitA*0.8; // 80% continuous-load rule
+  const circuits=Math.max(1,Math.ceil(amps/safe));
+  const kwh=W/1000;
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'소비 전력 / 회로':'Power / Circuits'}</h3>
+    <div class="big">${W.toLocaleString()}<small> W</small></div>
+    <div class="pills" style="margin-top:6px;margin-bottom:4px">
+      <div class="pill ${V===230?'sel':''}" onclick="setVolt(230)">230V</div>
+      <div class="pill ${V===120?'sel':''}" onclick="setVolt(120)">120V</div>
+      <div class="pill ${V===100?'sel':''}" onclick="setVolt(100)">100V</div>
+    </div>
+    <label style="margin-top:6px">${ko?'회로당 차단기 전류':'Breaker current / circuit'}</label>
+    <div class="pills" style="margin-top:0;margin-bottom:4px">
+      ${[15,16,20,30].map(a=>`<div class="pill ${circuitA===a?'sel':''}" onclick="setCircuit(${a})">${a}A</div>`).join('')}
+    </div>
+    <div class="delta">
+      <div class="box"><div class="lbl">${ko?'전류':'Current'}</div><div class="num" style="font-size:18px">${amps.toFixed(1)}<small style="font-size:11px"> A</small></div></div>
+      <div class="box"><div class="lbl">${ko?'시간당':'Per hour'}</div><div class="num" style="font-size:18px">${kwh.toFixed(2)}<small style="font-size:11px"> kWh</small></div></div>
+      <div class="box"><div class="lbl">${ko?`회로(${circuitA}A)`:`Circuits(${circuitA}A)`}</div><div class="num ${circuits>1?'hi':'ok'}" style="font-size:18px">${circuits}</div></div>
+    </div>
+    <div class="formula">${ko?'전류':'I'} = ${W}W / ${V}V = ${amps.toFixed(1)}A · ${ko?'회로당 안전부하':'safe load'} ${safe.toFixed(0)}A (80%)<br>${ko?'HMI는 디머와 무관하게 정격 소비, LED는 디머 비례로 추정':'HMI draws rated power; LED scaled by dimmer'}</div>
+  </div>`;
+}
+function setVolt(v){if(!S.power)S.power={};S.power.volt=v;save();render();}
+function setCircuit(a){if(!S.power)S.power={};S.power.circuit=a;save();render();}
+
+// Circuit distribution: pack lights (role order) into circuits within safe load.
+// Same-role lights grouped together; a light too big for one circuit gets its own.
+function circuitPlan(ko){
+  const lights=(S.lights||[]).filter(e=>e.light);
+  if(!lights.length) return '';
+  const V=S.power&&S.power.volt?S.power.volt:230;
+  const circuitA=(S.power&&S.power.circuit)?S.power.circuit:16;
+  const safeW=circuitA*V*0.8; // continuous-load watt budget per circuit
+  // LEDs distributed on circuits; HMIs listed separately (ballast/genny)
+  const led=lights.filter(e=>{const L=LIGHTS.find(x=>x.id===e.light);return L&&L.type!=='hmi';});
+  const hmi=lights.filter(e=>{const L=LIGHTS.find(x=>x.id===e.light);return L&&L.type==='hmi';});
+  // sort by role priority, then by wattage desc within role
+  const ROLE=['KEY','FILL','BACK','RIM','BG','PRACT'];
+  const roleRank=(e)=>{const r=ROLE.indexOf((e.label||'').toUpperCase());return r<0?99:r;};
+  const sorted=[...led].sort((a,b)=> roleRank(a)-roleRank(b) || entryWatts(b)-entryWatts(a));
+  // greedy pack keeping role contiguity
+  const circuits=[];
+  sorted.forEach(e=>{
+    const w=entryWatts(e);
+    // try to place in an existing circuit that already holds same role and has room
+    let placed=false;
+    for(const c of circuits){
+      if(c.w + w <= safeW){ c.items.push(e); c.w+=w; placed=true; break; }
+    }
+    if(!placed) circuits.push({items:[e], w:w});
+  });
+  const circHtml=circuits.map((c,i)=>{
+    const over=c.w>safeW;
+    const amps=c.w/V;
+    const rows=c.items.map(e=>{const L=LIGHTS.find(x=>x.id===e.light);
+      return `<div class="inforow"><span class="info-tag">${e.label||''}</span>
+        <span class="info-main">${L.name}</span><span class="info-meta">${entryWatts(e)}W</span></div>`;}).join('');
+    return `<div style="margin-top:10px;padding:12px;background:var(--bg2);border:1px solid ${over?'var(--bad)':'var(--line2)'};border-radius:11px">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-bottom:4px">
+        <span style="color:var(--accent)">${ko?'회로':'Circuit'} ${i+1}</span>
+        <span class="mono" style="color:${over?'var(--bad)':'var(--txt2)'}">${c.w}W · ${amps.toFixed(1)}A / ${circuitA}A</span></div>
+      ${rows}</div>`;
+  }).join('');
+  const hmiHtml=hmi.length?`<div style="margin-top:10px;padding:12px;background:var(--bg2);border:1px dashed var(--line2);border-radius:11px">
+    <div style="font-weight:700;font-size:13px;color:var(--warn);margin-bottom:4px">${ko?'HMI (발라스트/제너레이터 별도)':'HMI (separate ballast/genny)'}</div>
+    ${hmi.map(e=>{const L=LIGHTS.find(x=>x.id===e.light);return `<div class="inforow"><span class="info-tag" style="background:var(--warn)">${e.label||''}</span><span class="info-main">${L.name}</span><span class="info-meta">${L.watts}W</span></div>`;}).join('')}</div>`:'';
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'회로 분배 추천':'Circuit Distribution'}</h3>
+    <div class="formula" style="margin-top:0">${ko?`회로당 안전부하 ${(safeW).toFixed(0)}W (${circuitA}A × ${V}V × 80%) 기준, 역할 우선순위로 분배`:`Safe load ${(safeW).toFixed(0)}W/circuit (${circuitA}A × ${V}V × 80%), packed by role`}</div>
+    ${circHtml||`<div class="info-meta" style="padding:6px 0">${ko?'LED 없음':'No LEDs'}</div>`}
+    ${hmiHtml}
+    <div class="delta" style="margin-top:12px">
+      <div class="box"><div class="lbl">${ko?'필요 회로':'Circuits'}</div><div class="num" style="font-size:20px">${circuits.length}</div></div>
+      <div class="box"><div class="lbl">${ko?'HMI':'HMI'}</div><div class="num" style="font-size:20px">${hmi.length}</div></div>
+    </div>
+  </div>`;
+}
+function setBatt(wh){if(!S.power)S.power={};S.power.batt=wh;save();render();}
+// runtime hours for a power draw W from a battery of Wh (0.85 usable efficiency)
+function runtime(wh,W){ if(!W) return Infinity; return (wh*0.85)/W; }
+function fmtRuntime(hrs){
+  if(!isFinite(hrs)) return '—';
+  if(hrs>=1) return `${Math.floor(hrs)}h ${Math.round((hrs%1)*60)}m`;
+  return `${Math.round(hrs*60)}m`;
+}
+function batterySummary(ko){
+  const lights=(S.lights||[]).filter(e=>e.light);
+  if(!lights.length) return '';
+  const batt=(S.power&&S.power.batt)?S.power.batt:150; // default 150Wh V-mount
+  const opts=[98,150,240,360];
+  // battery-capable = fixtures that actually run on V-mount/DC (per manufacturer)
+  const dcLights=lights.filter(e=>{const L=LIGHTS.find(x=>x.id===e.light);return L&&lightBatteryOK(L);});
+  const excluded=lights.length-dcLights.length;
+  const rows=dcLights.map(e=>{
+    const L=LIGHTS.find(x=>x.id===e.light);
+    const W=entryWatts(e);
+    const hrs=runtime(batt,W);
+    const half=LIGHT_BATTERY[L.id]==='half';
+    return `<div class="inforow"><span class="info-tag">${e.label||''}</span>
+      <span class="info-main">${L.name}${half?(ko?' ½':' ½'):''}</span>
+      <span class="info-meta">${W}W · ${fmtRuntime(hrs)}</span></div>`;
+  }).join('');
+  // total: all DC lights from one battery each (per-light) vs combined draw on one battery
+  const totalDcW=dcLights.reduce((s,e)=>s+entryWatts(e),0);
+  const combined=runtime(batt,totalDcW);
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'배터리 운용 시간':'Battery Runtime'}</h3>
+    <div class="pills" style="margin-top:2px;margin-bottom:8px">
+      ${opts.map(w=>`<div class="pill ${batt===w?'sel':''}" style="flex:0 0 auto" onclick="setBatt(${w})">${w}Wh</div>`).join('')}
+    </div>
+    ${rows||`<div class="info-meta" style="padding:6px 0">${ko?'배터리 구동 가능한 라이트 없음':'No battery-capable lights'}</div>`}
+    <div class="delta" style="margin-top:12px">
+      <div class="box"><div class="lbl">${ko?'배터리당(개별)':'Per battery'}</div><div class="num" style="font-size:15px">${ko?'위 목록':'see list'}</div></div>
+      <div class="box"><div class="lbl">${ko?'1개로 전체':'1 batt, all'}</div><div class="num" style="font-size:17px">${fmtRuntime(combined)}</div></div>
+    </div>
+    <div class="formula">${ko?'가동시간 = 용량(Wh) × 0.85 / 소비전력(W)':'Runtime = Wh × 0.85 / W'} · ${batt}Wh${excluded?`<br>${ko?`${excluded}대는 배터리 구동 불가/제한 (AC 전용·고출력·HMI)`:`${excluded} excluded (AC-only / HMI)`}`:''}<br>${ko?'½ = 배터리 시 절반 출력':'½ = half power on battery'}</div>
+  </div>`;
+}
+
+/* ============================================================
+   LIGHTING DESIGN ENGINE — ratio, softness, portrait patterns
+============================================================ */
+// Apparent (angular) size of a source as seen by subject = key driver of softness.
+// approxSourceSize: physical emitting size in meters (accessory/diffusion changes it).
+// Returns {angularDeg, softness 0..100}
+function sourceApparentSize(entry){
+  const L=LIGHTS.find(x=>x.id===entry.light);
+  if(!L) return {sizeM:0.3, angularDeg:0, softness:0};
+  // base physical size guess by form/accessory
+  let sizeM = 0.2; // bare COB head ~20cm
+  if(L.form==='panel') sizeM=0.45;
+  else if(L.form==='flex') sizeM=0.6;
+  else if(L.form==='tube') sizeM=1.1;
+  else if(L.type==='hmi') sizeM=0.3;
+  // accessory reshapes emitting area
+  const acc=(entry.accessory||'none');
+  const accSize={spot:0.12,medium:0.25,wide:0.4,dome:0.7,'softbox-s':0.6,'softbox-l':1.0,lantern:0.8,fresnel:0.25,none:sizeM};
+  if(accSize[acc]!==undefined) sizeM=accSize[acc];
+  // diffusion filter slightly enlarges effective source + scatters (adds softness)
+  const fil=LEE_FILTERS.find(f=>f.id===entry.filter)||LEE_FILTERS[0];
+  const diffBoost=1+(fil.stop*0.18); // heavier diffusion => larger effective source
+  sizeM*=diffBoost;
+  const ang=2*Math.atan((sizeM/2)/Math.max(0.2,entry.dist))*180/Math.PI;
+  // softness score: angular size mapped to 0..100 (≈12°+ very soft)
+  const soft=Math.max(0,Math.min(100, (ang/14)*100));
+  return {sizeM, angularDeg:ang, softness:soft};
+}
+function softLabel(soft,ko){
+  if(soft<20) return ko?'하드 (선명한 그림자)':'Hard (crisp shadow)';
+  if(soft<45) return ko?'중간':'Medium';
+  if(soft<70) return ko?'소프트':'Soft';
+  return ko?'매우 소프트 (감싸는 빛)':'Very soft (wrap)';
+}
+// find KEY / FILL entries by label
+function findRole(role){return (S.lights||[]).find(e=>e.light&&(e.label||'').toUpperCase()===role);}
+
+// Lighting-ratio card: choose target ratio → auto-set FILL dimmer relative to KEY
+function ratioCard(ko){
+  const key=findRole('KEY'), fill=findRole('FILL');
+  if(!key) return '';
+  // ratios expressed as KEY:FILL direct (k) and stop difference = log2(k)
+  const presets=[[1,'1:1'],[2,'2:1'],[4,'4:1'],[8,'8:1'],[16,'16:1']];
+  const cur=S.design&&S.design.ratio?S.design.ratio:4;
+  let info='';
+  if(fill){
+    const kr=entryReach(key), fr=entryReach(fill);
+    const actualRatio=fr>0?(kr/fr):Infinity;
+    const stops=isFinite(actualRatio)&&actualRatio>0?Math.log2(actualRatio):Infinity;
+    // ASC ratio = (key+fill):fill
+    const asc=fr>0?((kr+fr)/fr):Infinity;
+    info=`<div class="delta" style="margin-top:10px">
+      <div class="box"><div class="lbl">${ko?'현재 K:F':'Current K:F'}</div><div class="num" style="font-size:17px">${isFinite(actualRatio)?actualRatio.toFixed(1):'∞'}:1</div></div>
+      <div class="box"><div class="lbl">${ko?'스톱 차이':'Stops'}</div><div class="num" style="font-size:17px">${isFinite(stops)?stops.toFixed(2):'∞'}</div></div>
+      <div class="box"><div class="lbl">ASC (K+F):F</div><div class="num" style="font-size:17px">${isFinite(asc)?asc.toFixed(1):'∞'}:1</div></div>
+    </div>`;
+  }
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'명암비 (KEY:FILL)':'Lighting Ratio (KEY:FILL)'}</h3>
+    <div class="formula" style="margin-top:0">${ko?'원하는 비율을 고르면 KEY 기준으로 FILL 디머를 자동 계산합니다.':'Pick a ratio; FILL dimmer is solved from KEY.'}</div>
+    <div class="pills" style="margin-top:8px">
+      ${presets.map(([k,lbl])=>`<div class="pill ${cur===k?'sel':''}" style="flex:0 0 auto" onclick="setRatio(${k})">${lbl}</div>`).join('')}
+    </div>
+    ${fill?`<button class="btn-primary" style="margin-top:10px" onclick="applyRatio()">${ko?`FILL 디머 자동 설정 (${cur}:1)`:`Solve FILL dimmer (${cur}:1)`}</button>`:`<p class="hint" style="margin-top:8px">${ko?'FILL 라벨의 라이트를 추가하면 자동 계산됩니다.':'Add a light labeled FILL to auto-solve.'}</p>`}
+    ${info}
+  </div>`;
+}
+function setRatio(k){if(!S.design)S.design={};S.design.ratio=k;save();render();}
+function applyRatio(){
+  const key=findRole('KEY'), fill=findRole('FILL');
+  if(!key||!fill){toast(LANG==='ko'?'KEY/FILL 라이트가 필요합니다':'Need KEY & FILL');return;}
+  const k=(S.design&&S.design.ratio)?S.design.ratio:4;
+  // we want keyReach / fillReach = k  =>  fillReach = keyReach / k
+  const keyReach=entryReach(key);
+  const targetFillReach=keyReach/k;
+  // fill reach at 100% dimmer (current geometry/accessory/filter)
+  const fillFull=entryReach({...fill,dimmer:100});
+  if(fillFull<=0){toast(LANG==='ko'?'FILL 라이트를 먼저 선택하세요':'Select FILL light first');return;}
+  let dim=Math.round((targetFillReach/fillFull)*100);
+  dim=Math.max(1,Math.min(100,dim));
+  fill.dimmer=dim;
+  save();render();
+  const note=dim>=100?(LANG==='ko'?'FILL이 풀파워에도 부족 — 거리를 줄이세요':'FILL maxed — move closer'):'';
+  toast((LANG==='ko'?`FILL 디머 ${dim}%로 설정`:`FILL set to ${dim}%`)+(note?' · '+note:''));
+}
+
+// Shadow softness card per light
+function softnessCard(ko){
+  const lights=(S.lights||[]).filter(e=>e.light);
+  if(!lights.length) return '';
+  const rows=lights.map(e=>{
+    const L=LIGHTS.find(x=>x.id===e.light);
+    const s=sourceApparentSize(e);
+    const pct=Math.round(s.softness);
+    return `<div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+        <span><span class="info-tag" style="background:var(--warn)">${e.label||''}</span> ${L.name}</span>
+        <span class="mono" style="color:var(--accent)">${softLabel(s.softness,ko)}</span></div>
+      <div class="softbar"><div class="softfill" style="width:${pct}%"></div></div>
+      <div class="info-meta" style="margin-top:4px">${ko?'겉보기 크기':'Apparent'} ${s.angularDeg.toFixed(1)}° · ${ko?'유효 광원':'eff'} ${(s.sizeM*100).toFixed(0)}cm @ ${e.dist.toFixed(1)}m</div>
+    </div>`;
+  }).join('');
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'그림자 소프트니스':'Shadow Softness'}</h3>
+    <div class="formula" style="margin-top:0">${ko?'소프트니스 = 광원의 겉보기 각도. 디퓨전을 키우거나 가까이 둘수록 부드러워집니다.':'Softness = angular size. Bigger diffusion / closer = softer.'}</div>
+    ${rows}
+  </div>`;
+}
+
+// Portrait shadow pattern presets → set KEY azimuth/height
+const SHADOW_PATTERNS=[
+  {id:'butterfly',ko:'버터플라이 (파라마운트)',en:'Butterfly',az:0,h:2.6,desc_ko:'코 밑 나비형 그림자',desc_en:'nose butterfly shadow'},
+  {id:'loop',ko:'루프',en:'Loop',az:30,h:2.3,desc_ko:'콧방울 옆 작은 루프 그림자',desc_en:'small loop beside nose'},
+  {id:'rembrandt',ko:'렘브란트',en:'Rembrandt',az:45,h:2.4,desc_ko:'반대쪽 뺨 삼각형 빛',desc_en:'triangle on far cheek'},
+  {id:'split',ko:'스플릿',en:'Split',az:90,h:1.7,desc_ko:'얼굴 절반만 조명',desc_en:'half face lit'},
+  {id:'short',ko:'숏 라이팅',en:'Short',az:55,h:2.0,desc_ko:'카메라 먼쪽 얼굴 조명(갸름)',desc_en:'far side lit, slimming'},
+  {id:'broad',ko:'브로드 라이팅',en:'Broad',az:35,h:2.0,desc_ko:'카메라 가까운쪽 조명(넓어보임)',desc_en:'near side lit, wider'}
+];
+function patternCard(ko){
+  const key=findRole('KEY');
+  const cur=S.design&&S.design.pattern?S.design.pattern:null;
+  return `<div class="result" style="margin-top:12px">
+    <h3>${ko?'쉐도우 패턴 (KEY 배치)':'Shadow Pattern (KEY placement)'}</h3>
+    <div class="formula" style="margin-top:0">${ko?'인물 조명 패턴을 고르면 KEY의 각도·높이를 자동 배치합니다.':'Pick a portrait pattern to place KEY azimuth/height.'}</div>
+    <div class="pills" style="margin-top:8px">
+      ${SHADOW_PATTERNS.map(p=>`<div class="pill ${cur===p.id?'sel':''}" style="flex:0 0 auto" onclick="applyPattern('${p.id}')">${ko?p.ko:p.en}</div>`).join('')}
+    </div>
+    ${cur?(()=>{const p=SHADOW_PATTERNS.find(x=>x.id===cur);return `<div class="info-meta" style="margin-top:8px">${ko?p.desc_ko:p.desc_en} · ${ko?'방위각':'az'} ${p.az}° · ${ko?'높이':'h'} ${p.h}m</div>`;})():''}
+    ${!key?`<p class="hint" style="margin-top:8px">${ko?'KEY 라벨의 라이트를 추가하면 적용됩니다.':'Add a light labeled KEY to apply.'}</p>`:''}
+  </div>`;
+}
+function applyPattern(id){
+  if(!S.design)S.design={};S.design.pattern=id;
+  const p=SHADOW_PATTERNS.find(x=>x.id===id);
+  const key=findRole('KEY');
+  if(key&&p){key.az=p.az;key.h=p.h;S.sel3d=key.uid;}
+  save();render();
+  toast(LANG==='ko'?`${p.ko} 적용 — KEY 배치됨`:`${p.en} applied to KEY`);
+}
+
+// required lux for a camera entry (uses its own lens fstop/iso/shutter angle + fps)
+function camRequiredLux(ce){
+  const cam=CAMERAS.find(c=>c.id===ce.cam);
+  const lens=LENSES.find(l=>l.id===ce.lens);
+  if(!cam||!lens) return null;
+  const N=ce.fstop||lens.fstop;
+  return requiredLuxAngle(N,cam.baseISO,ce.angle||180,ce.fps||24);
+}
+function fillLights(cam,lens){
+  const need=S._reqLux;
+  // 1) type filter: LED / HMI
+  const typeChips=`
+    <div class="pill ${S.lightType==='led'?'sel':''}" style="flex:0 0 auto" onclick="setLightType('led')">LED</div>
+    <div class="pill ${S.lightType==='hmi'?'sel':''}" style="flex:0 0 auto" onclick="setLightType('hmi')">HMI</div>`;
+  // 2) form filter (LED only)
+  let formChips='';
+  if(S.lightType==='led'){
+    const forms=[['cob','COB'],['panel','Panel'],['flex','Flexible'],['tube','Tube']];
+    formChips=`<label>${t('ledform')}</label><div class="pills" style="margin-top:0">`+
+      forms.map(([k,lbl])=>`<div class="pill ${S.lightForm===k?'sel':''}" style="flex:0 0 auto" onclick="setLightForm('${k}')">${lbl}</div>`).join('')+`</div>`;
+  }
+  // helper: does a brand have any light matching current type/form?
+  function matches(L){
+    if(S.lightType && L.type!==S.lightType) return false;
+    if(S.lightType==='led' && S.lightForm && L.form!==S.lightForm) return false;
+    return true;
+  }
+  // 3) brand chips (only brands that have matching lights)
+  let brandChips='', listHtml='';
+  if(S.lightType){
+    const brands=Object.keys(LIGHT_DB).filter(b=>LIGHT_DB[b].some(matches));
+    brandChips=`<label>${t('brand')}</label><div class="pills" style="margin-top:0">`+
+      brands.map(b=>`<div class="pill ${S.lightBrand===b?'sel':''}" style="flex:0 0 auto;min-width:0" onclick="setLightBrand('${b}')">${b}</div>`).join('')+`</div>`;
+    if(S.lightBrand && LIGHT_DB[S.lightBrand]){
+      const cards=LIGHT_DB[S.lightBrand].filter(matches).map(L=>{
+        const eff=effectiveLux1m(L);
+        const d=Math.sqrt(eff/need);
+        let badge,cls;
+        if(d>=1.0&&d<=12){badge=t('perfect');cls='fit';}
+        else if(d>12){badge=t('over');cls='over';}
+        else{badge=t('under');cls='under';}
+        const tag=L.type==='hmi'?'HMI':(L.form||'').toUpperCase();
+        return `<div class="lightcard ${S.light===L.id?'sel':''}" onclick="setLight('${L.id}')">
+          <div class="ln">${L.name}<span class="badge ${cls}">${badge}</span></div>
+          <div class="lspec">${L.lux1m.toLocaleString()} lux@1m · ${tag} · ${L.beam} · ${L.cct[0]}-${L.cct[1]}K<br>≈ ${d.toFixed(2)}m ${t('atdistance')}</div>
+        </div>`;
+      }).join('');
+      listHtml=`<div class="lightlist" style="margin-top:12px">${cards}</div>`;
+    } else {
+      listHtml=`<p class="hint" style="margin-top:12px">${t('pickbrand')}</p>`;
+    }
+  } else {
+    listHtml=`<p class="hint" style="margin-top:12px">${t('picktype')}</p>`;
+  }
+  document.getElementById('lightout').innerHTML=`
+    <p class="hint">${t('targetreach')}: <b style="color:var(--accent)">${need.toFixed(0)} lux</b></p>
+    <label>${t('lighttype')}</label>
+    <div class="pills" style="margin-top:0">${typeChips}</div>
+    ${formChips}
+    ${brandChips}
+    ${listHtml}`;
+}
+
+function fillIRE(cam,lens,L){
+  const need=S._reqLux;
+  const acc=ACCESSORIES.find(a=>a.id===S.accessory)||ACCESSORIES[0];
+  const fil=LEE_FILTERS.find(f=>f.id===S.filter)||LEE_FILTERS[0];
+  const eff1m=effectiveLux1m(L);
+  const reach=(eff1m/(S.dist*S.dist))*(S.dimmer/100);
+  const stops=Math.log2(reach/need);
+  const ire=IRE(stops,cam.gamma);
+  let cls=Math.abs(stops)<0.25?'ok':(stops>0?'hi':'lo');
+  const accName=LANG==='ko'?acc.name:acc.name_en;
+  const filName=LANG==='ko'?fil.name:fil.name_en;
+  const recalc="save();fillIRE(CAMERAS.find(c=>c.id===S.cam),LENSES.find(l=>l.id===S.lens),LIGHTS.find(l=>l.id===S.light))";
+  document.getElementById('ireout').innerHTML=`
+    <label>${t('accessory')}</label>
+    <select onchange="S.accessory=this.value;${recalc}">
+      ${ACCESSORIES.map(a=>`<option value="${a.id}" ${S.accessory===a.id?'selected':''}>${LANG==='ko'?a.name:a.name_en} (×${a.mult})</option>`).join('')}
+    </select>
+    <label>${t('filter')}</label>
+    <select onchange="S.filter=this.value;${recalc}">
+      ${LEE_FILTERS.map(f=>`<option value="${f.id}" ${S.filter===f.id?'selected':''}>${LANG==='ko'?f.name:f.name_en} · -${f.stop} stop · Y ${f.Y}%</option>`).join('')}
+    </select>
+    <div class="slider-row" style="margin-top:16px">
+      <div class="sl-top"><span>${t('distance')}</span><span class="val">${S.dist.toFixed(2)} m</span></div>
+      <input type="range" min="0.5" max="50" step="0.1" value="${S.dist}" oninput="S.dist=+this.value;${recalc}">
+    </div>
+    <div class="slider-row">
+      <div class="sl-top"><span>${t('dimmer')}</span><span class="val">${S.dimmer}%</span></div>
+      <input type="range" min="1" max="100" step="1" value="${S.dimmer}" oninput="S.dimmer=+this.value;${recalc}">
+    </div>
+    <div class="slider-row">
+      <div class="sl-top"><span>${t('cct')}</span><span class="val">${S.cct} K</span></div>
+      <input type="range" min="${L.cct[0]}" max="${L.cct[1]}" step="50" value="${Math.min(Math.max(S.cct,L.cct[0]),L.cct[1])}" oninput="S.cct=+this.value;${recalc}">
+    </div>
+    <div class="result" style="margin-top:18px">
+      <h3>${cam.gamma.toUpperCase()} · ${t('result')}</h3>
+      <div class="big">${ire.toFixed(1)}<small> IRE</small></div>
+      <div class="irebar">
+        <div class="target"></div>
+        <div class="iremark" data-l="${ire.toFixed(0)}" style="left:${Math.min(98,Math.max(0,ire))}%"></div>
+      </div>
+      <div class="delta">
+        <div class="box"><div class="lbl">${t('reaching')}</div><div class="num">${reach.toFixed(0)}<small style="font-size:12px"> lx</small></div></div>
+        <div class="box"><div class="lbl">${t('stops')}</div><div class="num ${cls}">${stops>0?'+':''}${stops.toFixed(2)}</div></div>
+        <div class="box"><div class="lbl">${t('target')}</div><div class="num">41.0</div></div>
+      </div>
+      <div class="formula">${t('effsrc')}: ${L.lux1m} ×${acc.mult}(${accName}) ×${(fil.Y/100).toFixed(2)}(${filName}) = ${eff1m.toFixed(0)} lux@1m<br>E(d) = ${eff1m.toFixed(0)} / ${S.dist.toFixed(1)}² × ${S.dimmer}% = ${reach.toFixed(0)} lux<br>ΔStop = log₂(${reach.toFixed(0)} / ${need.toFixed(0)}) = ${stops.toFixed(2)}</div>
+    </div>`;
+}
+
+// ---- Actions ----
+function openStep(n){S.open=S.open===n?0:n;save();render();
+  setTimeout(()=>{const o=document.querySelector('.step.open');if(o)o.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function setSpace(p){
+  if(p==='sq3'){S.space={preset:'sq3',w:3,d:3,h:2.7};}
+  else if(p==='rect'){S.space={preset:'rect',w:3,d:2,h:2.7};}
+  else S.space.preset='custom';
+  save();render();
+}
+function setCam(id){S.cam=id||null;save();render();}
+function setLensBrand(b){S.lensBrand=b||null;S.lensSeries=null;S.lens=null;save();render();}
+function setLensSeries(se){S.lensSeries=se||null;S.lens=null;S.fstop=null;save();render();}
+function setLens(id){S.lens=id||null;S.fstop=null;save();render();
+  setTimeout(()=>{const o=document.getElementById('luxout');if(o)o.scrollIntoView({behavior:'smooth',block:'nearest'});},80);}
+function _recalcFromFstop(){
+  const cam=CAMERAS.find(c=>c.id===S.cam),lens=LENSES.find(l=>l.id===S.lens);
+  if(cam&&lens){fillLux(cam,lens);fillLights(cam,lens);
+    const L=LIGHTS.find(l=>l.id===S.light); if(L)fillIRE(cam,lens,L);}}
+function setFstopIdx(i,wide){S.fstop=+(wide*Math.pow(2,(+i)*0.05)).toFixed(2);save();_recalcFromFstop();}
+function setFstopT(N,wide){S.fstop=N;save();_recalcFromFstop();}
+function setLightType(tp){S.lightType=S.lightType===tp?null:tp;
+  if(S.lightType!=='led')S.lightForm=null;
+  S.lightBrand=null;save();
+  const cam=CAMERAS.find(c=>c.id===S.cam),lens=LENSES.find(l=>l.id===S.lens);
+  if(cam&&lens)fillLights(cam,lens);}
+function setLightForm(f){S.lightForm=S.lightForm===f?null:f;S.lightBrand=null;save();
+  const cam=CAMERAS.find(c=>c.id===S.cam),lens=LENSES.find(l=>l.id===S.lens);
+  if(cam&&lens)fillLights(cam,lens);}
+function setLightBrand(b){S.lightBrand=S.lightBrand===b?null:b;save();
+  const cam=CAMERAS.find(c=>c.id===S.cam),lens=LENSES.find(l=>l.id===S.lens);
+  if(cam&&lens)fillLights(cam,lens);}
+function setLight(id){S.light=id;
+  const L=LIGHTS.find(l=>l.id===id);
+  if(L){S.lightType=L.type;S.lightForm=L.form||null;S.lightBrand=L.brand;
+    S.cct=Math.round((L.cct[0]+L.cct[1])/2);
+    S.dist=Math.min(50,Math.max(0.5,Math.sqrt(effectiveLux1m(L)/S._reqLux)));}
+  save();render();openStep(5);
+}
+function toggleLang(){LANG=LANG==='ko'?'en':'ko';localStorage.setItem('sm_lang',LANG);
+  document.getElementById('langBtn').textContent=LANG.toUpperCase();
+  document.documentElement.lang=LANG;render();}
+
+// init
+document.getElementById('langBtn').textContent=LANG.toUpperCase();
+render();
+</script>
+</body>
+</html>
