@@ -219,6 +219,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .eqdk{color:var(--txt2);flex:0 0 auto;font-weight:600}
 .eqdv{color:var(--txt);text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
 .eqfltbl-wrap{margin-top:10px;overflow-x:auto}
+.dofbar{position:relative;height:44px;margin-top:14px}
+.unit2{font-size:.5em;color:var(--txt3);font-weight:600;margin-left:5px;letter-spacing:0}
+.dofbar-lbl .unit2{font-size:.85em;margin-left:3px}
+.formula .unit2,.info-meta .unit2{font-size:.9em;margin-left:3px}
+.dofbar-track{position:absolute;top:14px;left:0;right:0;height:6px;background:var(--line2);border-radius:3px}
+.dofbar-range{position:absolute;top:12px;height:10px;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:5px;box-shadow:0 0 12px rgba(0,224,164,.35)}
+.dofbar-subj{position:absolute;top:6px;width:2px;height:22px;background:#fff;border-radius:1px}
+.dofbar-subj:after{content:'';position:absolute;top:-5px;left:-3px;width:8px;height:8px;border-radius:50%;background:#fff}
+.dofbar-lbl{position:absolute;top:30px;font-size:10.5px;color:var(--txt2);font-family:'JetBrains Mono',monospace}
+.dofbar-lbl.right{text-align:right}
 .eqfltbl-title{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px}
 .eqfltbl{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10.5px}
 .eqfltbl th{color:var(--txt2);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line2);font-weight:700}
@@ -1239,6 +1249,7 @@ function render(){
   if(S.view==='home') return renderHome();
   if(S.view==='equip') return renderEquip();
   if(S.view==='set3d') return renderSet3D();
+  if(S.view==='dof') return renderDof();
   return renderCalc();
 }
 function updateHeader(){
@@ -1248,7 +1259,8 @@ function updateHeader(){
   if(sub){
     sub.textContent = S.view==='calc' ? (LANG==='ko'?'노출 계산기':'Exposure Calculator')
       : S.view==='equip' ? (LANG==='ko'?'장비 데이터베이스':'Equipment Database')
-      : S.view==='set3d' ? (LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D') : '';
+      : S.view==='set3d' ? (LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D')
+      : S.view==='dof' ? (LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View') : '';
   }
 }
 function go(view){S.view=view;save();window.scrollTo(0,0);render();}
@@ -1289,6 +1301,14 @@ function renderHome(){
         </div>
         <div class="tc-arrow">→</div>
       </div>
+      <div class="tool-card primary" onclick="go('dof')">
+        <div class="tc-icon">🔍</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View'}</div>
+          <div class="tc-desc">${LANG==='ko'?'초점거리·T값·거리로 피사계심도, 화각, 프레이밍 범위를 계산합니다.':'Depth of field, angle of view & framing coverage.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
       <div class="tool-card primary" onclick="go('equip')">
         <div class="tc-icon">🗂️</div>
         <div class="tc-body">
@@ -1304,6 +1324,224 @@ function renderHome(){
         <div class="hs"><div class="hs-n">${LEE_FILTERS.length-1}</div><div class="hs-l">${LANG==='ko'?'필터':'Filters'}</div></div>
       </div>
     </div>`;
+}
+
+// ===== Optics: Field of View & Depth of Field =====
+// Parse "36.70 × 25.54 mm" -> {w:36.70,h:25.54}
+function sensorDims(cam){
+  const d=cam&&cam.d&&cam.d.sensorMM;
+  if(d){const m=d.match(/([\d.]+)\s*[×x]\s*([\d.]+)/);
+    if(m) return {w:+m[1],h:+m[2]};}
+  return {w:36,h:24}; // fallback full frame
+}
+// Circle of confusion: sensor diagonal / divisor (1500 = common cine standard)
+function circleOfConfusion(cam,divisor){
+  const s=sensorDims(cam);
+  const diag=Math.sqrt(s.w*s.w+s.h*s.h);
+  return diag/(divisor||1500);
+}
+// Anamorphic squeeze widens horizontal FOV by the squeeze factor
+function squeezeOf(lens){
+  if(!lens) return 1;
+  const t=(lens.series||'')+' '+(lens.type||'');
+  if(lens.type!=='ana') return 1;
+  if(/1\.33/.test(t)) return 1.33;
+  if(/1\.5|1\.5x/.test(t)) return 1.5;
+  if(/1\.8/.test(t)) return 1.8;
+  return 2; // default 2x
+}
+// Horizontal / vertical / diagonal angle of view (degrees)
+function fov(fl,cam,lens){
+  const s=sensorDims(cam), sq=squeezeOf(lens);
+  const effW=s.w*sq;               // anamorphic: horizontal coverage expands
+  const h=2*Math.atan(effW/(2*fl))*180/Math.PI;
+  const v=2*Math.atan(s.h/(2*fl))*180/Math.PI;
+  const diag=2*Math.atan(Math.sqrt(effW*effW+s.h*s.h)/(2*fl))*180/Math.PI;
+  return {h,v,diag,sq,sensorW:s.w,sensorH:s.h};
+}
+// Depth of field. dist in metres, N = T-stop, fl in mm.
+function dof(fl,N,distM,cam,divisor){
+  const c=circleOfConfusion(cam,divisor);
+  const f=fl, s=distM*1000;                  // mm
+  const H=(f*f)/(N*c)+f;                     // hyperfocal (mm)
+  if(s<=f) return null;
+  const near=(s*(H-f))/(H+s-2*f);
+  const farD=(H-f)*s/(H-s);
+  const far=(s>=H||farD<0)?Infinity:farD;
+  return {
+    near:near/1000, far:far===Infinity?Infinity:far/1000,
+    total:far===Infinity?Infinity:(far-near)/1000,
+    hyper:H/1000, coc:c,
+    inFrontM:(s-near)/1000,
+    behindM:far===Infinity?Infinity:(far-s)/1000
+  };
+}
+// Field width/height covered at a given distance (framing)
+function coverage(fl,distM,cam,lens){
+  const s=sensorDims(cam), sq=squeezeOf(lens);
+  return {w:(s.w*sq*distM)/fl, h:(s.h*distM)/fl};
+}
+// Distance needed to frame a subject of given height (m)
+function distanceForHeight(fl,subjectH,cam){
+  const s=sensorDims(cam);
+  return (subjectH*fl)/s.h;
+}
+// Distance display: feet/inches large, metric small & dimmed alongside.
+function metricStr(x){
+  if(x===Infinity) return '∞';
+  if(!isFinite(x)) return '—';
+  if(x>=100) return Math.round(x)+'m';
+  if(x>=10) return x.toFixed(1)+'m';
+  if(x>=1) return x.toFixed(2)+'m';
+  return Math.round(x*100)+'cm';
+}
+function imperialStr(x){
+  if(x===Infinity) return '∞';
+  if(!isFinite(x)) return '—';
+  const totalIn=x*39.3700787;
+  if(totalIn<12) return (Math.round(totalIn*10)/10)+'"';
+  let ft=Math.floor(totalIn/12), inch=totalIn-ft*12;
+  inch=Math.round(inch*10)/10;
+  if(inch>=12){ft+=1;inch=0;}
+  if(x>=30) return Math.round(totalIn/12)+"'";     // long distances: whole feet
+  return ft+"'"+(inch>0?' '+inch+'"':'');
+}
+// primary = feet, secondary = metric (small, dimmed)
+function fmtM(x){
+  if(x===Infinity) return '∞';
+  if(!isFinite(x)) return '—';
+  return `${imperialStr(x)}<span class="unit2">${metricStr(x)}</span>`;
+}
+// plain text (no markup) — for tight spots like inline sentences
+function fmtMt(x){
+  if(x===Infinity) return '∞';
+  if(!isFinite(x)) return '—';
+  return imperialStr(x)+' ('+metricStr(x)+')';
+}
+
+// ===== DOF & Field of View screen =====
+function ensureDof(){
+  if(!S.dof) S.dof={cam:null,brand:null,series:null,fl:50,N:2.8,dist:3,coc:1500,subjH:1.7};
+  const d=S.dof;
+  if(!d.cam && S.cams && S.cams[0] && S.cams[0].cam) d.cam=S.cams[0].cam;
+  if(!d.cam && CAMERAS.length) d.cam=CAMERAS[0].id;
+  if(!d.brand){const c0=S.cams&&S.cams[0];d.brand=(c0&&c0.lensBrand)||Object.keys(PRESET_LENS_DB)[0];}
+  if(!d.series||!PRESET_LENS_DB[d.brand]||!PRESET_LENS_DB[d.brand][d.series]){
+    const c0=S.cams&&S.cams[0];
+    const cand=(c0&&c0.lensSeries&&PRESET_LENS_DB[d.brand]&&PRESET_LENS_DB[d.brand][c0.lensSeries])?c0.lensSeries:null;
+    d.series=cand||Object.keys(PRESET_LENS_DB[d.brand]||{})[0]||null;
+  }
+  if(typeof d.subjH!=='number') d.subjH=1.7;
+  return d;
+}
+function setDof(k,v){const d=ensureDof();d[k]=v;
+  if(k==='brand'){d.series=Object.keys(PRESET_LENS_DB[v]||{})[0]||null;}
+  if(k==='brand'||k==='series'){
+    const se=PRESET_LENS_DB[d.brand]&&PRESET_LENS_DB[d.brand][d.series];
+    if(se){ if(!se.fl.includes(d.fl)) d.fl=se.fl[Math.floor(se.fl.length/2)];
+      const p=se.perFL&&se.perFL[d.fl]; d.N=p?p.T:se.T; }
+  }
+  if(k==='fl'){
+    const se=PRESET_LENS_DB[d.brand]&&PRESET_LENS_DB[d.brand][d.series];
+    const p=se&&se.perFL&&se.perFL[v]; if(p)d.N=p.T; else if(se)d.N=se.T;
+  }
+  save();render();
+}
+function renderDof(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const d=ensureDof();
+  const cam=CAMERAS.find(c=>c.id===d.cam)||CAMERAS[0];
+  const se=(PRESET_LENS_DB[d.brand]||{})[d.series];
+  const lensObj=se?{type:se.type,series:d.series}:null;
+  const fl=d.fl, N=d.N, dist=d.dist;
+  const F=fov(fl,cam,lensObj);
+  const DP=dof(fl,N,dist,cam,d.coc);
+  const CV=coverage(fl,dist,cam,lensObj);
+  const needDist=distanceForHeight(fl,d.subjH,cam);
+  // depth bar geometry (log scale for readability)
+  let barHtml='';
+  if(DP){
+    const lo=Math.max(0.1,DP.near*0.6), hi=(DP.far===Infinity?dist*4:DP.far*1.25);
+    const pos=x=>{const a=Math.log(Math.max(lo,Math.min(hi,x))/lo)/Math.log(hi/lo);return Math.max(0,Math.min(100,a*100));};
+    const nearP=pos(DP.near), farP=DP.far===Infinity?100:pos(DP.far), subjP=pos(dist);
+    barHtml=`<div class="dofbar">
+      <div class="dofbar-track"></div>
+      <div class="dofbar-range" style="left:${nearP}%;width:${Math.max(1.5,farP-nearP)}%"></div>
+      <div class="dofbar-subj" style="left:${subjP}%"></div>
+      <div class="dofbar-lbl" style="left:0%">${fmtM(DP.near)}</div>
+      <div class="dofbar-lbl right" style="right:0%">${DP.far===Infinity?'∞':fmtM(DP.far)}</div>
+    </div>`;
+  }
+  const flPills=se?se.fl.map(f=>`<div class="pill ${f===fl?'sel':''}" style="flex:0 0 auto" onclick="setDof('fl',${f})">${f}</div>`).join(''):'';
+  const stops=[1.3,1.4,1.8,2,2.3,2.8,4,5.6,8,11,16,22];
+  const stopPills=stops.map(s=>`<div class="pill ${Math.abs(N-s)<0.01?'sel':''}" style="flex:0 0 auto" onclick="setDof('N',${s})">T${s}</div>`).join('');
+  const cocOpts=[[1000,ko?'느슨 (1000)':'Loose'],[1500,ko?'표준 (1500)':'Standard'],[2000,ko?'엄격 (2000)':'Strict']];
+
+  app.innerHTML=`<div class="wrapinner">
+    <div class="card">
+      <h2>${ko?'카메라 · 렌즈':'Camera · Lens'}</h2>
+      <label>${ko?'카메라 바디':'Camera'}</label>
+      <select onchange="setDof('cam',this.value)">${CAMERAS.map(c=>`<option value="${c.id}" ${d.cam===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
+      <div class="info-meta" style="margin-top:4px">${ko?'센서':'Sensor'} ${F.sensorW} × ${F.sensorH} mm${F.sq>1?` · ${ko?'아나모픽':'anamorphic'} ${F.sq}x`:''}</div>
+      <div class="row" style="margin-top:8px">
+        <div><label>${ko?'브랜드':'Brand'}</label>
+          <select onchange="setDof('brand',this.value)">${Object.keys(PRESET_LENS_DB).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).map(b=>`<option value="${b}" ${d.brand===b?'selected':''}>${b}</option>`).join('')}</select></div>
+        <div><label>${ko?'시리즈':'Series'}</label>
+          <select onchange="setDof('series',this.value)">${Object.keys(PRESET_LENS_DB[d.brand]||{}).map(s=>`<option value="${s}" ${d.series===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <label style="margin-top:8px">${ko?'초점거리 (mm)':'Focal length (mm)'}</label>
+      <div class="pills">${flPills}</div>
+      <label style="margin-top:8px">${ko?'조리개 (T)':'Aperture (T)'}</label>
+      <div class="pills">${stopPills}</div>
+    </div>
+
+    <div class="card">
+      <h2>${ko?'피사체 거리':'Subject distance'}</h2>
+      ${stepRow(ko?'거리':'Distance', fmtM(dist), 0.3, 50, 0.1, dist, `setDof('dist',VAL)`, '', 'fmtM')}
+      <label style="margin-top:10px">${ko?'착란원 기준':'Circle of confusion'}</label>
+      <div class="pills">${cocOpts.map(([v,l])=>`<div class="pill ${d.coc===v?'sel':''}" style="flex:0 0 auto" onclick="setDof('coc',${v})">${l}</div>`).join('')}</div>
+      <div class="info-meta" style="margin-top:4px">CoC ${(DP?DP.coc:0).toFixed(4)} mm</div>
+    </div>
+
+    <div class="result">
+      <h3>${ko?'피사계심도':'Depth of Field'}</h3>
+      <div class="big" style="font-size:30px">${DP?(DP.total===Infinity?'∞':fmtM(DP.total)):'—'}</div>
+      ${barHtml}
+      <div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'근점':'Near'}</div><div class="num">${DP?fmtM(DP.near):'—'}</div></div>
+        <div class="box"><div class="lbl">${ko?'원점':'Far'}</div><div class="num">${DP?(DP.far===Infinity?'∞':fmtM(DP.far)):'—'}</div></div>
+      </div>
+      <div class="delta" style="margin-top:8px">
+        <div class="box"><div class="lbl">${ko?'앞쪽':'In front'}</div><div class="num" style="font-size:16px">${DP?fmtM(DP.inFrontM):'—'}</div></div>
+        <div class="box"><div class="lbl">${ko?'뒤쪽':'Behind'}</div><div class="num" style="font-size:16px">${DP?(DP.behindM===Infinity?'∞':fmtM(DP.behindM)):'—'}</div></div>
+      </div>
+      <div class="formula">${ko?'과초점거리':'Hyperfocal'} ${DP?fmtM(DP.hyper):'—'} · ${ko?'여기에 포커스를 두면 그 절반부터 무한대까지 선명':'focus here for half-hyperfocal to ∞'}</div>
+    </div>
+
+    <div class="result" style="margin-top:12px">
+      <h3>${ko?'화각':'Angle of View'}</h3>
+      <div class="delta">
+        <div class="box"><div class="lbl">${ko?'수평':'Horizontal'}</div><div class="num">${F.h.toFixed(1)}°</div></div>
+        <div class="box"><div class="lbl">${ko?'수직':'Vertical'}</div><div class="num">${F.v.toFixed(1)}°</div></div>
+        <div class="box"><div class="lbl">${ko?'대각':'Diagonal'}</div><div class="num">${F.diag.toFixed(1)}°</div></div>
+      </div>
+      <div class="formula">${F.sq>1?(ko?`아나모픽 ${F.sq}x 디스퀴즈 반영 — 수평 화각이 확장됩니다`:`${F.sq}x squeeze applied to horizontal`):(ko?'스페리컬 렌즈 기준':'spherical')}</div>
+    </div>
+
+    <div class="result" style="margin-top:12px">
+      <h3>${ko?'프레이밍':'Framing'}</h3>
+      <div class="delta">
+        <div class="box"><div class="lbl">${ko?'가로 폭':'Frame width'}</div><div class="num" style="font-size:17px">${fmtM(CV.w)}</div></div>
+        <div class="box"><div class="lbl">${ko?'세로 높이':'Frame height'}</div><div class="num" style="font-size:17px">${fmtM(CV.h)}</div></div>
+      </div>
+      <div class="info-meta" style="margin-top:8px">${ko?`${fmtMt(dist)} 지점에서 담기는 실제 범위`:`covered at ${fmtMt(dist)}`}</div>
+      ${stepRow(ko?'피사체 높이':'Subject height', fmtM(d.subjH), 0.3, 3, 0.05, d.subjH, `setDof('subjH',VAL)`, 'margin-top:12px', 'fmtM')}
+      <div class="delta" style="margin-top:8px">
+        <div class="box"><div class="lbl">${ko?'꽉 채우려면':'Distance to fill frame'}</div><div class="num" style="font-size:17px">${fmtM(needDist)}</div></div>
+      </div>
+      <div class="formula">${ko?'피사체가 세로 프레임을 정확히 채우는 거리':'subject exactly fills frame height'}</div>
+    </div>
+  </div>`;
 }
 
 // ===== Equipment Database screen =====
@@ -1692,7 +1930,7 @@ function renderSet3D(){
       <h3>${(LIGHTS.find(x=>x.id===sel.light)||{}).name||''} <span style="color:var(--txt3);font-weight:600">· ${sel.label||''}</span></h3>
       ${stepRow(ko?'방위각 (°)':'Azimuth (°)', (sel.az||0)+'°', 0, 360, 5, sel.az||0, `setL3d('${sel.uid}','az',VAL)`)}
       ${stepRow(ko?'높이 (m)':'Height (m)', (sel.h||2).toFixed(1)+' m', 0.3, 4, 0.1, sel.h||2, `setL3d('${sel.uid}','h',VAL)`)}
-      ${stepRow(ko?'거리 (m)':'Distance (m)', sel.dist.toFixed(2)+' m', 0.5, 50, 0.1, sel.dist, `setL3d('${sel.uid}','dist',VAL)`)}
+      ${stepRow(ko?'거리':'Distance', fmtM(sel.dist), 0.5, 50, 0.1, sel.dist, `setL3d('${sel.uid}','dist',VAL)`, '', 'fmtM')}
       ${stepRow(ko?'빔 각도 (°)':'Beam (°)', (sel.beam||30)+'°', 10, 120, 5, sel.beam||30, `setL3d('${sel.uid}','beam',VAL)`)}
     </div>`:''}
     ${need?`<div class="hint" style="margin-top:10px">${ko?'바닥 색상: 모든 라이트 합산 조도 대비 밝기 (초록=적정, 파랑=부족, 빨강=과다)':'Floor = summed exposure vs target (green ok, blue under, red over)'}</div>`:''}
@@ -1896,7 +2134,7 @@ function update3d(){
 // Reusable slider+stepper. label/val are display; the range + −/+ buttons call onfn(value).
 // onfn is a string like "setLightField('uid','dist',VAL)" where VAL is replaced.
 // Smoothness: during drag (oninput) we only update the live readout; full recompute fires on release (onchange).
-function stepRow(label,valTxt,min,max,step,cur,onfnTemplate,extraStyle){
+function stepRow(label,valTxt,min,max,step,cur,onfnTemplate,extraStyle,fmtFn){
   const dec=(+cur - +step); const inc=(+cur + +step);
   const decClamped=Math.max(min,Math.round(dec/step)*step);
   const incClamped=Math.min(max,Math.round(inc/step)*step);
@@ -1904,12 +2142,15 @@ function stepRow(label,valTxt,min,max,step,cur,onfnTemplate,extraStyle){
   const mk=(v)=>onfnTemplate.replace('VAL',(+v).toFixed(fix));
   const u=(step<1)?(valTxt.replace(/[0-9.]+/,'')):''; // trailing unit like " m" / "%" / "°"
   const unit=valTxt.replace(/^[-0-9.]+/,''); // unit suffix
+  const live=fmtFn
+    ? `this.closest('.slider-row').querySelector('[data-live]').innerHTML=${fmtFn}(+this.value)`
+    : `this.closest('.slider-row').querySelector('[data-live]').textContent=(+this.value).toFixed(${fix})+'${unit}'`;
   return `<div class="slider-row" style="${extraStyle||''}">
     <div class="sl-top"><span>${label}</span><span class="val" data-live>${valTxt}</span></div>
     <div class="sl-ctl">
       <button class="stepbtn" onclick="${mk(decClamped)}">−</button>
       <input type="range" min="${min}" max="${max}" step="${step}" value="${cur}"
-        oninput="this.closest('.slider-row').querySelector('[data-live]').textContent=(+this.value).toFixed(${fix})+'${unit}'"
+        oninput="${live}"
         onchange="${onfnTemplate.replace('VAL','+this.value')}">
       <button class="stepbtn" onclick="${mk(incClamped)}">+</button>
     </div></div>`;
@@ -2037,7 +2278,7 @@ function lightEntryCard(e,i,ko){
     <select onchange="setLightField('${e.uid}','filter',this.value)">
       ${LEE_FILTERS.map(f=>`<option value="${f.id}" ${e.filter===f.id?'selected':''}>${LANG==='ko'?f.name:f.name_en} · -${f.stop}st · Y${f.Y}%</option>`).join('')}
     </select>
-    ${stepRow(ko?'거리':'Distance', e.dist.toFixed(2)+' m', 0.5, 50, 0.1, e.dist, `setLightField('${e.uid}','dist',VAL)`, 'margin-top:10px')}
+    ${stepRow(ko?'거리':'Distance', fmtM(e.dist), 0.5, 50, 0.1, e.dist, `setLightField('${e.uid}','dist',VAL)`, 'margin-top:10px', 'fmtM')}
     ${stepRow(ko?'디머':'Dimmer', e.dimmer+'%', 1, 100, 1, e.dimmer, `setLightField('${e.uid}','dimmer',VAL)`)}
     <div class="entry-reach">${ko?'이 라이트 도달':'Reach'}: <b>${reach.toFixed(0)} lux</b> · ${entryWatts(e)}W · ${accName()} · ${filName()}</div>
     `:''}
