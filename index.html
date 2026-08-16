@@ -219,8 +219,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .eqdk{color:var(--txt2);flex:0 0 auto;font-weight:600}
 .eqdv{color:var(--txt);text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
 .eqfltbl-wrap{margin-top:10px;overflow-x:auto}
+.sunsvg{width:100%;height:150px;display:block;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.sunsvg-x{display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);
+  font-family:'JetBrains Mono',monospace;margin-top:4px;padding:0 2px}
 .dofbar{position:relative;height:44px;margin-top:14px}
 .unit2{font-size:.5em;color:var(--txt3);font-weight:600;margin-left:5px;letter-spacing:0}
+.uft{font-size:.45em;color:var(--txt2);font-weight:600;margin-left:1px;letter-spacing:0;vertical-align:baseline}
+.dofbar-lbl .uft,.formula .uft,.info-meta .uft{font-size:.8em}
 .dofbar-lbl .unit2{font-size:.85em;margin-left:3px}
 .formula .unit2,.info-meta .unit2{font-size:.9em;margin-left:3px}
 .dofbar-track{position:absolute;top:14px;left:0;right:0;height:6px;background:var(--line2);border-radius:3px}
@@ -1156,6 +1161,7 @@ function ensureStacks(){
       if(!isFinite(a)||a<=0) a=180;
       c.angle=Math.round(a*10)/10;
     }
+    if(!c.nd) c.nd='none';
   });
   if(!Array.isArray(S.lights)){
     S.lights=[];
@@ -1204,8 +1210,36 @@ function requiredLuxAngle(N,iso,angle,fps){
   return requiredLux(N,iso,angleToDenom(angle,fps));
 }
 
-function ndStops(label){ // internal ND nominal: assume user sets 0 unless chosen; here 0
-  return 0;
+// ===== ND filters =====
+// Optical density → stops:  stops = density / 0.3010
+// Listed both in ND density (0.3, 0.6...) and the "ND2/ND4" fraction naming.
+const ND_FILTERS=[
+  {id:'none', den:0,   stops:0, ko:'없음',      en:'None'},
+  {id:'nd03', den:0.3, stops:1, ko:'ND 0.3',   en:'ND 0.3', alt:'ND2'},
+  {id:'nd06', den:0.6, stops:2, ko:'ND 0.6',   en:'ND 0.6', alt:'ND4'},
+  {id:'nd09', den:0.9, stops:3, ko:'ND 0.9',   en:'ND 0.9', alt:'ND8'},
+  {id:'nd12', den:1.2, stops:4, ko:'ND 1.2',   en:'ND 1.2', alt:'ND16'},
+  {id:'nd15', den:1.5, stops:5, ko:'ND 1.5',   en:'ND 1.5', alt:'ND32'},
+  {id:'nd18', den:1.8, stops:6, ko:'ND 1.8',   en:'ND 1.8', alt:'ND64'},
+  {id:'nd21', den:2.1, stops:7, ko:'ND 2.1',   en:'ND 2.1', alt:'ND128'},
+  {id:'nd24', den:2.4, stops:8, ko:'ND 2.4',   en:'ND 2.4', alt:'ND256'},
+  {id:'nd30', den:3.0, stops:10,ko:'ND 3.0',   en:'ND 3.0', alt:'ND1024'}
+];
+function ndById(id){return ND_FILTERS.find(n=>n.id===id)||ND_FILTERS[0];}
+// stops of light removed by an ND filter id (or a density number)
+function ndStops(idOrDensity){
+  if(typeof idOrDensity==='number') return idOrDensity/0.30103;
+  return ndById(idOrDensity).stops;
+}
+// transmission factor (0..1) — how much light passes through
+function ndTransmission(id){return Math.pow(10,-ndById(id).den);}
+// does this camera have internal ND?
+function camNDText(cam){return (cam&&(cam.nd||(cam.d&&cam.d.nd)))||'';}
+function camHasInternalND(cam){
+  const s=camNDText(cam);
+  if(!s) return false;
+  if(/없음|none|미지원|별도|optional/i.test(s)) return false;
+  return /내장|internal|전자식|electronic|FSND|가변/i.test(s);
 }
 
 // IRE mapping per gamma. We work in stops relative to 18% grey (=0 stop => 41 IRE).
@@ -1250,6 +1284,7 @@ function render(){
   if(S.view==='equip') return renderEquip();
   if(S.view==='set3d') return renderSet3D();
   if(S.view==='dof') return renderDof();
+  if(S.view==='sun') return renderSun();
   return renderCalc();
 }
 function updateHeader(){
@@ -1260,7 +1295,8 @@ function updateHeader(){
     sub.textContent = S.view==='calc' ? (LANG==='ko'?'노출 계산기':'Exposure Calculator')
       : S.view==='equip' ? (LANG==='ko'?'장비 데이터베이스':'Equipment Database')
       : S.view==='set3d' ? (LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D')
-      : S.view==='dof' ? (LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View') : '';
+      : S.view==='dof' ? (LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View')
+      : S.view==='sun' ? (LANG==='ko'?'일광 계산기':'Daylight') : '';
   }
 }
 function go(view){S.view=view;save();window.scrollTo(0,0);render();}
@@ -1306,6 +1342,14 @@ function renderHome(){
         <div class="tc-body">
           <div class="tc-title">${LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View'}</div>
           <div class="tc-desc">${LANG==='ko'?'초점거리·T값·거리로 피사계심도, 화각, 프레이밍 범위를 계산합니다.':'Depth of field, angle of view & framing coverage.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="tool-card primary" onclick="go('sun')">
+        <div class="tc-icon">🌅</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'일광 계산기':'Daylight'}</div>
+          <div class="tc-desc">${LANG==='ko'?'일출·일몰·골든아워와 시간대별 태양 방위·고도·그림자를 계산합니다.':'Sunrise, golden hour, sun azimuth/altitude & shadows.'}</div>
         </div>
         <div class="tc-arrow">→</div>
       </div>
@@ -1395,31 +1439,298 @@ function metricStr(x){
   if(x>=1) return x.toFixed(2)+'m';
   return Math.round(x*100)+'cm';
 }
-function imperialStr(x){
+function imperialStr(x,mk){
   if(x===Infinity) return '∞';
   if(!isFinite(x)) return '—';
+  const u=mk?(s)=>`<span class="uft">${s}</span>`:(s)=>s;   // tiny unit label
   const totalIn=x*39.3700787;
-  if(totalIn<12) return (Math.round(totalIn*10)/10)+'"';
-  let ft=Math.floor(totalIn/12), inch=totalIn-ft*12;
-  inch=Math.round(inch*10)/10;
+  // under 1 ft → inches only (guard float error at the 12in boundary)
+  if(Math.round(totalIn*10)/10 < 12) return (Math.round(totalIn*10)/10)+u('in');
+  let ft=Math.floor(totalIn/12);
+  let inch=Math.round(totalIn-ft*12);   // whole inches — cleaner to read on set
   if(inch>=12){ft+=1;inch=0;}
-  if(x>=30) return Math.round(totalIn/12)+"'";     // long distances: whole feet
-  return ft+"'"+(inch>0?' '+inch+'"':'');
+  if(x>=30) return Math.round(totalIn/12)+u('ft');          // long throws: whole feet
+  return ft+u('ft')+(inch>0?' '+inch+u('in'):'');
 }
 // primary = feet, secondary = metric (small, dimmed)
 function fmtM(x){
   if(x===Infinity) return '∞';
   if(!isFinite(x)) return '—';
-  return `${imperialStr(x)}<span class="unit2">${metricStr(x)}</span>`;
+  return `${imperialStr(x,true)}<span class="unit2">${metricStr(x)}</span>`;
 }
 // plain text (no markup) — for tight spots like inline sentences
 function fmtMt(x){
   if(x===Infinity) return '∞';
   if(!isFinite(x)) return '—';
-  return imperialStr(x)+' ('+metricStr(x)+')';
+  return imperialStr(x,false)+' ('+metricStr(x)+')';
+}
+
+// ===== Solar position & daylight (NOAA algorithm, offline) =====
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const SUN_CITIES=[
+  {ko:'서울',en:'Seoul',lat:37.5665,lon:126.9780,tz:9},
+  {ko:'부산',en:'Busan',lat:35.1796,lon:129.0756,tz:9},
+  {ko:'제주',en:'Jeju',lat:33.4996,lon:126.5312,tz:9},
+  {ko:'도쿄',en:'Tokyo',lat:35.6762,lon:139.6503,tz:9},
+  {ko:'로스앤젤레스',en:'Los Angeles',lat:34.0522,lon:-118.2437,tz:-8},
+  {ko:'뉴욕',en:'New York',lat:40.7128,lon:-74.0060,tz:-5},
+  {ko:'런던',en:'London',lat:51.5074,lon:-0.1278,tz:0},
+  {ko:'파리',en:'Paris',lat:48.8566,lon:2.3522,tz:1}
+];
+function julianDay(y,m,d){
+  if(m<=2){y-=1;m+=12;}
+  const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+}
+function solarGeom(T){
+  const L0=(280.46646+T*(36000.76983+T*0.0003032))%360;
+  const M=357.52911+T*(35999.05029-0.0001537*T);
+  const e=0.016708634-T*(0.000042037+0.0000001267*T);
+  const C=Math.sin(M*D2R)*(1.914602-T*(0.004817+0.000014*T))
+         +Math.sin(2*M*D2R)*(0.019993-0.000101*T)
+         +Math.sin(3*M*D2R)*0.000289;
+  const trueLong=L0+C;
+  const omega=125.04-1934.136*T;
+  const lambda=trueLong-0.00569-0.00478*Math.sin(omega*D2R);
+  const seconds=21.448-T*(46.815+T*(0.00059-T*0.001813));
+  const e0=23+(26+seconds/60)/60;
+  const eps=e0+0.00256*Math.cos(omega*D2R);
+  const decl=Math.asin(Math.sin(eps*D2R)*Math.sin(lambda*D2R))*R2D;
+  const yv=Math.tan(eps/2*D2R)*Math.tan(eps/2*D2R);
+  const Etime=4*R2D*(yv*Math.sin(2*L0*D2R)-2*e*Math.sin(M*D2R)
+      +4*e*yv*Math.sin(M*D2R)*Math.cos(2*L0*D2R)
+      -0.5*yv*yv*Math.sin(4*L0*D2R)-1.25*e*e*Math.sin(2*M*D2R));
+  return {decl,eqTime:Etime};
+}
+function hourAngle(lat,decl,altDeg){
+  const latR=lat*D2R, dR=decl*D2R;
+  const cosH=(Math.cos((90-altDeg)*D2R)-Math.sin(latR)*Math.sin(dR))/(Math.cos(latR)*Math.cos(dR));
+  if(cosH>1||cosH<-1) return null;
+  return Math.acos(cosH)*R2D;
+}
+function sunEventTimes(y,m,d,lat,lon,tz,altDeg){
+  const jd=julianDay(y,m,d);
+  const T=(jd-2451545)/36525;
+  const g=solarGeom(T);
+  const solarNoon=(720-4*lon-g.eqTime+tz*60)/60;
+  const ha=hourAngle(lat,g.decl,altDeg);
+  if(ha===null) return {noon:solarNoon,rise:null,set:null,decl:g.decl,never:true};
+  return {noon:solarNoon, rise:solarNoon-ha*4/60, set:solarNoon+ha*4/60, decl:g.decl};
+}
+function sunPosition(y,m,d,hours,lat,lon,tz){
+  const jd=julianDay(y,m,d)+(hours-tz)/24;
+  const T=(jd-2451545)/36525;
+  const g=solarGeom(T);
+  const trueSolarTime=(((hours-tz)*60+g.eqTime+4*lon)%1440+1440)%1440;
+  let ha=trueSolarTime/4-180;
+  if(ha<-180) ha+=360;
+  const latR=lat*D2R, dR=g.decl*D2R, haR=ha*D2R;
+  const zenith=Math.acos(Math.max(-1,Math.min(1,
+    Math.sin(latR)*Math.sin(dR)+Math.cos(latR)*Math.cos(dR)*Math.cos(haR))))*R2D;
+  let alt=90-zenith;
+  if(alt>-0.575){
+    const te=Math.tan(alt*D2R);
+    let ref=0;
+    if(alt>85) ref=0;
+    else if(alt>5) ref=58.1/te-0.07/Math.pow(te,3)+0.000086/Math.pow(te,5);
+    else ref=1735+alt*(-518.2+alt*(103.4+alt*(-12.79+alt*0.711)));
+    alt+=ref/3600;
+  }
+  let az;
+  const denom=Math.cos(latR)*Math.sin(zenith*D2R);
+  if(Math.abs(denom)>1e-9){
+    let c=(Math.sin(latR)*Math.cos(zenith*D2R)-Math.sin(dR))/denom;
+    c=Math.max(-1,Math.min(1,c));
+    az=Math.acos(c)*R2D;
+    az=(ha>0)?(az+180)%360:(540-az)%360;
+  } else az=(lat>0)?180:0;
+  return {alt,az,decl:g.decl};
+}
+function shadowRatio(altDeg){
+  if(altDeg<=0.5) return Infinity;
+  return 1/Math.tan(altDeg*D2R);
+}
+function sunCCT(altDeg){
+  if(altDeg<1)  return 2000;
+  if(altDeg<3)  return 2300;
+  if(altDeg<6)  return 3000;
+  if(altDeg<10) return 3800;
+  if(altDeg<20) return 4500;
+  if(altDeg<30) return 5000;
+  if(altDeg<45) return 5400;
+  return 5700;
+}
+function hmFromHours(h){
+  if(h===null||!isFinite(h)) return '—';
+  const mi=Math.round(((h%24+24)%24)*60);
+  return String(Math.floor(mi/60)%24).padStart(2,'0')+':'+String(mi%60).padStart(2,'0');
+}
+function compass16(az,ko){
+  const ptsKo=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+  const ptsEn=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return (ko?ptsKo:ptsEn)[Math.round((((az%360)+360)%360)/22.5)%16];
+}
+
+// ===== Daylight screen =====
+function ensureSun(){
+  if(!S.sun){
+    const n=new Date();
+    S.sun={ci:0,lat:37.5665,lon:126.9780,tz:9,
+      y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate(),hour:12};
+  }
+  return S.sun;
+}
+function setSun(k,v){const s=ensureSun();
+  if(k==='ci'){const c=SUN_CITIES[v];if(c){s.ci=v;s.lat=c.lat;s.lon=c.lon;s.tz=c.tz;}}
+  else if(k==='date'){const p=String(v).split('-');if(p.length===3){s.y=+p[0];s.m=+p[1];s.d=+p[2];}}
+  else s[k]=v;
+  save();render();
+}
+function sunToday(){const n=new Date();const s=ensureSun();s.y=n.getFullYear();s.m=n.getMonth()+1;s.d=n.getDate();
+  s.hour=n.getHours()+n.getMinutes()/60;save();render();}
+function sunGeo(){
+  if(!navigator.geolocation){toast(LANG==='ko'?'위치 기능을 쓸 수 없습니다':'Geolocation unavailable');return;}
+  navigator.geolocation.getCurrentPosition(function(p){
+    const s=ensureSun();
+    s.lat=+p.coords.latitude.toFixed(4); s.lon=+p.coords.longitude.toFixed(4);
+    s.tz=-new Date().getTimezoneOffset()/60; s.ci=-1;
+    save();render();
+    toast(LANG==='ko'?'현재 위치를 불러왔습니다':'Location set');
+  },function(){toast(LANG==='ko'?'위치 권한이 거부되었습니다':'Location denied');});
+}
+function renderSun(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const s=ensureSun();
+  const {y,m,d,lat,lon,tz}=s;
+  const ev  =sunEventTimes(y,m,d,lat,lon,tz,-0.833);   // sunrise / sunset
+  const civ =sunEventTimes(y,m,d,lat,lon,tz,-6);       // civil twilight
+  const gold=sunEventTimes(y,m,d,lat,lon,tz,6);        // golden hour boundary
+  const cur =sunPosition(y,m,d,s.hour,lat,lon,tz);
+  const dayLen=(ev.rise!==null&&ev.set!==null)?(ev.set-ev.rise):null;
+  const pad=n=>String(n).padStart(2,'0');
+  const dateStr=`${y}-${pad(m)}-${pad(d)}`;
+  const sr=shadowRatio(cur.alt);
+
+  // sun path graph across the day
+  const pts=[];
+  for(let h=0;h<=24;h+=0.25){pts.push({h,p:sunPosition(y,m,d,h,lat,lon,tz)});}
+  const maxAlt=Math.max(10,...pts.map(p=>p.p.alt));
+  const W=100,H=100;
+  const px=h=>(h/24)*W;
+  const py=a=>H-((a+12)/(maxAlt+12))*H;   // show down to -12 deg
+  const path=pts.map((p,i)=>`${i?'L':'M'}${px(p.h).toFixed(2)},${Math.max(0,Math.min(H,py(p.p.alt))).toFixed(2)}`).join(' ');
+  const horizonY=py(0).toFixed(2);
+  const goldY=py(6).toFixed(2);
+  const nowX=px(s.hour).toFixed(2), nowY=Math.max(0,Math.min(H,py(cur.alt))).toFixed(2);
+
+  const row=(label,val,sub)=>`<div class="inforow"><span class="info-main">${label}</span>
+    <span class="info-meta" style="font-family:'JetBrains Mono',monospace">${val}${sub?` <span class="unit2">${sub}</span>`:''}</span></div>`;
+
+  // hourly table over daylight
+  let hourRows='';
+  if(ev.rise!==null){
+    const start=Math.floor(ev.rise), end=Math.ceil(ev.set);
+    for(let h=start;h<=end;h++){
+      const p=sunPosition(y,m,d,h,lat,lon,tz);
+      if(p.alt<-1) continue;
+      const rr=shadowRatio(p.alt);
+      hourRows+=`<tr><td>${pad(h)}:00</td><td>${p.alt.toFixed(1)}°</td>
+        <td>${p.az.toFixed(0)}° ${compass16(p.az,ko)}</td>
+        <td>${rr===Infinity?'∞':rr.toFixed(1)+'×'}</td>
+        <td>${sunCCT(p.alt)}K</td></tr>`;
+    }
+  }
+
+  app.innerHTML=`<div class="wrapinner">
+    <div class="card">
+      <h2>${ko?'위치 · 날짜':'Location · Date'}</h2>
+      <label>${ko?'도시':'City'}</label>
+      <select onchange="setSun('ci',+this.value)">
+        ${SUN_CITIES.map((c,i)=>`<option value="${i}" ${s.ci===i?'selected':''}>${ko?c.ko:c.en}</option>`).join('')}
+        ${s.ci===-1?`<option value="-1" selected>${ko?'현재 위치':'Current location'}</option>`:''}
+      </select>
+      <div class="row" style="margin-top:8px">
+        <div><label>${ko?'위도':'Latitude'}</label><input type="number" step="0.0001" value="${lat}" onchange="setSun('lat',+this.value);setSun('ci',-1)"></div>
+        <div><label>${ko?'경도':'Longitude'}</label><input type="number" step="0.0001" value="${lon}" onchange="setSun('lon',+this.value)"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div><label>${ko?'날짜':'Date'}</label><input type="date" value="${dateStr}" onchange="setSun('date',this.value)"></div>
+        <div><label>UTC${tz>=0?'+':''}${tz}</label><input type="number" step="0.5" value="${tz}" onchange="setSun('tz',+this.value)"></div>
+      </div>
+      <div class="pills" style="margin-top:8px">
+        <div class="pill" style="flex:0 0 auto" onclick="sunToday()">${ko?'오늘':'Today'}</div>
+        <div class="pill" style="flex:0 0 auto" onclick="sunGeo()">${ko?'현재 위치':'Use GPS'}</div>
+      </div>
+    </div>
+
+    <div class="result">
+      <h3>${ko?'태양 궤적':'Sun path'}</h3>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="sunsvg">
+        <rect x="0" y="0" width="100" height="${horizonY}" fill="url(#skyg)"/>
+        <rect x="0" y="${horizonY}" width="100" height="${(100-horizonY).toFixed(2)}" fill="rgba(255,255,255,.03)"/>
+        <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(0,224,164,.16)"/><stop offset="100%" stop-color="rgba(255,176,32,.20)"/>
+        </linearGradient></defs>
+        <line x1="0" y1="${goldY}" x2="100" y2="${goldY}" stroke="var(--warn)" stroke-width="0.4" stroke-dasharray="2 2" opacity=".7"/>
+        <line x1="0" y1="${horizonY}" x2="100" y2="${horizonY}" stroke="var(--txt2)" stroke-width="0.6"/>
+        <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <line x1="${nowX}" y1="0" x2="${nowX}" y2="100" stroke="#fff" stroke-width="0.4" opacity=".5"/>
+        <circle cx="${nowX}" cy="${nowY}" r="2.4" fill="${cur.alt>0?'var(--warn)':'var(--txt3)'}" stroke="#fff" stroke-width="0.5"/>
+      </svg>
+      <div class="sunsvg-x"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="formula">${ko?'점선 = 골든아워 경계(고도 6°) · 실선 = 지평선':'dashed = golden hour limit (6°) · solid = horizon'}</div>
+    </div>
+
+    <div class="result" style="margin-top:12px">
+      <h3>${ko?'시간대':'Key times'}</h3>
+      ${ev.never?`<div class="info-meta">${ko?(ev.decl*lat>0?'백야 — 해가 지지 않습니다':'극야 — 해가 뜨지 않습니다'):'polar day/night'}</div>`:`
+      ${row(ko?'블루아워 (새벽)':'Blue hour (dawn)', hmFromHours(civ.rise)+' – '+hmFromHours(ev.rise))}
+      ${row(ko?'일출':'Sunrise', hmFromHours(ev.rise))}
+      ${row(ko?'골든아워 (아침)':'Golden hour (AM)', hmFromHours(ev.rise)+' – '+hmFromHours(gold.rise))}
+      ${row(ko?'남중 (최고 고도)':'Solar noon', hmFromHours(ev.noon), sunPosition(y,m,d,ev.noon,lat,lon,tz).alt.toFixed(1)+'°')}
+      ${row(ko?'골든아워 (저녁)':'Golden hour (PM)', hmFromHours(gold.set)+' – '+hmFromHours(ev.set))}
+      ${row(ko?'일몰':'Sunset', hmFromHours(ev.set))}
+      ${row(ko?'블루아워 (저녁)':'Blue hour (dusk)', hmFromHours(ev.set)+' – '+hmFromHours(civ.set))}
+      <div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'낮 길이':'Day length'}</div><div class="num" style="font-size:17px">${dayLen?Math.floor(dayLen)+'h '+Math.round((dayLen%1)*60)+'m':'—'}</div></div>
+        <div class="box"><div class="lbl">${ko?'골든아워 길이':'Golden hour'}</div><div class="num" style="font-size:17px">${gold.rise!==null?Math.round((gold.rise-ev.rise)*60)+'m':'—'}</div></div>
+      </div>`}
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'시각별 태양 위치':'Sun at a given time'}</h2>
+      ${stepRow(ko?'시각':'Time', hmFromHours(s.hour), 0, 23.75, 0.25, s.hour, `setSun('hour',VAL)`, '', 'hmFromHours')}
+      <div class="delta" style="margin-top:10px">
+        <div class="box"><div class="lbl">${ko?'고도':'Altitude'}</div><div class="num">${cur.alt.toFixed(1)}°</div></div>
+        <div class="box"><div class="lbl">${ko?'방위':'Azimuth'}</div><div class="num">${cur.az.toFixed(0)}°<span class="unit2">${compass16(cur.az,ko)}</span></div></div>
+      </div>
+      <div class="delta" style="margin-top:8px">
+        <div class="box"><div class="lbl">${ko?'그림자 길이':'Shadow'}</div><div class="num" style="font-size:17px">${sr===Infinity?'∞':sr.toFixed(1)+'×'}</div></div>
+        <div class="box"><div class="lbl">${ko?'광원 색온도':'Sun CCT'}</div><div class="num" style="font-size:17px">${cur.alt>0?sunCCT(cur.alt)+'K':'—'}</div></div>
+      </div>
+      <div class="formula">${cur.alt<=0?(ko?'해가 지평선 아래에 있습니다':'sun below horizon')
+        :(ko?`키 1.8m 사람의 그림자 ≈ ${sr===Infinity?'∞':fmtMt(1.8*sr)} · 빛은 ${compass16((cur.az+180)%360,ko)}쪽으로 떨어집니다`
+            :`shadow of 1.8m subject ≈ ${sr===Infinity?'∞':fmtMt(1.8*sr)}`)}</div>
+    </div>
+
+    ${hourRows?`<div class="card" style="margin-top:12px">
+      <h2>${ko?'시간별 표':'Hourly'}</h2>
+      <div class="eqfltbl-wrap"><table class="eqfltbl">
+        <thead><tr><th>${ko?'시각':'Time'}</th><th>${ko?'고도':'Alt'}</th><th>${ko?'방위':'Azimuth'}</th><th>${ko?'그림자':'Shadow'}</th><th>${ko?'색온도':'CCT'}</th></tr></thead>
+        <tbody>${hourRows}</tbody></table></div>
+    </div>`:''}
+  </div>`;
 }
 
 // ===== DOF & Field of View screen =====
+// Minimum focus distance (MOD) of the selected lens/focal length, in metres.
+function lensMinFocus(se,fl){
+  if(!se) return 0.3;
+  const p=se.perFL&&se.perFL[fl];
+  if(p&&typeof p.cf==='number'&&p.cf>0) return p.cf;
+  if(se.meta&&typeof se.meta.cf==='number'&&se.meta.cf>0) return se.meta.cf;
+  return 0.3; // unknown — permissive floor
+}
 function ensureDof(){
   if(!S.dof) S.dof={cam:null,brand:null,series:null,fl:50,N:2.8,dist:3,coc:1500,subjH:1.7};
   const d=S.dof;
@@ -1432,6 +1743,10 @@ function ensureDof(){
     d.series=cand||Object.keys(PRESET_LENS_DB[d.brand]||{})[0]||null;
   }
   if(typeof d.subjH!=='number') d.subjH=1.7;
+  // never allow focusing closer than the lens can actually go
+  const se0=(PRESET_LENS_DB[d.brand]||{})[d.series];
+  const mf0=lensMinFocus(se0,d.fl);
+  if(typeof d.dist!=='number'||!isFinite(d.dist)||d.dist<mf0) d.dist=mf0;
   return d;
 }
 function setDof(k,v){const d=ensureDof();d[k]=v;
@@ -1445,6 +1760,10 @@ function setDof(k,v){const d=ensureDof();d[k]=v;
     const se=PRESET_LENS_DB[d.brand]&&PRESET_LENS_DB[d.brand][d.series];
     const p=se&&se.perFL&&se.perFL[v]; if(p)d.N=p.T; else if(se)d.N=se.T;
   }
+  // clamp focus distance to the lens minimum focus distance
+  const seNow=(PRESET_LENS_DB[d.brand]||{})[d.series];
+  const mf=lensMinFocus(seNow,d.fl);
+  if(d.dist<mf) d.dist=mf;
   save();render();
 }
 function renderDof(){
@@ -1454,6 +1773,9 @@ function renderDof(){
   const se=(PRESET_LENS_DB[d.brand]||{})[d.series];
   const lensObj=se?{type:se.type,series:d.series}:null;
   const fl=d.fl, N=d.N, dist=d.dist;
+  const minFocus=lensMinFocus(se,fl);
+  const hasMod=!!(se&&((se.perFL&&se.perFL[fl]&&se.perFL[fl].cf)||(se.meta&&se.meta.cf)));
+  const atMin=Math.abs(dist-minFocus)<0.005;
   const F=fov(fl,cam,lensObj);
   const DP=dof(fl,N,dist,cam,d.coc);
   const CV=coverage(fl,dist,cam,lensObj);
@@ -1497,7 +1819,12 @@ function renderDof(){
 
     <div class="card">
       <h2>${ko?'피사체 거리':'Subject distance'}</h2>
-      ${stepRow(ko?'거리':'Distance', fmtM(dist), 0.3, 50, 0.1, dist, `setDof('dist',VAL)`, '', 'fmtM')}
+      ${stepRow(ko?'거리':'Distance', fmtM(dist), minFocus, 50, 0.1, dist, `setDof('dist',VAL)`, '', 'fmtM')}
+      <div class="info-meta" style="margin-top:2px">${ko?'최단 촬영거리':'Min focus'} ${fmtMt(minFocus)}${atMin?(ko?' — 현재 최단 지점':' — at minimum'):''}${!hasMod?(ko?' (시리즈 대표값)':' (series default)'):''}</div>
+      <div class="pills" style="margin-top:8px">
+        <div class="pill ${atMin?'sel':''}" style="flex:0 0 auto" onclick="setDof('dist',${minFocus})">${ko?'최단 촬영거리':'Min focus'}</div>
+        ${[1,2,3,5,10].filter(v=>v>minFocus).map(v=>`<div class="pill ${Math.abs(dist-v)<0.005?'sel':''}" style="flex:0 0 auto" onclick="setDof('dist',${v})">${imperialStr(v,true)}</div>`).join('')}
+      </div>
       <label style="margin-top:10px">${ko?'착란원 기준':'Circle of confusion'}</label>
       <div class="pills">${cocOpts.map(([v,l])=>`<div class="pill ${d.coc===v?'sel':''}" style="flex:0 0 auto" onclick="setDof('coc',${v})">${l}</div>`).join('')}</div>
       <div class="info-meta" style="margin-top:4px">CoC ${(DP?DP.coc:0).toFixed(4)} mm</div>
@@ -2297,7 +2624,7 @@ function camEntryCard(ce,i,ko,total){
     const cls=Math.abs(stops)<0.25?'ok':(stops>0?'hi':'lo');
     ireHtml=`
     <div class="result" style="margin-top:10px">
-      <h3>${cam.gamma.toUpperCase()} · T${(ce.fstop||lens.fstop).toFixed?(ce.fstop||lens.fstop).toFixed(2):(ce.fstop||lens.fstop)} · ISO${cam.baseISO} · ${ce.angle}° (${shutterSecLabel(ce.angle||180,ce.fps||24)})</h3>
+      <h3>${cam.gamma.toUpperCase()} · T${(ce.fstop||lens.fstop).toFixed?(ce.fstop||lens.fstop).toFixed(2):(ce.fstop||lens.fstop)} · ISO${cam.baseISO} · ${ce.angle}° (${shutterSecLabel(ce.angle||180,ce.fps||24)})${ndStops(ce.nd||'none')?' · '+ndById(ce.nd).ko:''}</h3>
       <div class="big" style="font-size:34px">${(isFinite(ire)?ire:0).toFixed(1)}<small> IRE</small></div>
       <div class="irebar"><div class="target"></div><div class="iremark" data-l="${(isFinite(ire)?ire:0).toFixed(0)}" style="left:${Math.min(98,Math.max(0,ire))}%"></div></div>
       <div class="delta">
@@ -2340,7 +2667,16 @@ function camEntryCard(ce,i,ko,total){
     <div class="pills" style="margin-top:6px">
       ${SHUTTER_ANGLES.map(a=>`<div class="pill ${Math.abs((ce.angle||180)-a)<0.05?'sel':''}" style="flex:0 0 auto" onclick="setCamAngle('${ce.uid}',${a})">${a}°</div>`).join('')}
     </div>
-    <div class="info-meta" style="margin-top:4px">${ko?'노출시간':'Exposure'} ${shutterSecLabel(ce.angle||180,ce.fps||24)} · ${ko?'각도 유지 시 fps가 바뀌어도 모션블러 일정':'constant motion blur across fps'}</div>`:''}
+    <div class="info-meta" style="margin-top:4px">${ko?'노출시간':'Exposure'} ${shutterSecLabel(ce.angle||180,ce.fps||24)} · ${ko?'각도 유지 시 fps가 바뀌어도 모션블러 일정':'constant motion blur across fps'}</div>
+    <label style="margin-top:10px">${ko?'ND 필터':'ND filter'}</label>
+    <div class="pills">
+      ${ND_FILTERS.map(n=>`<div class="pill ${(ce.nd||'none')===n.id?'sel':''}" style="flex:0 0 auto" onclick="setCamField('${ce.uid}','nd','${n.id}')">${ko?n.ko:n.en}${n.alt?`<span class="uft">${n.alt}</span>`:''}</div>`).join('')}
+    </div>
+    <div class="info-meta" style="margin-top:4px">${(()=>{const nd=ndById(ce.nd||'none');
+      if(!nd.stops) return camHasInternalND(cam)?(ko?`내장 ND — ${camNDText(cam)}`:`internal ND: ${camNDText(cam)}`):(ko?'ND 없음':'no ND');
+      return (ko?`빛 ${nd.stops}스톱 감소 · 투과율 ${(ndTransmission(nd.id)*100).toFixed(1)}%`
+                :`−${nd.stops} stops · ${(ndTransmission(nd.id)*100).toFixed(1)}% transmission`)
+             +(camHasInternalND(cam)?(ko?` · 내장 ND 사용 가능`:` · internal ND available`):'');})()}</div>`:''}
     <label>${ko?'렌즈 브랜드':'Lens Brand'}</label>
     <select onchange="setCamLensBrand('${ce.uid}',this.value)"><option value="">—</option>${brandOpts}</select>
     ${seriesSel}${focalSel}${apDial}
@@ -2404,7 +2740,7 @@ function delLightEntry(u){S.lights=S.lights.filter(e=>e.uid!==u);save();render()
 function setLightField(u,k,v){const e=S.lights.find(x=>x.uid===u);if(!e)return;e[k]=v;save();render();}
 function addCamEntry(){const labels=['A-CAM','B-CAM','C-CAM','D-CAM'];
   const lbl=labels[(S.cams||[]).length]||('CAM'+((S.cams||[]).length+1));
-  S.cams.push({uid:uid(),cam:null,lensBrand:null,lensSeries:null,lens:null,fstop:null,shutter:48,angle:180,fps:24,label:lbl});
+  S.cams.push({uid:uid(),cam:null,lensBrand:null,lensSeries:null,lens:null,fstop:null,shutter:48,angle:180,fps:24,nd:'none',label:lbl});
   save();render();}
 function delCamEntry(u){S.cams=S.cams.filter(c=>c.uid!==u);save();render();}
 function setCamField(u,k,v){const c=S.cams.find(x=>x.uid===u);if(!c)return;c[k]=v;save();render();}
@@ -2768,13 +3104,15 @@ function applyPattern(id){
   toast(LANG==='ko'?`${p.ko} 적용 — KEY 배치됨`:`${p.en} applied to KEY`);
 }
 
-// required lux for a camera entry (uses its own lens fstop/iso/shutter angle + fps)
+// required lux for a camera entry (uses its own lens fstop/iso/shutter angle + fps + ND)
 function camRequiredLux(ce){
   const cam=CAMERAS.find(c=>c.id===ce.cam);
   const lens=LENSES.find(l=>l.id===ce.lens);
   if(!cam||!lens) return null;
   const N=ce.fstop||lens.fstop;
-  return requiredLuxAngle(N,cam.baseISO,ce.angle||180,ce.fps||24);
+  const base=requiredLuxAngle(N,cam.baseISO,ce.angle||180,ce.fps||24);
+  // ND blocks light → the scene must be brighter by the same number of stops
+  return base*Math.pow(2,ndStops(ce.nd||'none'));
 }
 function fillLights(cam,lens){
   const need=S._reqLux;
