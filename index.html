@@ -30,8 +30,13 @@ body{padding-bottom:90px}
 
 /* Header */
 header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
-  padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:14px 18px;
+  padding-top:calc(14px + env(safe-area-inset-top,0px));
+  padding-left:calc(18px + env(safe-area-inset-left,0px));
+  padding-right:calc(18px + env(safe-area-inset-right,0px));
+  display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:baseline;gap:2px;font-weight:900;font-size:20px;letter-spacing:-.5px}
 .logo .dot{color:var(--accent)}
 .hbtns{display:flex;gap:8px}
@@ -42,7 +47,9 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 8
 .iconbtn.on{color:var(--accent);border-color:var(--accent)}
 
 /* Container */
-.wrap{max-width:760px;margin:0 auto;padding:18px}
+.wrap{max-width:760px;margin:0 auto;padding:18px;
+  padding-left:calc(18px + env(safe-area-inset-left,0px));
+  padding-right:calc(18px + env(safe-area-inset-right,0px))}
 
 /* Step cards */
 .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -224,6 +231,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .eqdk{color:var(--txt2);flex:0 0 auto;font-weight:600}
 .eqdv{color:var(--txt);text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
 .eqfltbl-wrap{margin-top:10px;overflow-x:auto}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.tool-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;
+  padding:15px 14px 14px;cursor:pointer;color:var(--txt);
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .18s,background .18s,transform .12s}
+.tool-tile:active{transform:scale(.975);background:var(--panel2)}
+.tool-tile:hover{border-color:var(--line2)}
+.tt-ico{display:flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:11px;
+  background:rgba(0,224,164,.11);color:var(--accent)}
+.tt-ico .ti-svg{width:19px;height:19px}
+.tt-title{font-size:13.5px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+.home-ver{text-align:center;margin-top:20px;font-size:10.5px;color:var(--txt3);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.2px}
 .subtabs{display:flex;gap:6px;margin-bottom:12px;background:var(--panel);
   padding:4px;border-radius:12px;border:1px solid var(--line)}
 .subtab{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:13px;
@@ -231,7 +253,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .subtab.sel{background:var(--accent);color:#04231b}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;
   display:flex;align-items:stretch;gap:2px;width:100%;max-width:520px;
-  padding:5px 8px 5px;
+  padding:5px calc(8px + env(safe-area-inset-left,0px)) 5px calc(8px + env(safe-area-inset-right,0px));
   padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
   background:var(--bg2);border-top:1px solid var(--line);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -1413,6 +1435,21 @@ const NAV_ICONS={
   gel:'<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><path d="M9.2 3.4v17.2M14.8 3.4v17.2"/>',
   gear:'<rect x="2.6" y="6.4" width="18.8" height="12.4" rx="2.6"/><path d="M8.6 6.4l1.5-2.6h3.8l1.5 2.6"/><circle cx="12" cy="12.6" r="3.4"/>'
 };
+Object.assign(NAV_ICONS,{
+  set3d:'<path d="M12 2.8 21 7.6v8.8L12 21.2 3 16.4V7.6z"/><path d="M3 7.6l9 4.8 9-4.8M12 12.4v8.8"/>',
+  flicker:'<path d="M13.4 2.6 4.6 13.4h6L9.8 21.4l9-11.2h-6z"/>',
+  crop:'<path d="M6.2 2.6v15.2h15.2"/><path d="M2.6 6.2h15.2v15.2"/>'
+});
+const HOME_TOOLS=[
+  {v:'calc', ic:'exposure',ko:'노출 계산기',      en:'Exposure'},
+  {v:'dof',  ic:'dof',     ko:'심도 · 화각',      en:'DOF & FOV'},
+  {v:'sun',  ic:'sun',     ko:'일광 계산기',      en:'Daylight'},
+  {v:'gel',  ic:'gel',     ko:'색보정 젤',        en:'Gels'},
+  {v:'tools',ic:'flicker', ko:'플리커',           en:'Flicker'},
+  {v:'crop', ic:'crop',    ko:'크롭 · 화면비',    en:'Crop & Aspect'},
+  {v:'set3d',ic:'set3d',   ko:'세트 라이팅 3D',   en:'Set 3D'},
+  {v:'equip',ic:'gear',    ko:'장비 DB',          en:'Equipment'}
+];
 const NAV_ITEMS=[
   {v:'home', ic:'home',     ko:'홈',   en:'Home'},
   {v:'calc', ic:'exposure', ko:'노출', en:'Exposure'},
@@ -1456,69 +1493,12 @@ function renderHome(){
         <div class="hero-tag">${LANG==='ko'?'촬영 노출·조명 계산 도구':'Cinematography Exposure & Lighting Toolkit'}</div>
       </div>
       ${progress}
-      <div class="tool-card primary" onclick="go('calc')">
-        <div class="tc-icon">📐</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'노출 계산기':'Exposure Calculator'}</div>
-          <div class="tc-desc">${LANG==='ko'?'공간 → 카메라 → 렌즈 → 라이트 → IRE까지 5단계로 적정 노출을 계산합니다.':'5-step flow: space → camera → lens → light → IRE.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('set3d')">
-        <div class="tc-icon">🎬</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D'}</div>
-          <div class="tc-desc">${LANG==='ko'?'공간·라이트 배치와 빛 분포를 3D / 톱다운으로 시각화합니다.':'Visualize space, light placement & falloff in 3D / top-down.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('dof')">
-        <div class="tc-icon">🔍</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View'}</div>
-          <div class="tc-desc">${LANG==='ko'?'초점거리·T값·거리로 피사계심도, 화각, 프레이밍 범위를 계산합니다.':'Depth of field, angle of view & framing coverage.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('sun')">
-        <div class="tc-icon">🌅</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'일광 계산기':'Daylight'}</div>
-          <div class="tc-desc">${LANG==='ko'?'일출·일몰·골든아워와 시간대별 태양 방위·고도·그림자를 계산합니다.':'Sunrise, golden hour, sun azimuth/altitude & shadows.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('gel')">
-        <div class="tc-icon">🎨</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'색보정 젤 계산기':'Colour Correction Gels'}</div>
-          <div class="tc-desc">${LANG==='ko'?'광원 색온도를 목표에 맞추는 CTB/CTO 젤과 광량 손실을 계산합니다.':'CTB/CTO gel match with light loss.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('tools')">
-        <div class="tc-icon">⚡</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'플리커 계산기':'Flicker Check'}</div>
-          <div class="tc-desc">${LANG==='ko'?'전원 주파수에 맞는 안전한 셔터 각도와 프레임레이트를 판정합니다.':'Flicker-safe shutter angles and frame rates.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('crop')">
-        <div class="tc-icon">🔲</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'크롭 팩터 & 화면비 계산기':'Crop Factor & Aspect Ratio'}</div>
-          <div class="tc-desc">${LANG==='ko'?'센서 포맷 비교, 초점거리 환산, 화면비별 필요 해상도를 계산합니다.':'Format comparison, focal length equivalence & aspect ratio resolutions.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
-      </div>
-      <div class="tool-card primary" onclick="go('equip')">
-        <div class="tc-icon">🗂️</div>
-        <div class="tc-body">
-          <div class="tc-title">${LANG==='ko'?'장비 데이터베이스':'Equipment Database'}</div>
-          <div class="tc-desc">${LANG==='ko'?'카메라·렌즈·라이트를 직접 추가하면 계산기에서 바로 사용됩니다.':'Add cameras/lenses/lights — instantly usable in the calculator.'}</div>
-        </div>
-        <div class="tc-arrow">→</div>
+      <div class="tool-grid">
+        ${HOME_TOOLS.map(t=>`
+        <div class="tool-tile" onclick="go('${t.v}')">
+          <span class="tt-ico">${navIcon(t.ic)}</span>
+          <span class="tt-title">${LANG==='ko'?t.ko:t.en}</span>
+        </div>`).join('')}
       </div>
       <div class="home-stats">
         <div class="hs"><div class="hs-n">${CAMERAS.length}</div><div class="hs-l">${LANG==='ko'?'카메라':'Cameras'}</div></div>
@@ -1526,6 +1506,7 @@ function renderHome(){
         <div class="hs"><div class="hs-n">${LIGHTS.length}</div><div class="hs-l">${LANG==='ko'?'라이트':'Lights'}</div></div>
         <div class="hs"><div class="hs-n">${LEE_FILTERS.length-1}</div><div class="hs-l">${LANG==='ko'?'필터':'Filters'}</div></div>
       </div>
+      <div class="home-ver">ShotMaster v${APP_VERSION} · ${LANG==='ko'?'최종 업데이트':'updated'} ${APP_UPDATED}</div>
     </div>`;
 }
 
@@ -1626,6 +1607,8 @@ function fmtMt(x){
 }
 
 // ===== Solar position & daylight (NOAA algorithm, offline) =====
+const APP_VERSION='0.9.0';
+const APP_UPDATED='2026-08-22';
 const D2R=Math.PI/180, R2D=180/Math.PI;
 const SUN_CITIES=[
   {ko:'서울',en:'Seoul',lat:37.5665,lon:126.9780,tz:9},
