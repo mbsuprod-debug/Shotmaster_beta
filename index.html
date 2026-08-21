@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0b0d">
 <title>ShotMaster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +21,8 @@
   --radius:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+html{height:100%}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);min-height:100%;
   font-family:'Archivo',-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
 body{padding-bottom:90px}
@@ -219,7 +224,65 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .eqdk{color:var(--txt2);flex:0 0 auto;font-weight:600}
 .eqdv{color:var(--txt);text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
 .eqfltbl-wrap{margin-top:10px;overflow-x:auto}
+.subtabs{display:flex;gap:6px;margin-bottom:12px;background:var(--panel);
+  padding:4px;border-radius:12px;border:1px solid var(--line)}
+.subtab{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:13px;
+  font-weight:600;color:var(--txt2);cursor:pointer;transition:background .15s,color .15s}
+.subtab.sel{background:var(--accent);color:#04231b}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;
+  display:flex;align-items:stretch;gap:2px;width:100%;max-width:520px;
+  padding:5px 8px 5px;
+  padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
+  background:var(--bg2);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.tabitem{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;padding:4px 2px 3px;border:0;background:none;
+  border-radius:10px;cursor:pointer;color:var(--txt3);
+  -webkit-tap-highlight-color:transparent;
+  transition:color .22s cubic-bezier(.4,0,.2,1),background .22s}
+.tabitem:active{background:rgba(255,255,255,.05)}
+.tabitem.sel{color:var(--accent)}
+.tabitem.sel .ti-ico{background:rgba(0,224,164,.13)}
+.ti-ico{display:flex;align-items:center;justify-content:center;
+  width:30px;height:21px;border-radius:7px;background:transparent;
+  transition:background .22s cubic-bezier(.4,0,.2,1)}
+.ti-svg{width:16px;height:16px;display:block}
+.ti-lbl{font-size:8.5px;font-weight:600;letter-spacing:.1px;line-height:1;
+  opacity:.8;transition:opacity .2s}
+.tabitem.sel .ti-lbl{opacity:1;font-weight:700}
+.wrap{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .sunsvg{width:100%;height:150px;display:block;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.gellist{margin-top:8px;max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:11px}
+.gelrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.gelrow:last-child{border-bottom:none}
+.gelrow:active{background:var(--panel2)}
+.gelsw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);flex:0 0 auto}
+.gelname{font-size:12.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gelmeta{font-size:10.5px;color:var(--txt2);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.gelplus{color:var(--accent);font-size:18px;font-weight:700;flex:0 0 auto;padding:0 4px}
+.fmtsvg{width:100%;height:180px;display:block;margin-top:6px;border-radius:11px;
+  border:1px solid var(--line);background:var(--bg2)}
+.fmtsvg .fmt-ghost{fill:none;stroke:var(--line2);stroke-width:.3}
+.fmtsvg .fmt-from{fill:rgba(255,255,255,.06);stroke:var(--txt2);stroke-width:.55}
+.fmtsvg .fmt-to{fill:rgba(0,224,164,.14);stroke:var(--accent);stroke-width:.7}
+.fmtsvg .fmt-cap{fill:var(--txt3);font-size:3.2px;font-family:'JetBrains Mono',monospace}
+.aspsvg{width:100%;height:150px;display:block;margin-top:10px;border-radius:11px;
+  border:1px solid var(--line);background:var(--bg2)}
+.aspsvg .asp-src{fill:rgba(255,90,90,.13);stroke:var(--bad);stroke-width:.4;stroke-dasharray:2 1.5}
+.aspsvg .asp-keep{fill:rgba(0,224,164,.16);stroke:var(--accent);stroke-width:.7}
+.aspsvg .asp-cap{fill:var(--txt);font-size:4px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.fmtlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--txt2)}
+.fmtlegend span{display:flex;align-items:center;gap:5px}
+.fmtlegend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.fmtlegend .sw-from{background:rgba(255,255,255,.08);border:1px solid var(--txt2)}
+.fmtlegend .sw-to{background:rgba(0,224,164,.2);border:1px solid var(--accent)}
+.fmtlegend .sw-ghost{background:none;border:1px dashed var(--line2)}
+.swatchrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.swatch-item{flex:1;text-align:center}
+.swatch{height:56px;border-radius:11px;border:1px solid var(--line2);box-shadow:inset 0 0 20px rgba(0,0,0,.18)}
+.swatch-lbl{font-size:10.5px;color:var(--txt2);margin-top:5px;font-weight:600}
+.swatch-val{font-size:12px;color:var(--txt);font-family:'JetBrains Mono',monospace;font-weight:700}
+.swatch-arrow{color:var(--txt3);font-size:16px;flex:0 0 auto}
 .sunsvg-x{display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);
   font-family:'JetBrains Mono',monospace;margin-top:4px;padding:0 2px}
 .dofbar{position:relative;height:44px;margin-top:14px}
@@ -266,6 +329,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 </header>
 
 <div class="wrap" id="app"></div>
+<nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -356,6 +420,10 @@ const PRESET_CAMERAS=[
     d:{mount:'E-mount',formats:'4K DCI/UHD, FHD',isoMin:80,isoMax:409600,sensorMM:'35.6 × 18.8 mm',res:'4.2K (4208×2376)',maxFps:'120 (4K) / 240 (FHD)',ana:'없음',media:'CFexpress Type A / SD (듀얼)',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 800 / 12800'}},
   {id:'fx3',name:'Sony FX3 (ILME-FX3)',sensor:'Full Frame 4K (35.6×23.8)',baseISO:800,nd:'없음 (전자 ND 미지원)',gamma:'slog3',
     d:{mount:'E-mount',formats:'4K UHD/DCI, FHD',isoMin:80,isoMax:409600,sensorMM:'35.6 × 23.8 mm',res:'4K (오버샘플 12.1MP)',maxFps:'120 (4K) / 240 (FHD)',ana:'없음',media:'CFexpress Type A / SD (듀얼)',shutter:'롤링',dr:'15+ stop',dualISO:'Dual Base ISO 800 / 12800'}},
+  {id:'ronin4d-6k',name:'DJI Ronin 4D-6K (X9-6K)',sensor:'Full Frame 6K (35.9×24.0)',baseISO:800,nd:'내장 9단 (0.3–2.7) 전동식',gamma:'dlog',
+    d:{mount:'DL (E/L/M/PL 교체)',formats:'FF 6K 17:9 / 2.4:1, S35 4K 크롭',isoMin:200,isoMax:12800,sensorMM:'35.9 × 24.0 mm',res:'6K (6016×3200) · 24.1MP',maxFps:'60 (6K FF) / 120 (4K)',ana:'디스퀴즈 지원',media:'PROSSD / CFexpress Type B',shutter:'롤링',dr:'14+ stop',dualISO:'800 / 5000',codec:'ProRes RAW HQ, ProRes 4444 XQ, 422 HQ/LT, H.264 10bit',gammaNote:'D-Log / D-Gamut (공식 곡선 적용)'}},
+  {id:'ronin4d-8k',name:'DJI Ronin 4D-8K (X9-8K)',sensor:'Full Frame 8K (35.9×24.0)',baseISO:800,nd:'내장 9단 (0.3–2.7) 전동식',gamma:'dlog',
+    d:{mount:'DL (E/L/M/PL 교체)',formats:'DCI 8K 8192×4320, FF 8K, 4K 크롭',isoMin:200,isoMax:6400,sensorMM:'35.9 × 24.0 mm',res:'8K (8192×4320) · 44.7MP',maxFps:'75 (8K) / 120 (4K FF)',ana:'디스퀴즈 지원',media:'PROSSD 1TB / CFexpress Type B',shutter:'롤링',dr:'14.7 stop',dualISO:'320 / 1600 (기본) · 800 / 4000 (DR 확장)',codec:'ProRes RAW HQ, ProRes 4444 XQ, 422 HQ/LT, H.264 10bit',gammaNote:'D-Log / D-Gamut (공식 곡선 적용)'}},
   {id:'v-raptor',name:'RED V-RAPTOR 8K VV',sensor:'Full Frame VV (40.96×21.60)',baseISO:800,nd:'none',gamma:'log3g10',
     d:{mount:'RF / 로커블 (PL,LPL 옵션)',formats:'8K VV 17:9, 8K 2:1, S35 크롭',isoMin:250,isoMax:12800,sensorMM:'40.96 × 21.60 mm',res:'8K (8192×4320)',maxFps:'120 (8K) / 240 (4K S35)',ana:'2x / 1.3x 디스퀴즈',media:'RED PRO CFexpress (Type B)',shutter:'롤링',dr:'17+ stop'}},
   {id:'komodo-x',name:'RED KOMODO-X 6K',sensor:'Super 35 (27.03×14.26)',baseISO:800,nd:'none',gamma:'log3g10',
@@ -618,6 +686,26 @@ const PRESET_LENS_DB={
     "Compact Zoom CZ.2 28-80":{T:2.9,type:'zoom',fl:[28,80],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95,zoomx:'2.9x',wt:2.0,len:201,cf:0.83}},
     "Compact Zoom CZ.2 70-200":{T:2.9,type:'zoom',fl:[70,200],meta:{mount:'PL / EF / E',ic:43.3,cover:'Full Frame',front:95,zoomx:'2.9x',wt:2.3,len:236,cf:1.52}},
     "LWZ.3 21-100":{T:2.9,type:'zoom',fl:[21,100],meta:{mount:'PL / EF',ic:34,cover:'Super 35',front:114,zoomx:'4.8x',wt:2.0,len:200,cf:0.82}}
+  },
+  "DJI":{
+    "DL Prime (Zenmuse X9)":{T:2.8,type:'prime',fl:[16,18,24,35,50,75],meta:{mount:'DL',ic:43.3,cover:'Full Frame (16mm은 S35)',front:'46 / 55 (모델별)'},
+      perFL:{
+        16:{T:2.8,len:70,front:46,wt:0.195,cf:0.20},
+        18:{T:2.8,len:74,front:55,wt:0.205,cf:0.25},
+        24:{T:2.8,len:72,front:46,wt:0.255,cf:0.20},
+        35:{T:2.8,len:72,front:46,wt:0.255,cf:0.30},
+        50:{T:2.8,len:70,front:46,wt:0.235,cf:0.50},
+        75:{T:1.8,len:92,front:55,wt:0.380,cf:0.70}
+      }},
+    "DL PZ 17-28 T3.0 ASPH":{T:3.0,type:'zoom',fl:[17,28],meta:{mount:'DL',ic:43.3,cover:'Full Frame',front:67,zoomx:'1.65x',wt:0.52,len:126,cf:0.19}}
+  },
+  "Sirui":{
+    "Saturn 1.6x Anamorphic (DL)":{T:2.9,type:'ana',fl:[35,50,75],meta:{mount:'DL / E / L / RF',ic:'43.3 (1.6x)',cover:'Full Frame (1.6x squeeze)',front:67},
+      perFL:{
+        35:{T:2.9,len:104,front:67,wt:0.60,cf:0.85},
+        50:{T:2.9,len:104,front:67,wt:0.62,cf:0.95},
+        75:{T:2.9,len:110,front:67,wt:0.68,cf:1.20}
+      }}
   },
   "Leitz / Leica":{
     "Hektor":{T:2.1,type:'prime',fl:[18,25,35,50,73,100],meta:{mount:'E / RF / Z / L (스왑)',ic:47.8,cover:'Full Frame / VV',front:80},
@@ -1267,11 +1355,20 @@ function ireFromStops(stops,gamma){
     v=x>cut? c*Math.log10(a*x+b)+d : e*x+f;
     return v*100;
   }
+  if(gamma==='dlog'){
+    // DJI D-Log (Zenmuse X9 6K/8K official whitepaper, 2022)
+    //   in <= 0.0078 : out = 6.025*in + 0.0929
+    //   in >  0.0078 : out = log10(in*0.9892 + 0.0108)*0.256663 + 0.584555
+    const x=lin;
+    v = (x<=0.0078) ? (6.025*x+0.0929)
+                    : (Math.log10(x*0.9892+0.0108)*0.256663+0.584555);
+    return v*100;
+  }
   return 41;
 }
 // normalize so each gamma reads 41 IRE at 0 stops
 const IRE_BASE={};
-['slog3','log3g10','logc','clog'].forEach(g=>{IRE_BASE[g]=ireFromStops(0,g)-41;});
+['slog3','log3g10','logc','clog','dlog'].forEach(g=>{IRE_BASE[g]=ireFromStops(0,g)-41;});
 function IRE(stops,gamma){return Math.max(0,Math.min(110, ireFromStops(stops,gamma)-(IRE_BASE[gamma]||0)));}
 
 // ---- RENDER ----
@@ -1281,10 +1378,14 @@ function toast(msg){const x=document.getElementById('toast');x.textContent=msg;x
 function render(){
   updateHeader();
   if(S.view==='home') return renderHome();
+  renderTabBar();
   if(S.view==='equip') return renderEquip();
   if(S.view==='set3d') return renderSet3D();
   if(S.view==='dof') return renderDof();
   if(S.view==='sun') return renderSun();
+  if(S.view==='gel') return renderGel();
+  if(S.view==='tools') return renderTools();
+  if(S.view==='crop') return renderCrop();
   return renderCalc();
 }
 function updateHeader(){
@@ -1296,10 +1397,44 @@ function updateHeader(){
       : S.view==='equip' ? (LANG==='ko'?'장비 데이터베이스':'Equipment Database')
       : S.view==='set3d' ? (LANG==='ko'?'세트 라이팅 3D':'Set Lighting 3D')
       : S.view==='dof' ? (LANG==='ko'?'심도 · 화각 계산기':'DOF & Field of View')
-      : S.view==='sun' ? (LANG==='ko'?'일광 계산기':'Daylight') : '';
+      : S.view==='sun' ? (LANG==='ko'?'일광 계산기':'Daylight')
+      : S.view==='gel' ? (LANG==='ko'?'색보정 젤 계산기':'Colour Correction Gels')
+      : S.view==='tools' ? (LANG==='ko'?'플리커 계산기':'Flicker Check')
+      : S.view==='crop' ? (LANG==='ko'?'크롭 팩터 & 화면비':'Crop Factor & Aspect') : '';
   }
 }
 function go(view){S.view=view;save();window.scrollTo(0,0);render();}
+// Minimal stroke icons drawn as SVG paths — consistent 1.6px weight, rounded caps.
+const NAV_ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
+  exposure:'<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4z" fill="currentColor" stroke="none"/>',
+  dof:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.1"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
+  gel:'<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><path d="M9.2 3.4v17.2M14.8 3.4v17.2"/>',
+  gear:'<rect x="2.6" y="6.4" width="18.8" height="12.4" rx="2.6"/><path d="M8.6 6.4l1.5-2.6h3.8l1.5 2.6"/><circle cx="12" cy="12.6" r="3.4"/>'
+};
+const NAV_ITEMS=[
+  {v:'home', ic:'home',     ko:'홈',   en:'Home'},
+  {v:'calc', ic:'exposure', ko:'노출', en:'Exposure'},
+  {v:'dof',  ic:'dof',      ko:'심도', en:'Depth'},
+  {v:'sun',  ic:'sun',      ko:'일광', en:'Sun'},
+  {v:'gel',  ic:'gel',      ko:'젤',   en:'Gel'},
+  {v:'equip',ic:'gear',     ko:'장비', en:'Gear'}
+];
+function navIcon(name){
+  return `<svg viewBox="0 0 24 24" class="ti-svg" fill="none" stroke="currentColor"
+    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[name]||''}</svg>`;
+}
+function renderTabBar(){
+  const bar=document.getElementById('tabbar');
+  if(!bar) return;
+  const ko=LANG==='ko';
+  bar.innerHTML=NAV_ITEMS.map(n=>
+    `<button class="tabitem ${S.view===n.v?'sel':''}" onclick="go('${n.v}')" aria-label="${ko?n.ko:n.en}">
+      <span class="ti-ico">${navIcon(n.ic)}</span>
+      <span class="ti-lbl">${ko?n.ko:n.en}</span>
+    </button>`).join('');
+}
 
 function renderHome(){
   const app=document.getElementById('app');
@@ -1353,6 +1488,30 @@ function renderHome(){
         </div>
         <div class="tc-arrow">→</div>
       </div>
+      <div class="tool-card primary" onclick="go('gel')">
+        <div class="tc-icon">🎨</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'색보정 젤 계산기':'Colour Correction Gels'}</div>
+          <div class="tc-desc">${LANG==='ko'?'광원 색온도를 목표에 맞추는 CTB/CTO 젤과 광량 손실을 계산합니다.':'CTB/CTO gel match with light loss.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="tool-card primary" onclick="go('tools')">
+        <div class="tc-icon">⚡</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'플리커 계산기':'Flicker Check'}</div>
+          <div class="tc-desc">${LANG==='ko'?'전원 주파수에 맞는 안전한 셔터 각도와 프레임레이트를 판정합니다.':'Flicker-safe shutter angles and frame rates.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
+      <div class="tool-card primary" onclick="go('crop')">
+        <div class="tc-icon">🔲</div>
+        <div class="tc-body">
+          <div class="tc-title">${LANG==='ko'?'크롭 팩터 & 화면비 계산기':'Crop Factor & Aspect Ratio'}</div>
+          <div class="tc-desc">${LANG==='ko'?'센서 포맷 비교, 초점거리 환산, 화면비별 필요 해상도를 계산합니다.':'Format comparison, focal length equivalence & aspect ratio resolutions.'}</div>
+        </div>
+        <div class="tc-arrow">→</div>
+      </div>
       <div class="tool-card primary" onclick="go('equip')">
         <div class="tc-icon">🗂️</div>
         <div class="tc-body">
@@ -1391,6 +1550,7 @@ function squeezeOf(lens){
   if(lens.type!=='ana') return 1;
   if(/1\.33/.test(t)) return 1.33;
   if(/1\.5|1\.5x/.test(t)) return 1.5;
+  if(/1\.6/.test(t)) return 1.6;
   if(/1\.8/.test(t)) return 1.8;
   return 2; // default 2x
 }
@@ -1571,7 +1731,989 @@ function compass16(az,ko){
   return (ko?ptsKo:ptsEn)[Math.round((((az%360)+360)%360)/22.5)%16];
 }
 
-// ===== Daylight screen =====
+// ===== Colour correction gels (mired shift) =====
+// Mired = 10^6 / K.  A gel shifts mired by a fixed amount regardless of the source.
+// Negative shift = raises CCT (blue).  Positive = lowers CCT (orange).
+// ===== LEE Filters database =====
+// CC gels carry the manufacturer's stated conversion (from → to Kelvin);
+// the mired shift is derived from those figures, so it is exact by definition.
+const LEE_RAW=`
+200|Double C.T. Blue|더블 CTB|ctb|16.2|0.179|0.155|-274
+201|Full C.T. Blue|풀 CTB|ctb|34.0|0.228|0.233|-137
+281|Three Quarter C.T. Blue|3/4 CTB|ctb|45.5|0.239|0.258|-112
+202|Half C.T. Blue|하프 CTB|ctb|54.9|0.261|0.273|-78
+203|Quarter C.T. Blue|쿼터 CTB|ctb|69.2|0.285|0.294|-35
+218|Eighth C.T. Blue|1/8 CTB|ctb|81.3|0.299|0.307|-18
+204|Full C.T. Orange|풀 CTO|cto|55.4|0.437|0.392|159
+285|Three Quarter C.T. Orange|3/4 CTO|cto|61.3|0.400|0.387|124
+205|Half C.T. Orange|하프 CTO|cto|70.8|0.374|0.364|109
+206|Quarter C.T. Orange|쿼터 CTO|cto|79.1|0.346|0.340|64
+223|Eighth C.T. Orange|1/8 CTO|cto|85.2|0.328|0.332|26
+207|Full C.T.O. + .3ND|풀 CTO + 0.3ND|cto|32.5|0.435|0.386|159
+208|Full C.T.O. + .6ND|풀 CTO + 0.6ND|cto|15.6|0.442|0.394|159
+441|Full C.T. Straw|풀 CT 스트로|cto|57.3|0.426|0.407|160
+442|Half C.T. Straw|하프 CT 스트로|cto|71.2|0.370|0.378|81
+443|Quarter C.T. Straw|쿼터 CT 스트로|cto|79.8|0.338|0.349|42
+444|Eighth C.T. Straw|1/8 CT 스트로|cto|83.1|0.323|0.332|20
+236|H.M.I. to Tungsten|HMI → 텅스텐|cto|58.2|0.426|0.376|134
+237|C.I.D. to Tungsten|CID → 텅스텐|cto|38.5|0.430|0.365|131
+238|C.S.I. to Tungsten|CSI → 텅스텐|cto|29.8|0.372|0.331|49
+212|L.C.T. Yellow (Y1)|LCT 옐로우|cto|88.7|0.340|0.363|62
+230|Super Correction L.C.T. Yellow|슈퍼 LCT 옐로우|cto|41.9|0.367|0.368|
+232|Super Correction W.F. Green|슈퍼 WF 그린|cto|37.4|0.423|0.385|
+241|LEE Fluorescent 5700K|형광 5700K|ctb|27.4|0.231|0.290|-137
+242|LEE Fluorescent 4300K|형광 4300K|ctb|37.3|0.262|0.346|-79
+243|LEE Fluorescent 3600K|형광 3600K|ctb|45.7|0.286|0.370|-34
+219|LEE Fluorescent Green|형광 그린 보정|green|31.0|0.219|0.334|
+244|LEE Plus Green|플러스그린 (풀)|green|74.2|0.324|0.388|
+245|Half Plus Green|플러스그린 1/2|green|81.7|0.319|0.355|
+246|Quarter Plus Green|플러스그린 1/4|green|84.6|0.315|0.337|
+278|Eighth Plus Green|플러스그린 1/8|green|87.7|0.313|0.327|
+247|LEE Minus Green|마이너스그린 (풀)|green|57.8|0.325|0.279|
+248|Half Minus Green|마이너스그린 1/2|green|72.0|0.317|0.297|
+249|Quarter Minus Green|마이너스그린 1/4|green|82.4|0.312|0.307|
+279|Eighth Minus Green|마이너스그린 1/8|green|86.5|0.312|0.311|
+213|White Flame Green|화이트 플레임 그린|green|80.0|0.317|0.359|
+298|0.15 ND|ND 0.15|nd|69.3|0.311|0.319|
+209|0.3 ND|ND 0.3|nd|51.2|0.310|0.319|
+210|0.6 ND|ND 0.6|nd|23.5|0.308|0.317|
+211|0.9 ND|ND 0.9|nd|13.7|0.310|0.322|
+299|1.2 ND|ND 1.2|nd|6.6|0.308|0.315|
+226|LEE U.V.|LEE UV|nd|91.5|0.314|0.321|
+239|Polariser|폴라라이저|nd|38.0|||
+129|Heavy Frost|헤비 프로스트|diff|25|||
+216|White Diffusion|풀 화이트 디퓨전|diff|36|||
+400|LEELux|LEELux|diff|36|||
+416|Three Quarter White Diffusion|3/4 화이트|diff|50|||
+250|Half White Diffusion|하프 화이트|diff|60|||
+450|Three Eighth White Diffusion|3/8 화이트|diff|63|||
+251|Quarter White Diffusion|쿼터 화이트|diff|80|||
+252|Eighth White Diffusion|1/8 화이트|diff|86|||
+452|Sixteenth White Diffusion|1/16 화이트|diff|88|||
+214|Full Tough Spun|풀 터프 스펀|diff|18|||
+215|Half Tough Spun|하프 터프 스펀|diff|36|||
+229|Quarter Tough Spun|쿼터 터프 스펀|diff|60|||
+430|Grid Cloth|그리드 클로스|diff|18|||
+432|Light Grid Cloth|라이트 그리드|diff|30|||
+434|Quarter Grid Cloth|쿼터 그리드|diff|60|||
+460|Quiet Grid Cloth|콰이어트 그리드|diff|15|||
+462|Quiet Light Grid Cloth|콰이어트 라이트 그리드|diff|22.5|||
+464|Quiet Quarter Grid Cloth|콰이어트 쿼터 그리드|diff|47.5|||
+220|White Frost|화이트 프로스트|diff|39|||
+410|Opal Frost|오팔 프로스트|diff|71|||
+420|Light Opal Frost|라이트 오팔|diff|86|||
+253|Hampshire Frost|햄프셔 프로스트|diff|86|||
+254|New Hampshire Frost|뉴 햄프셔 프로스트|diff|86|||
+255|Hollywood Frost|할리우드 프로스트|diff|83|||
+256|Half Hampshire Frost|하프 햄프셔|diff|86|||
+257|Quarter Hampshire Frost|쿼터 햄프셔|diff|87|||
+258|Eighth Hampshire Frost|1/8 햄프셔|diff|88|||
+750|Durham Frost|더럼 프로스트|diff|86|||
+228|Brushed Silk|브러시드 실크|diff|60|||
+217|Blue Diffusion|블루 디퓨전|diff|36|||-18
+221|Blue Frost|블루 프로스트|diff|42|||-18
+224|Daylight Blue Frost|데이라이트 블루 프로스트|diff|22|||-137
+225|Neutral Density Frost|ND 프로스트|diff|25|||
+717|Shanklin Frost|샹클린 프로스트|diff|25|||-137
+718|Half Shanklin Frost|하프 샹클린 프로스트|diff|56|||-78
+720|Durham Daylight Frost|더럼 데이라이트 프로스트|diff|32.3|||-137
+003|Lavender Tint|라벤더 틴트|col|75.7|0.303|0.300|
+169|Lilac Tint|라일락 틴트|col|59.5|0.294|0.281|
+136|Pale Lavender|페일 라벤더|col|43.2|0.288|0.254|
+704|Lily|릴리|col|40.0|0.267|0.221|
+052|Light Lavender|라이트 라벤더|col|33.0|0.259|0.218|
+170|Deep Lavender|딥 라벤더|col|25.7|0.278|0.211|
+345|Fuchsia Pink|푸시아 핑크|col|15.5|0.252|0.156|
+048|Rose Purple|로즈 퍼플|col|13.9|0.288|0.167|
+049|Medium Purple|미디엄 퍼플|col|4.5|0.287|0.102|
+126|Mauve|모브|col|4.1|0.287|0.082|
+797|Deep Purple|딥 퍼플|col|2.3|0.235|0.065|
+798|Chrysalis Pink|크리설리스 핑크|col|3.8|0.190|0.060|
+707|Ultimate Violet|얼티밋 바이올렛|col|2.0|0.170|0.042|
+343|Special Medium Lavender|스페셜 미디엄 라벤더|col|6.0|0.182|0.081|
+180|Dark Lavender|다크 라벤더|col|6.6|0.191|0.072|
+701|Provence|프로방스|col|9.4|0.199|0.098|
+058|Lavender|라벤더|col|8.9|0.212|0.099|
+194|Surprise Pink|서프라이즈 핑크|col|22.3|0.240|0.183|
+344|Violet|바이올렛|col|20.0|0.213|0.175|
+142|Pale Violet|페일 바이올렛|col|20.1|0.209|0.148|
+137|Special Lavender|스페셜 라벤더|col|26.4|0.231|0.175|
+702|Special Pale Lavender|스페셜 페일 라벤더|col|54.1|0.281|0.269|
+709|Electric Lilac|일렉트릭 라일락|col|34.0|0.238|0.227|
+053|Paler Lavender|페일러 라벤더|col|62.2|0.284|0.284|
+708|Cool Lavender|쿨 라벤더|col|43.4|0.257|0.260|
+061|Mist Blue|미스트 블루|col|62.4|0.268|0.284|
+063|Pale Blue|페일 블루|col|54.4|0.252|0.270|
+117|Steel Blue|스틸 블루|col|54.7|0.223|0.278|
+725|Old Steel Blue|올드 스틸 블루|col|56.2|0.239|0.270|
+353|Lighter Blue|라이터 블루|col|41.0|0.193|0.246|
+140|Summer Blue|서머 블루|col|41.4|0.201|0.245|
+172|Lagoon Blue|라군 블루|col|25.4|0.141|0.220|
+724|Ocean Blue|오션 블루|col|36.2|0.189|0.222|
+144|No Colour Blue|노컬러 블루|col|32.4|0.183|0.228|
+118|Light Blue|라이트 블루|col|22.2|0.149|0.113|
+183|Moonlight Blue|문라이트 블루|col|18.7|0.128|0.168|
+352|Glacier Blue|글레이시어 블루|col|23.4|0.171|0.190|
+174|Dark Steel Blue|다크 스틸 블루|col|30.0|0.204|0.205|
+196|True Blue|트루 블루|col|26.6|0.175|0.197|
+161|Slate Blue|슬레이트 블루|col|24.8|0.176|0.176|
+165|Daylight Blue|데이라이트 블루|col|20.0|0.159|0.158|
+141|Bright Blue|브라이트 블루|col|18.6|0.129|0.159|
+143|Pale Navy Blue|페일 네이비 블루|col|16.2|0.170|0.205|
+366|Cornflower|콘플라워|col|17.7|0.193|0.190|
+719|Colour Wash Blue|컬러워시 블루|col|19.3|0.188|0.171|
+712|Bedford Blue|베드포드 블루|col|17.9|0.183|0.158|
+132|Medium Blue|미디엄 블루|col|8.3|0.137|0.110|
+068|Sky Blue|스카이 블루|col|13.4|0.151|0.128|
+075|Evening Blue|이브닝 블루|col|12.5|0.158|0.117|
+197|Alice Blue|앨리스 블루|col|10.4|0.164|0.118|
+723|Virgin Blue|버진 블루|col|7.0|0.158|0.100|
+079|Just Blue|저스트 블루|col|5.6|0.145|0.072|
+722|Bray Blue|브레이 블루|col|5.2|0.139|0.086|
+714|Elysian Blue|엘리시안 블루|col|6.8|0.151|0.097|
+721|Berry Blue|베리 블루|col|6.5|0.147|0.084|
+715|Cabana Blue|카바나 블루|col|6.8|0.152|0.075|
+716|Mikkel Blue|미켈 블루|col|3.9|0.146|0.054|
+199|Regal Blue|리갈 블루|col|5.4|0.161|0.070|
+711|Cold Blue|콜드 블루|col|14.4|0.223|0.198|
+119|Dark Blue|다크 블루|col|3.1|0.142|0.054|
+363|Special Medium Blue|스페셜 미디엄 블루|col|4.2|0.141|0.070|
+195|Zenith Blue|제니스 블루|col|2.7|0.142|0.046|
+120|Deep Blue|딥 블루|col|1.1|0.149|0.021|
+085|Deeper Blue|디퍼 블루|col|2.5|0.143|0.065|
+198|Palace Blue|팰리스 블루|col|1.7|0.159|0.066|
+713|J. Winter Blue|J.윈터 블루|col|1.1|0.148|0.037|
+071|Tokyo Blue|도쿄 블루|col|1.0|0.151|0.030|
+181|Congo Blue|콩고 블루|col|0.8|0.158|0.035|
+729|Scuba Blue|스쿠버 블루|col|8.7|0.110|0.241|
+116|Medium Blue-Green|미디엄 블루그린|col|16.5|0.113|0.280|
+354|Special Steel Blue|스페셜 스틸 블루|col|39.2|0.173|0.265|
+115|Peacock Blue|피콕 블루|col|35.2|0.134|0.296|
+131|Marine Blue|마린 블루|col|41.3|0.199|0.305|
+728|Steel Green|스틸 그린|col|45.9|0.256|0.302|
+730|Liberty Green|리버티 그린|col|67.5|0.277|0.330|
+323|Jade|제이드|col|32.0|0.165|0.367|
+322|Soft Green|소프트 그린|col|38.3|0.201|0.364|
+325|Mallard Green|말라드 그린|col|7.7|0.112|0.412|
+327|Forest Green|포레스트 그린|col|4.2|0.162|0.496|
+735|Velvet Green|벨벳 그린|col|11.5|0.103|0.536|
+090|Dark Yellow Green|다크 옐로우 그린|col|10.9|0.184|0.641|
+736|Twickenham Green|트위크넘 그린|col|7.2|0.175|0.740|
+139|Primary Green|프라이머리 그린|col|11.9|0.196|0.712|
+089|Moss Green|모스 그린|col|29.8|0.259|0.547|
+124|Dark Green|다크 그린|col|29.7|0.123|0.586|
+122|Fern Green|펀 그린|col|51.5|0.234|0.543|
+738|JAS Green|JAS 그린|col|52.3|0.315|0.587|
+121|LEE Green|LEE 그린|col|64.0|0.302|0.534|
+088|Lime Green|라임 그린|col|70.9|0.356|0.511|
+138|Pale Green|페일 그린|col|79.9|0.331|0.433|
+156|Chocolate|초콜릿|col|26.4|0.380|0.363|
+747|Easy White|이지 화이트|col|31.1|0.389|0.344|
+017|Surprise Peach|서프라이즈 피치|col|19.6|0.439|0.372|
+746|Brown|브라운|col|1.5|0.498|0.437|
+009|Pale Amber Gold|페일 앰버 골드|col|71.1|0.376|0.371|
+013|Straw Tint|스트로 틴트|col|72.1|0.392|0.392|
+103|Straw|스트로|col|81.6|0.336|0.359|
+159|No Colour Straw|노컬러 스트로|col|89.4|0.325|0.337|
+130|Clear|클리어|col|95.0|0.311|0.317|
+763|Wheat|위트|col|84.3|0.343|0.357|
+007|Pale Yellow|페일 옐로우|col|85.4|0.339|0.363|
+100|Spring Yellow|스프링 옐로우|col|84.2|0.410|0.502|
+010|Medium Yellow|미디엄 옐로우|col|86.5|0.426|0.509|
+101|Yellow|옐로우|col|80.0|0.451|0.507|
+765|LEE Yellow|LEE 옐로우|col|80.2|0.389|0.412|
+764|Sun Colour Straw|선컬러 스트로|col|80.5|0.365|0.380|
+102|Light Amber|라이트 앰버|col|75.1|0.434|0.440|
+767|Oklahoma Yellow|오클라호마 옐로우|col|68.9|0.481|0.501|
+104|Deep Amber|딥 앰버|col|63.9|0.496|0.462|
+015|Deep Straw|딥 스트로|col|60.8|0.517|0.460|
+744|Dirty White|더티 화이트|col|57.9|0.421|0.412|
+179|Chrome Orange|크롬 오렌지|col|54.0|0.520|0.460|
+020|Medium Amber|미디엄 앰버|col|50.7|0.523|0.419|
+770|Burnt Yellow|번트 옐로우|col|47.7|0.545|0.447|
+776|Nectarine|넥타린|col|52.9|0.424|0.368|
+147|Apricot|애프리콧|col|53.0|0.446|0.381|
+105|Orange|오렌지|col|41.3|0.563|0.428|
+779|Bastard Pink|배스터드 핑크|col|38.8|0.501|0.336|
+134|Golden Amber|골든 앰버|col|37.8|0.501|0.371|
+158|Deep Orange|딥 오렌지|col|29.9|0.588|0.403|
+021|Gold Amber|골드 앰버|col|31.3|0.586|0.396|
+777|Rust|러스트|col|24.3|0.576|0.416|
+778|Millennium Gold|밀레니엄 골드|col|27.3|0.606|0.382|
+135|Deep Golden Amber|딥 골든 앰버|col|19.5|0.667|0.326|
+022|Dark Amber|다크 앰버|col|23.9|0.647|0.339|
+025|Sunset Red|선셋 레드|col|26.4|0.566|0.359|
+166|Pale Red|페일 레드|col|25.0|0.532|0.263|
+781|Terry Red|테리 레드|col|19.1|0.643|0.348|
+019|Fire|파이어|col|18.9|0.664|0.310|
+164|Flame Red|플레임 레드|col|18.0|0.659|0.302|
+024|Scarlet|스칼렛|col|18.7|0.561|0.296|
+182|Light Red|라이트 레드|col|11.0|0.670|0.313|
+106|Primary Red|프라이머리 레드|col|9.3|0.699|0.285|
+026|Bright Red|브라이트 레드|col|8.6|0.712|0.281|
+029|PLASA Red|PLASA 레드|col|5.8|0.693|0.303|
+027|Medium Red|미디엄 레드|col|3.6|0.712|0.261|
+789|Blood Red|블러드 레드|col|1.2|0.677|0.314|
+341|Plum|플럼|col|19.4|0.309|0.256|
+748|Seedy Pink|시디 핑크|col|14.4|0.373|0.263|
+127|Smokey Pink|스모키 핑크|col|12.0|0.397|0.265|
+046|Dark Magenta|다크 마젠타|col|6.0|0.572|0.223|
+113|Magenta|마젠타|col|10.9|0.563|0.217|
+148|Bright Rose|브라이트 로즈|col|14.4|0.482|0.238|
+332|Special Rose Pink|스페셜 로즈 핑크|col|10.5|0.465|0.193|
+793|Vanity Fair|배니티 페어|col|12.0|0.419|0.170|
+128|Bright Pink|브라이트 핑크|col|13.7|0.401|0.151|
+795|Magical Magenta|매지컬 마젠타|col|13.1|0.327|0.138|
+328|Follies Pink|폴리스 핑크|col|21.6|0.335|0.180|
+002|Rose Pink|로즈 핑크|col|32.7|0.328|0.202|
+111|Dark Pink|다크 핑크|col|31.9|0.389|0.215|
+192|Flesh Pink|플레시 핑크|col|34.9|0.410|0.237|
+036|Medium Pink|미디엄 핑크|col|45.4|0.360|0.268|
+110|Middle Rose|미들 로즈|col|47.5|0.351|0.249|
+794|Pretty n Pink|프리티 앤 핑크|col|46.8|0.335|0.251|
+039|Pink Carnation|핑크 카네이션|col|60.2|0.320|0.268|
+035|Light Pink|라이트 핑크|col|61.3|0.335|0.289|
+153|Pale Salmon|페일 새먼|col|64.9|0.362|0.303|
+162|Bastard Amber|배스터드 앰버|col|77.7|0.348|0.328|
+152|Pale Gold|페일 골드|col|70.7|0.370|0.332|
+154|Pale Rose|페일 로즈|col|73.4|0.350|0.318|
+151|Gold Tint|골드 틴트|col|69.4|0.361|0.321|
+004|Medium Bastard Amber|미디엄 배스터드 앰버|col|64.1|0.370|0.335|
+108|English Rose|잉글리시 로즈|col|57.1|0.412|0.352|
+790|Moroccan Pink|모로칸 핑크|col|58.1|0.378|0.324|
+176|Loving Amber|러빙 앰버|col|50.2|0.407|0.321|
+191|Cosmetic Aqua Blue|코스메틱 아쿠아 블루|col|65.8|0.300|0.318|
+190|Cosmetic Emerald|코스메틱 에메랄드|col|67.1|0.307|0.327|
+189|Cosmetic Silver Moss|코스메틱 실버 모스|col|71.7|0.327|0.347|
+184|Cosmetic Peach|코스메틱 피치|col|58.6|0.328|0.328|
+185|Cosmetic Burgundy|코스메틱 버건디|col|57.7|0.324|0.319|
+188|Cosmetic Highlight|코스메틱 하이라이트|col|66.3|0.330|0.327|
+187|Cosmetic Rouge|코스메틱 루즈|col|58.8|0.336|0.328|
+186|Cosmetic Silver Rose|코스메틱 실버 로즈|col|59.7|0.323|0.308|
+705|Lily Frost|릴리 프로스트|col|38.5|0.264|0.217|
+775|Soft Amber Key 2|소프트 앰버 키2|col|58.4|0.409|0.363|
+774|Soft Amber Key 1|소프트 앰버 키1|col|70.6|0.366|0.348|
+749|Hampshire Rose|햄프셔 로즈|col|74.0|0.339|0.318|
+791|Moroccan Frost|모로칸 프로스트|col|57.2|0.376|0.322|
+109|Light Salmon|라이트 새먼|col|54.9|0.391|0.295|
+107|Light Rose|라이트 로즈|col|48.0|0.407|0.284|
+157|Pink|핑크|col|36.4|0.457|0.272|
+193|Rosy Amber|로지 앰버|col|36.0|0.473|0.279|
+008|Dark Salmon|다크 새먼|col|35.4|0.498|0.347|
+`;
+// Parsed from the official LEE catalogue: num|name|ko|cat|Y%|x|y|mired
+// Y = transmission %, x/y = CIE 1931 chromaticity measured through the filter.
+const LEE_DB=LEE_RAW.trim().split('\n').map(function(line){
+  const p=line.split('|');
+  const o={n:p[0],name:p[1],ko:p[2],cat:p[3]};
+  if(p[4]!=='') o.Y=parseFloat(p[4]);
+  if(p[5]!=='') o.x=parseFloat(p[5]);
+  if(p[6]!=='') o.y=parseFloat(p[6]);
+  if(p[7]!==undefined&&p[7]!=='') o.mired=parseFloat(p[7]);
+  if(o.cat==='green'){
+    const m={'244':30,'245':15,'246':7.5,'278':3.75,'247':-30,'248':-15,'249':-7.5,'279':-3.75,'219':20,'213':10};
+    if(m[o.n]!==undefined) o.cc=m[o.n];
+  }
+  o.stop=(typeof o.Y==='number'&&o.Y>0)?Math.log2(100/o.Y):0;
+  return o;
+});
+const LEE_CATS=[
+  {id:'all', ko:'전체',      en:'All'},
+  {id:'ctb', ko:'CTB (푸르게)', en:'CTB'},
+  {id:'cto', ko:'CTO (따뜻하게)', en:'CTO'},
+  {id:'green',ko:'그린/마젠타', en:'Green'},
+  {id:'nd',  ko:'ND',        en:'ND'},
+  {id:'diff',ko:'디퓨전',     en:'Diffusion'},
+  {id:'col', ko:'컬러',       en:'Colour'}
+];
+// official mired shift straight from the catalogue
+function leeMired(f){return (f&&typeof f.mired==='number')?f.mired:0;}
+function leeById(n){return LEE_DB.find(f=>f.n===n);}
+function leeLabel(f,ko){return f.n+' '+(ko&&f.ko?f.ko:f.name);}
+// search by number or name (Korean or English)
+function leeSearch(q,cat){
+  const norm=s=>(s||'').toLowerCase().replace(/[\s.\-_/]/g,'');
+  const s=norm(q);
+  return LEE_DB.filter(f=>{
+    if(cat&&cat!=='all'&&f.cat!==cat) return false;
+    if(!s) return true;
+    return norm(f.n).indexOf(s)>=0
+        || norm(f.name).indexOf(s)>=0
+        || norm(f.ko).indexOf(s)>=0
+        || norm(f.cat).indexOf(s)>=0;
+  });
+}
+// stop loss → transmission %
+function leeY(f){
+  if(typeof f.Y==='number') return f.Y;
+  if(typeof f.stop==='number') return Math.pow(2,-f.stop)*100;
+  return 100;
+}
+function toMired(k){return 1e6/k;}
+function fromMired(m){return 1e6/m;}
+// mired shift required to move source -> target
+function miredShift(sourceK,targetK){return toMired(targetK)-toMired(sourceK);}
+// what CCT results from applying a gel (or a stack) to a source
+function gelResult(sourceK,miredTotal){return fromMired(toMired(sourceK)+miredTotal);}
+// pick the best single gel, and the best 2-gel stack, for a required shift
+function suggestGels(needMired){
+  const pool=LEE_DB.filter(f=>(f.cat==='ctb'||f.cat==='cto')&&typeof f.mired==='number'&&f.mired&&!/ND/.test(f.name));
+  let best=null;
+  pool.forEach(g=>{const err=Math.abs(g.mired-needMired);
+    if(!best||err<best.err) best={gels:[g],err,mired:g.mired,stop:g.stop};});
+  let best2=null;
+  for(let i=0;i<pool.length;i++)for(let j=i;j<pool.length;j++){
+    const a=pool[i],b=pool[j];
+    if(a.mired*b.mired<0) continue;
+    const tot=a.mired+b.mired, err=Math.abs(tot-needMired);
+    if(!best2||err<best2.err||(Math.abs(err-best2.err)<0.5&&(a.stop+b.stop)<best2.stop))
+      best2={gels:[a,b],err,mired:tot,stop:a.stop+b.stop};
+  }
+  return {single:best,double:best2};
+}
+const CCT_PRESETS=[
+  {k:1800,ko:'촛불',en:'Candle'},
+  {k:2000,ko:'일출/일몰',en:'Sunrise'},
+  {k:2900,ko:'백열등',en:'Household'},
+  {k:3200,ko:'텅스텐',en:'Tungsten'},
+  {k:4300,ko:'형광등',en:'Fluorescent'},
+  {k:4500,ko:'아침 해',en:'Morning sun'},
+  {k:5600,ko:'데이라이트',en:'Daylight'},
+  {k:6500,ko:'흐린 날',en:'Overcast'},
+  {k:7500,ko:'그늘/블루아워',en:'Shade'}
+];
+
+// ===== Colour science: CCT → CIE xy → sRGB → HSV =====
+// Planckian locus approximation (Kim et al.), valid 1667–25000K
+function cctToXy(T){
+  T=Math.max(1667,Math.min(25000,T));
+  let x;
+  if(T<=4000) x=-0.2661239e9/(T*T*T)-0.2343589e6/(T*T)+0.8776956e3/T+0.179910;
+  else        x=-3.0258469e9/(T*T*T)+2.1070379e6/(T*T)+0.2226347e3/T+0.240390;
+  let y;
+  if(T<=2222)      y=-1.1063814*x*x*x-1.34811020*x*x+2.18555832*x-0.20219683;
+  else if(T<=4000) y=-0.9549476*x*x*x-1.37418593*x*x+2.09137015*x-0.16748867;
+  else             y= 3.0817580*x*x*x-5.87338670*x*x+3.75112997*x-0.37001483;
+  return {x,y};
+}
+// CIE 1931 xy <-> CIE 1960 uv (needed to offset along the green/magenta axis)
+function xyToUv(x,y){const d=-2*x+12*y+3;return {u:4*x/d, v:6*y/d};}
+function uvToXy(u,v){const d=2*u-8*v+4;return {x:3*u/d, y:2*v/d};}
+// Duv: positive = green, negative = magenta. Applied perpendicular to the locus.
+function applyDuv(x,y,duv){
+  if(!duv) return {x,y};
+  const uv=xyToUv(x,y);
+  return uvToXy(uv.u, uv.v+duv);
+}
+// CC units of green gel → approximate Duv offset
+function ccToDuv(cc){return cc*0.00035;}
+// xy (at Y=1) → linear sRGB → gamma-encoded sRGB 0-255
+function xyToRgb(x,y){
+  if(y<=0) return {r:0,g:0,b:0};
+  const Y=1, X=(x*Y)/y, Z=((1-x-y)*Y)/y;
+  let r= 3.2404542*X-1.5371385*Y-0.4985314*Z;
+  let g=-0.9692660*X+1.8760108*Y+0.0415560*Z;
+  let b= 0.0556434*X-0.2040259*Y+1.0572252*Z;
+  // scale into gamut, preserving hue
+  const mx=Math.max(r,g,b);
+  if(mx>0){r/=mx;g/=mx;b/=mx;}
+  const enc=v=>{v=Math.max(0,Math.min(1,v));
+    v=(v<=0.0031308)?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;
+    return Math.round(v*255);};
+  return {r:enc(r),g:enc(g),b:enc(b)};
+}
+function rgbToHex(c){const h=v=>v.toString(16).padStart(2,'0');return '#'+h(c.r)+h(c.g)+h(c.b);}
+function rgbToHsv(c){
+  const r=c.r/255,g=c.g/255,b=c.b/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  let h=0;
+  if(d){
+    if(mx===r) h=((g-b)/d)%6;
+    else if(mx===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60; if(h<0)h+=360;
+  }
+  return {h, s:mx?d/mx*100:0, v:mx*100};
+}
+// Full colour readout for a source CCT plus an optional green/magenta offset
+function colourReadout(cctK,ccGreen){
+  const base=cctToXy(cctK);
+  const p=applyDuv(base.x,base.y,ccToDuv(ccGreen||0));
+  const rgb=xyToRgb(p.x,p.y);
+  return {cct:cctK, x:p.x, y:p.y, rgb, hex:rgbToHex(rgb), hsv:rgbToHsv(rgb), duv:ccToDuv(ccGreen||0)};
+}
+
+// ===== Flicker safety =====
+// Mains-powered light pulses at twice the supply frequency (50Hz -> 100 pulses/s).
+// A frame is flicker-free when its exposure time spans a whole number of pulses.
+const FLICKER_SOURCES=[
+  {id:'ac50', hz:50,  pulse:100, ko:'AC 50Hz (한국/유럽/아시아)', en:'AC 50Hz'},
+  {id:'ac60', hz:60,  pulse:120, ko:'AC 60Hz (미국/일본 동부)',  en:'AC 60Hz'},
+  {id:'hmi50',hz:50,  pulse:100, ko:'HMI 마그네틱 발라스트 50Hz', en:'HMI magnetic 50Hz'},
+  {id:'hmi60',hz:60,  pulse:120, ko:'HMI 마그네틱 발라스트 60Hz', en:'HMI magnetic 60Hz'},
+  {id:'led',  hz:0,   pulse:0,   ko:'LED PWM (직접 입력)',        en:'LED PWM (custom)'}
+];
+// exposure time (s) from shutter angle + fps
+function expTime(angle,fps){return angle/(360*fps);}
+// how many light pulses fit into one exposure
+function pulseCount(angle,fps,pulseHz){return expTime(angle,fps)*pulseHz;}
+// flicker risk: 0 = safe, higher = worse. Distance from the nearest whole pulse.
+function flickerError(angle,fps,pulseHz){
+  const n=pulseCount(angle,fps,pulseHz);
+  if(n<=0) return 1;
+  return Math.abs(n-Math.round(n));   // 0 .. 0.5
+}
+function flickerVerdict(err,ko){
+  if(err<0.02) return {lv:'safe', txt:ko?'안전':'Safe'};
+  if(err<0.08) return {lv:'warn', txt:ko?'경미한 위험':'Slight risk'};
+  return {lv:'bad', txt:ko?'플리커 발생':'Flicker'};
+}
+// shutter angles that are flicker-free at this fps (whole pulses)
+function safeAngles(fps,pulseHz,maxAngle){
+  const out=[];
+  for(let n=1;n<=40;n++){
+    const a=(n*360*fps)/pulseHz;      // angle giving exactly n pulses
+    if(a>(maxAngle||360)+0.01) break;
+    out.push({n, angle:Math.round(a*100)/100, sec:1/(pulseHz/n)});
+  }
+  return out;
+}
+// frame rates that are flicker-free for a given shutter angle
+function safeFps(angle,pulseHz){
+  const out=[];
+  [23.976,24,25,29.97,30,47.952,48,50,59.94,60,72,75,90,96,100,120].forEach(f=>{
+    const e=flickerError(angle,f,pulseHz);
+    if(e<0.02) out.push(f);
+  });
+  return out;
+}
+
+// ===== Crop factor / format equivalence =====
+// Reference formats (sensor width × height in mm)
+const FORMATS=[
+  {id:'ff',    ko:'풀프레임 (VistaVision)', en:'Full Frame', w:36,    h:24},
+  {id:'lf',    ko:'ARRI LF / 오픈게이트',   en:'ARRI LF',    w:36.70, h:25.54},
+  {id:'65',    ko:'65mm (ALEXA 65)',        en:'65mm',       w:54.12, h:25.58},
+  {id:'s35',   ko:'슈퍼35 (4-perf)',        en:'Super 35',   w:24.89, h:18.66},
+  {id:'s35_3', ko:'슈퍼35 3-perf 16:9',     en:'S35 3-perf', w:24.89, h:14.00},
+  {id:'apsc',  ko:'APS-C',                  en:'APS-C',      w:23.6,  h:15.7},
+  {id:'m43',   ko:'마이크로 4/3',            en:'MFT',        w:17.3,  h:13.0},
+  {id:'s16',   ko:'슈퍼16',                  en:'Super 16',   w:12.52, h:7.41},
+  {id:'1in',   ko:'1인치',                   en:'1 inch',     w:13.2,  h:8.8}
+];
+function fmtDiag(f){return Math.sqrt(f.w*f.w+f.h*f.h);}
+// crop factor of a format relative to full frame (diagonal ratio)
+function cropFactor(f){return fmtDiag(FORMATS[0])/fmtDiag(f);}
+// equivalent focal length giving the same framing when moving between formats
+function equivFocal(fl,fromFmt,toFmt,useWidth){
+  const a=useWidth?fromFmt.w:fmtDiag(fromFmt);
+  const b=useWidth?toFmt.w:fmtDiag(toFmt);
+  return fl*(b/a);
+}
+// build a format entry from a camera in the DB
+function camFormat(cam){
+  const s=sensorDims(cam);
+  return {id:'cam',ko:cam.name,en:cam.name,w:s.w,h:s.h};
+}
+
+// ===== Flicker & Format screen =====
+function ensureTools(){
+  if(!S.tools){
+    const c0=(S.cams&&S.cams[0])||{};
+    S.tools={fps:c0.fps||24, angle:c0.angle||180, src:'ac50', customHz:0,
+             fromFmt:'ff', toFmt:'s35', fl:50, byWidth:false,
+             resW:4096, resH:2160, asp:'239', squeeze:1};
+  }
+  const t=S.tools;
+  if(typeof t.customHz!=='number') t.customHz=0;
+  if(typeof t.resW!=='number') t.resW=4096;
+  if(typeof t.resH!=='number') t.resH=2160;
+  if(!t.asp) t.asp='239';
+  if(typeof t.squeeze!=='number') t.squeeze=1;
+  return t;
+}
+const TOOL_STR_KEYS=['src','fromFmt','toFmt','asp','tab'];
+function setTool(k,v){
+  const t=ensureTools();
+  t[k]=TOOL_STR_KEYS.indexOf(k)>=0 ? String(v) : (typeof v==='boolean'?v:+v);
+  save();render();
+}
+function setRes(w,h){const t=ensureTools();t.resW=w;t.resH=h;save();render();}
+function applyAngleToCam(a){
+  const c=(S.cams&&S.cams[0]);
+  if(!c){toast(LANG==='ko'?'카메라가 없습니다':'No camera');return;}
+  setCamAngle(c.uid,a);
+  toast(LANG==='ko'?`${a}° 적용됨`:`${a}° applied`);
+}
+function renderTools(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const t=ensureTools();
+  const srcDef=FLICKER_SOURCES.find(s=>s.id===t.src)||FLICKER_SOURCES[0];
+  const pulse=(t.src==='led')?(t.customHz||0):srcDef.pulse;
+  const err=pulse?flickerError(t.angle,t.fps,pulse):0;
+  const v=flickerVerdict(err,ko);
+  const n=pulse?pulseCount(t.angle,t.fps,pulse):0;
+  const angles=pulse?safeAngles(t.fps,pulse,360):[];
+  const fpsOk=pulse?safeFps(t.angle,pulse):[];
+
+  const fromF=FORMATS.find(f=>f.id===t.fromFmt)||FORMATS[0];
+  const toF=FORMATS.find(f=>f.id===t.toFmt)||FORMATS[3];
+  const eq=equivFocal(t.fl,fromF,toF,t.byWidth);
+  const ratio=(t.byWidth?toF.w/fromF.w:fmtDiag(toF)/fmtDiag(fromF));
+
+  const commonFL=[14,18,21,24,25,32,35,40,50,65,75,85,100,135];
+
+  app.innerHTML=`<div class="wrapinner">
+    <div class="card">
+      <h2>${ko?'플리커 검사':'Flicker check'}</h2>
+      <label>${ko?'조명 전원':'Light source'}</label>
+      <select onchange="setTool('src',this.value)">
+        ${FLICKER_SOURCES.map(s=>`<option value="${s.id}" ${t.src===s.id?'selected':''}>${ko?s.ko:s.en}</option>`).join('')}
+      </select>
+      ${t.src==='led'?`<div style="margin-top:8px"><label>${ko?'LED 펄스 주파수 (Hz)':'PWM frequency (Hz)'}</label>
+        <input type="number" value="${t.customHz||''}" placeholder="${ko?'예: 1000':'e.g. 1000'}" onchange="setTool('customHz',+this.value)"></div>`:''}
+      <div class="row" style="margin-top:8px">
+        <div><label>FPS</label><input type="number" step="0.001" value="${t.fps}" onchange="setTool('fps',+this.value)"></div>
+        <div><label>${ko?'셔터 각도 (°)':'Shutter angle (°)'}</label><input type="number" step="0.1" value="${t.angle}" onchange="setTool('angle',+this.value)"></div>
+      </div>
+      <div class="pills" style="margin-top:6px">
+        ${[23.976,24,25,29.97,30,48,50,60,120].map(f=>`<div class="pill ${Math.abs(t.fps-f)<0.001?'sel':''}" style="flex:0 0 auto" onclick="setTool('fps',${f})">${f}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result">
+      <h3>${ko?'판정':'Verdict'}</h3>
+      <div class="big" style="font-size:30px;color:${v.lv==='safe'?'var(--good)':v.lv==='warn'?'var(--warn)':'var(--bad)'}">${v.txt}</div>
+      <div class="info-meta" style="margin-top:2px">${ko?'노출시간':'Exposure'} ${shutterSecLabel(t.angle,t.fps)}${pulse?` · ${ko?'펄스':'pulses'} ${n.toFixed(3)}`:''}</div>
+      ${pulse?`<div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'조명 점멸':'Light pulses'}</div><div class="num" style="font-size:17px">${pulse}<span class="unit2">Hz</span></div></div>
+        <div class="box"><div class="lbl">${ko?'프레임당 펄스':'Per frame'}</div><div class="num" style="font-size:17px">${n.toFixed(2)}</div></div>
+        <div class="box"><div class="lbl">${ko?'오차':'Off by'}</div><div class="num" style="font-size:17px">${(err*100).toFixed(1)}<span class="unit2">%</span></div></div>
+      </div>
+      <div class="formula">${ko?'노출시간이 점멸 주기의 정수배일 때 프레임마다 같은 광량을 받습니다':'a whole number of pulses per frame = no flicker'}</div>`
+      :`<div class="info-meta">${ko?'LED PWM 주파수를 입력하세요':'Enter PWM frequency'}</div>`}
+    </div>
+
+    ${angles.length?`<div class="card" style="margin-top:12px">
+      <h2>${ko?`${t.fps}fps에서 안전한 셔터 각도`:`Safe angles at ${t.fps}fps`}</h2>
+      <div class="pills" style="margin-top:6px">
+        ${angles.map(a=>`<div class="pill ${Math.abs(t.angle-a.angle)<0.05?'sel':''}" style="flex:0 0 auto" onclick="setTool('angle',${a.angle})">${a.angle}°<span class="uft">1/${Math.round(1/a.sec)}s</span></div>`).join('')}
+      </div>
+      <div class="pills" style="margin-top:8px">
+        <div class="pill" style="flex:0 0 auto" onclick="applyAngleToCam(${t.angle})">${ko?'현재 각도를 A-CAM에 적용':'Apply to A-CAM'}</div>
+      </div>
+      <div class="info-meta" style="margin-top:6px">${ko?`안전한 fps (현재 ${t.angle}°): `:`Safe fps at ${t.angle}°: `}${fpsOk.length?fpsOk.join(', '):(ko?'없음 — 각도를 바꾸세요':'none')}</div>
+    </div>`:''}
+  </div>`;
+}
+
+// ===== Aspect ratio =====
+const ASPECTS=[
+  {id:'239', r:2.39,  ko:'시네마스코프 2.39:1', en:'Scope 2.39:1'},
+  {id:'235', r:2.35,  ko:'2.35:1 (클래식)',      en:'2.35:1'},
+  {id:'220', r:2.20,  ko:'70mm 2.20:1',          en:'70mm 2.20:1'},
+  {id:'200', r:2.00,  ko:'2:1 (유니버시움)',      en:'2:1'},
+  {id:'190', r:1.896, ko:'DCI 1.90:1 (풀컨테이너)',en:'DCI 1.90:1'},
+  {id:'185', r:1.85,  ko:'미국 와이드 1.85:1',    en:'Flat 1.85:1'},
+  {id:'178', r:16/9,  ko:'HD 16:9 (1.78:1)',     en:'16:9'},
+  {id:'166', r:5/3,   ko:'유럽 1.66:1',           en:'1.66:1'},
+  {id:'150', r:1.5,   ko:'3:2',                  en:'3:2'},
+  {id:'143', r:1.43,  ko:'IMAX 1.43:1',          en:'IMAX 1.43:1'},
+  {id:'133', r:4/3,   ko:'4:3 (아카데미)',        en:'4:3'},
+  {id:'100', r:1.0,   ko:'1:1 (정방형)',          en:'1:1'},
+  {id:'080', r:4/5,   ko:'4:5 (세로)',            en:'4:5 vertical'},
+  {id:'056', r:9/16,  ko:'9:16 (숏폼)',           en:'9:16 vertical'}
+];
+const RES_PRESETS=[
+  {ko:'HD 1920×1080',   w:1920, h:1080},
+  {ko:'UHD 3840×2160',  w:3840, h:2160},
+  {ko:'DCI 4K 4096×2160',w:4096,h:2160},
+  {ko:'6K 6144×3240',   w:6144, h:3240},
+  {ko:'DCI 8K 8192×4320',w:8192,h:4320},
+  {ko:'ALEXA 35 4.6K 4608×3164',w:4608,h:3164}
+];
+// crop a source resolution to a target aspect. Returns the largest fitting box.
+function aspectCrop(srcW,srcH,targetR,squeeze){
+  const effW=srcW*(squeeze||1);          // anamorphic desqueeze widens the image
+  const srcR=effW/srcH;
+  let w,h,mode;
+  if(srcR>targetR){                       // source is wider -> crop the sides
+    h=srcH; w=Math.round(h*targetR); mode='sides';
+  }else{                                  // source is taller -> crop top/bottom
+    w=Math.round(effW); h=Math.round(w/targetR); mode='topbottom';
+  }
+  const usedPx=w*h, fullPx=effW*srcH;
+  return {w,h,mode,srcR,
+    cropW:Math.round(effW-w), cropH:Math.round(srcH-h),
+    usePct:fullPx?usedPx/fullPx*100:0,
+    // letterbox bars if the target is delivered inside the source frame
+    barPx: mode==='sides'?Math.round((effW-w)/2):Math.round((srcH-h)/2)};
+}
+
+// ===== Crop factor / sensor size screen =====
+function renderCrop(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const t=ensureTools();
+  const fromF=FORMATS.find(f=>f.id===t.fromFmt)||FORMATS[0];
+  const toF=FORMATS.find(f=>f.id===t.toFmt)||FORMATS[3];
+  const eq=equivFocal(t.fl,fromF,toF,t.byWidth);
+  const ratio=(t.byWidth?toF.w/fromF.w:fmtDiag(toF)/fmtDiag(fromF));
+  const commonFL=[14,18,21,24,25,32,35,40,50,65,75,85,100,135];
+
+  // --- aspect ratio crop ---
+  const aspDef=ASPECTS.find(a=>a.id===t.asp)||ASPECTS[0];
+  const ac=aspectCrop(t.resW,t.resH,aspDef.r,t.squeeze);
+  const aspSvg=(function(){
+    const effW=t.resW*t.squeeze;
+    const boxW=92, boxH=boxW*(t.resH/effW);       // source frame, scaled to width 92
+    const ox=(100-boxW)/2, oy=(58-boxH)/2;
+    const kw=boxW*(ac.w/effW), kh=boxH*(ac.h/t.resH);
+    const kx=ox+(boxW-kw)/2, ky=oy+(boxH-kh)/2;
+    return `<svg viewBox="0 0 100 58" class="aspsvg">
+      <rect x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" width="${boxW.toFixed(2)}" height="${boxH.toFixed(2)}" class="asp-src"/>
+      <rect x="${kx.toFixed(2)}" y="${ky.toFixed(2)}" width="${kw.toFixed(2)}" height="${kh.toFixed(2)}" class="asp-keep"/>
+      <text x="50" y="${(ky+kh/2+1.2).toFixed(2)}" class="asp-cap" text-anchor="middle">${ac.w}×${ac.h}</text>
+    </svg>`;
+  })();
+
+  // --- sensor overlay diagram (mm mapped to a 100-wide viewBox) ---
+  const big=FORMATS[2];                       // 65mm is the largest reference
+  const scale=92/big.w;                       // leave a small margin
+  const cx=50, cy=34;
+  const rect=(f,cls,dash)=>{
+    const w=f.w*scale, h=f.h*scale;
+    return `<rect x="${(cx-w/2).toFixed(2)}" y="${(cy-h/2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"
+      class="${cls}" rx="0.8" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+  };
+  const ghosts=FORMATS.filter(f=>f.id!==fromF.id&&f.id!==toF.id)
+    .map(f=>rect(f,'fmt-ghost','1.5 1.5')).join('');
+  const diagram=`<svg viewBox="0 0 100 68" class="fmtsvg">
+    ${ghosts}
+    ${rect(fromF,'fmt-from')}
+    ${rect(toF,'fmt-to')}
+    <text x="50" y="64" class="fmt-cap" text-anchor="middle">${fromF.w}×${fromF.h}mm  →  ${toF.w}×${toF.h}mm</text>
+  </svg>`;
+
+  const tab=t.tab||'fmt';
+  app.innerHTML=`<div class="wrapinner">
+    <div class="subtabs">
+      <div class="subtab ${tab==='fmt'?'sel':''}" onclick="setTool('tab','fmt')">${ko?'포맷 · 크롭':'Format'}</div>
+      <div class="subtab ${tab==='asp'?'sel':''}" onclick="setTool('tab','asp')">${ko?'화면비':'Aspect'}</div>
+    </div>
+    ${tab==='fmt'?`
+    <div class="card">
+      <h2>${ko?'포맷 비교':'Format comparison'}</h2>
+      ${diagram}
+      <div class="fmtlegend">
+        <span><i class="sw-from"></i>${ko?fromF.ko:fromF.en}</span>
+        <span><i class="sw-to"></i>${ko?toF.ko:toF.en}</span>
+        <span><i class="sw-ghost"></i>${ko?'기타 포맷':'others'}</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>${ko?'기준 포맷':'From'}</label>
+          <select onchange="setTool('fromFmt',this.value)">${FORMATS.map(f=>`<option value="${f.id}" ${t.fromFmt===f.id?'selected':''}>${ko?f.ko:f.en}</option>`).join('')}</select></div>
+        <div><label>${ko?'대상 포맷':'To'}</label>
+          <select onchange="setTool('toFmt',this.value)">${FORMATS.map(f=>`<option value="${f.id}" ${t.toFmt===f.id?'selected':''}>${ko?f.ko:f.en}</option>`).join('')}</select></div>
+      </div>
+      <label style="margin-top:10px">${ko?'초점거리 (mm)':'Focal length (mm)'}</label>
+      <div class="pills">${commonFL.map(f=>`<div class="pill ${t.fl===f?'sel':''}" style="flex:0 0 auto" onclick="setTool('fl',${f})">${f}</div>`).join('')}</div>
+      <div class="pills" style="margin-top:8px">
+        <div class="pill ${!t.byWidth?'sel':''}" style="flex:0 0 auto" onclick="setTool('byWidth',false)">${ko?'대각선 기준':'Diagonal'}</div>
+        <div class="pill ${t.byWidth?'sel':''}" style="flex:0 0 auto" onclick="setTool('byWidth',true)">${ko?'가로 기준':'Width'}</div>
+      </div>
+    </div>
+
+    <div class="result">
+      <h3>${ko?'같은 화각을 얻으려면':'Equivalent focal length'}</h3>
+      <div class="big" style="font-size:30px">${eq.toFixed(1)}<span class="unit2">mm</span></div>
+      <div class="info-meta" style="margin-top:2px">${ko?`${fromF.ko} ${t.fl}mm 와 같은 화각`:`same framing as ${t.fl}mm on ${fromF.en}`}</div>
+      <div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'배율':'Ratio'}</div><div class="num" style="font-size:17px">${ratio.toFixed(3)}×</div></div>
+        <div class="box"><div class="lbl">${ko?'기준 크롭':'From crop'}</div><div class="num" style="font-size:17px">${cropFactor(fromF).toFixed(2)}×</div></div>
+        <div class="box"><div class="lbl">${ko?'대상 크롭':'To crop'}</div><div class="num" style="font-size:17px">${cropFactor(toF).toFixed(2)}×</div></div>
+      </div>
+      <div class="formula">${ko?'크롭 팩터는 풀프레임(36×24) 대각선 기준입니다':'crop factor relative to full frame diagonal'}</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'포맷별 환산표':'Conversion table'}</h2>
+      <div class="info-meta">${ko?`${fromF.ko} 기준 초점거리를 각 포맷으로 환산`:`from ${fromF.en}`}</div>
+      <div class="eqfltbl-wrap" style="margin-top:8px"><table class="eqfltbl">
+        <thead><tr><th>${ko?'포맷':'Format'}</th><th>${ko?'크기':'Size'}</th><th>${ko?'크롭':'Crop'}</th><th>${t.fl}mm →</th></tr></thead>
+        <tbody>${FORMATS.map(f=>`<tr${f.id===toF.id?' style="background:rgba(0,224,164,.07)"':''}>
+          <td>${ko?f.ko:f.en}</td><td>${f.w}×${f.h}</td><td>${cropFactor(f).toFixed(2)}×</td>
+          <td>${equivFocal(t.fl,fromF,f,t.byWidth).toFixed(1)}mm</td></tr>`).join('')}</tbody></table></div>
+    </div>
+    `:`
+    <div class="card">
+      <h2>${ko?'화면비 계산기':'Aspect ratio'}</h2>
+      <div class="row">
+        <div><label>${ko?'가로 (px)':'Width (px)'}</label><input type="number" value="${t.resW}" onchange="setTool('resW',+this.value)"></div>
+        <div><label>${ko?'세로 (px)':'Height (px)'}</label><input type="number" value="${t.resH}" onchange="setTool('resH',+this.value)"></div>
+      </div>
+      <div class="pills" style="margin-top:6px">
+        ${RES_PRESETS.map(r=>`<div class="pill ${t.resW===r.w&&t.resH===r.h?'sel':''}" style="flex:0 0 auto" onclick="setRes(${r.w},${r.h})">${r.ko}</div>`).join('')}
+      </div>
+      <label style="margin-top:10px">${ko?'목표 화면비':'Target aspect'}</label>
+      <div class="pills">
+        ${ASPECTS.map(a=>`<div class="pill ${t.asp===a.id?'sel':''}" style="flex:0 0 auto" onclick="setTool('asp','${a.id}')">${ko?a.ko:a.en}</div>`).join('')}
+      </div>
+      <label style="margin-top:10px">${ko?'아나모픽 디스퀴즈':'Anamorphic desqueeze'}</label>
+      <div class="pills">
+        ${[1,1.33,1.5,1.6,1.8,2].map(q=>`<div class="pill ${t.squeeze===q?'sel':''}" style="flex:0 0 auto" onclick="setTool('squeeze',${q})">${q===1?(ko?'없음':'none'):q+'x'}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result" style="margin-top:12px">
+      <h3>${ko?'필요 해상도':'Required resolution'}</h3>
+      <div class="big" style="font-size:28px">${ac.w} × ${ac.h}<span class="unit2">px</span></div>
+      <div class="info-meta" style="margin-top:2px">${ko?'원본':'Source'} ${t.resW}×${t.resH}${t.squeeze>1?` · ${t.squeeze}x ${ko?'디스퀴즈':'desqueeze'} → ${Math.round(t.resW*t.squeeze)}×${t.resH}`:''} · ${ko?'원본비':'source'} ${ac.srcR.toFixed(3)}:1</div>
+      ${aspSvg}
+      <div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'잘리는 방향':'Crop'}</div><div class="num" style="font-size:15px">${ac.mode==='sides'?(ko?'좌우':'sides'):(ko?'상하':'top/bottom')}</div></div>
+        <div class="box"><div class="lbl">${ko?'잘리는 양':'Removed'}</div><div class="num" style="font-size:15px">${ac.mode==='sides'?ac.cropW:ac.cropH}<span class="unit2">px</span></div></div>
+        <div class="box"><div class="lbl">${ko?'한쪽 여백':'Each side'}</div><div class="num" style="font-size:15px">${ac.barPx}<span class="unit2">px</span></div></div>
+      </div>
+      <div class="delta" style="margin-top:8px">
+        <div class="box"><div class="lbl">${ko?'센서 사용률':'Sensor used'}</div><div class="num" style="font-size:17px">${ac.usePct.toFixed(1)}<span class="unit2">%</span></div></div>
+        <div class="box"><div class="lbl">${ko?'남는 세로 해상도':'Vertical'}</div><div class="num" style="font-size:17px">${ac.h}<span class="unit2">px</span></div></div>
+      </div>
+      <div class="formula">${ac.h<2160?(ko?`⚠ 세로 ${ac.h}px — 4K 납품(2160p)에 미달합니다`:`⚠ below 2160p`):(ko?'4K 납품 기준(2160p) 충족':'meets 4K delivery')}</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'화면비별 결과':'All aspects'}</h2>
+      <div class="eqfltbl-wrap"><table class="eqfltbl">
+        <thead><tr><th>${ko?'화면비':'Aspect'}</th><th>${ko?'해상도':'Resolution'}</th><th>${ko?'잘림':'Crop'}</th><th>${ko?'사용률':'Used'}</th></tr></thead>
+        <tbody>${ASPECTS.map(a=>{const r=aspectCrop(t.resW,t.resH,a.r,t.squeeze);
+          return `<tr${a.id===t.asp?' style="background:rgba(0,224,164,.07)"':''}>
+            <td>${ko?a.ko:a.en}</td><td>${r.w}×${r.h}</td>
+            <td>${r.mode==='sides'?r.cropW+'w':r.cropH+'h'}</td>
+            <td>${r.usePct.toFixed(0)}%</td></tr>`;}).join('')}</tbody></table></div>
+    </div>
+    `}
+  </div>`;
+}
+// ===== Gel / colour correction screen =====
+function ensureGel(){
+  if(!S.gel) S.gel={src:3200,tgt:5600,green:0,stack:[]};
+  if(!Array.isArray(S.gel.stack)) S.gel.stack=[];
+  return S.gel;
+}
+// gel stack: up to 3 layers, mixing CC gels and green gels
+function allGels(){return LEE_DB;}
+function gelById(n){return leeById(n);}
+function addGelLayer(n){const g=ensureGel();
+  if(g.stack.length>=3){toast(LANG==='ko'?'최대 3겹까지 가능합니다':'Max 3 layers');return;}
+  g.stack.push(n);save();render();}
+function removeGelLayer(i){const g=ensureGel();g.stack.splice(i,1);save();render();}
+function clearGelStack(){const g=ensureGel();g.stack=[];save();render();}
+function applySuggestion(ns){const g=ensureGel();g.stack=ns.slice(0,3);save();render();}
+function setGelSearch(v){const g=ensureGel();g.q=v;save();render();}
+function setGelCat(c){const g=ensureGel();g.cat=c;save();render();}
+// combined effect of the current stack
+function stackEffect(stack){
+  let mired=0, cc=0, stop=0, tint=null;
+  (stack||[]).forEach(n=>{const x=leeById(n);if(!x)return;
+    mired+=leeMired(x); cc+=x.cc||0; stop+=x.stop||0;
+    // a filter with its own measured chromaticity dominates the resulting colour;
+    // when several are stacked the densest (lowest transmission) wins
+    if(typeof x.x==='number'&&x.cat==='col'){
+      if(!tint||x.Y<tint.Y) tint=x;
+    }});
+  return {mired,cc,stop,transmission:Math.pow(2,-stop),tint};
+}
+// resulting colour of source + stack
+function stackColour(srcK,eff){
+  if(eff.tint){
+    const rgb=xyToRgb(eff.tint.x,eff.tint.y);
+    return {x:eff.tint.x,y:eff.tint.y,rgb,hex:rgbToHex(rgb),hsv:rgbToHsv(rgb),
+      duv:0,measured:true,cct:null};
+  }
+  const k=Math.max(1667,Math.min(25000,gelResult(srcK,eff.mired)));
+  const c=colourReadout(k,eff.cc);
+  c.measured=false; c.cct=k;
+  return c;
+}
+function setGel(k,v){const g=ensureGel();g[k]=+v;save();render();}
+function gelSwap(){const g=ensureGel();const t=g.src;g.src=g.tgt;g.tgt=t;save();render();}
+// pull the current sun CCT from the daylight screen
+function gelFromSun(){
+  const s=ensureSun(); const g=ensureGel();
+  const p=sunPosition(s.y,s.m,s.d,s.hour,s.lat,s.lon,s.tz);
+  g.tgt=sunCCT(Math.max(0.1,p.alt));
+  save();render();
+  toast(LANG==='ko'?`태양 색온도 ${g.tgt}K 적용`:`Sun CCT ${g.tgt}K applied`);
+}
+function renderGel(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const g=ensureGel();
+  const need=miredShift(g.src,g.tgt);
+  const sug=suggestGels(need);
+  const dir=need<0?(ko?'더 푸르게 (CTB)':'cooler — CTB'):(ko?'더 따뜻하게 (CTO)':'warmer — CTO');
+  const stack=g.stack||[];
+  const eff=stackEffect(stack);
+  const found=leeSearch(g.q,g.cat||'all');
+  const before=colourReadout(g.src,0);
+  const after=stackColour(g.src,eff);
+  const resultK=after.cct;
+
+  const gelCard=(opt,label)=>{
+    if(!opt) return '';
+    const res=gelResult(g.src,opt.mired);
+    const errK=Math.abs(res-g.tgt);
+    const good=Math.abs(opt.err)<=8;
+    return `<div class="lightcard ${good?'sel':''}" style="margin-top:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge ${good?'fit':'over'}">${label}</span>
+        <span style="font-weight:700">${opt.gels.map(x=>x.n+' '+(ko&&x.ko?x.ko:x.name)).join(' + ')}</span>
+      </div>
+      <div class="info-meta" style="margin-top:6px">${opt.gels.map(x=>x.name).join(' + ')}</div>
+      <div class="delta" style="margin-top:8px">
+        <div class="box"><div class="lbl">${ko?'결과 색온도':'Result'}</div><div class="num" style="font-size:17px">${Math.round(res)}<span class="unit2">K</span></div></div>
+        <div class="box"><div class="lbl">${ko?'오차':'Off by'}</div><div class="num" style="font-size:17px">${Math.round(errK)}<span class="unit2">K</span></div></div>
+        <div class="box"><div class="lbl">${ko?'광량 손실':'Light loss'}</div><div class="num" style="font-size:17px">−${opt.stop.toFixed(2)}<span class="unit2">stop</span></div></div>
+      </div>
+      <div class="pills" style="margin-top:8px"><div class="pill" style="flex:0 0 auto"
+        onclick="applySuggestion(${JSON.stringify(opt.gels.map(x=>x.n)).replace(/"/g,'&quot;')})">${ko?'이 조합 적용':'Apply'}</div></div>
+    </div>`;
+  };
+
+  // full gel reference table
+  const gelRows=LEE_DB.filter(f=>(f.cat==='ctb'||f.cat==='cto')&&f.mired).map(x=>{
+    const mv=x.mired, res=Math.round(gelResult(g.src,mv));
+    return `<tr><td>${x.n} ${ko&&x.ko?x.ko:x.name}</td><td>${mv>0?'+':''}${mv}</td><td>${res}K</td><td>−${x.stop.toFixed(2)}</td></tr>`;
+  }).join('');
+  const greenRows=LEE_DB.filter(f=>f.cat==='green').map(x=>
+    `<tr><td>${x.n} ${ko&&x.ko?x.ko:x.name}</td><td>${x.cc>0?'+':''}${x.cc} CC</td><td>${x.cc>0?(ko?'그린 추가':'add green'):(ko?'그린 제거':'remove green')}</td><td>−${x.stop.toFixed(2)}</td></tr>`
+  ).join('');
+
+  app.innerHTML=`<div class="wrapinner">
+    <div class="card">
+      <h2>${ko?'광원 → 목표':'Source → Target'}</h2>
+      <label>${ko?'광원 색온도 (보정할 조명)':'Source (light to correct)'}</label>
+      ${stepRow('K', g.src+'K', 1500, 10000, 50, g.src, `setGel('src',VAL)`)}
+      <div class="pills" style="margin-top:6px">
+        ${CCT_PRESETS.map(p=>`<div class="pill ${g.src===p.k?'sel':''}" style="flex:0 0 auto" onclick="setGel('src',${p.k})">${ko?p.ko:p.en}<span class="uft">${p.k}K</span></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:center;margin:12px 0 4px">
+        <button class="iconbtn" style="width:auto;padding:6px 16px" onclick="gelSwap()">⇅ ${ko?'서로 바꾸기':'Swap'}</button>
+      </div>
+      <label>${ko?'목표 색온도 (맞출 기준광)':'Target (match to)'}</label>
+      ${stepRow('K', g.tgt+'K', 1500, 10000, 50, g.tgt, `setGel('tgt',VAL)`)}
+      <div class="pills" style="margin-top:6px">
+        ${CCT_PRESETS.map(p=>`<div class="pill ${g.tgt===p.k?'sel':''}" style="flex:0 0 auto" onclick="setGel('tgt',${p.k})">${ko?p.ko:p.en}<span class="uft">${p.k}K</span></div>`).join('')}
+      </div>
+      <div class="pills" style="margin-top:8px">
+        <div class="pill" style="flex:0 0 auto" onclick="gelFromSun()">${ko?'☀ 현재 태양 색온도 가져오기':'☀ Use sun CCT'}</div>
+      </div>
+    </div>
+
+    <div class="result">
+      <h3>${ko?'필요한 보정량':'Required shift'}</h3>
+      <div class="big" style="font-size:30px">${need>0?'+':''}${need.toFixed(0)}<span class="unit2">mired</span></div>
+      <div class="info-meta" style="margin-top:2px">${g.src}K → ${g.tgt}K · ${dir}</div>
+      ${gelCard(sug.single, ko?'한 장':'1 gel')}
+      ${gelCard(sug.double, ko?'두 장':'2 gels')}
+      <div class="formula">${ko?'미레드 = 10⁶ ÷ 켈빈 · 젤 효과는 미레드 단위로 일정합니다':'mired = 10⁶/K — gel shift is constant in mired'}</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'젤 스택 (최대 3겹)':'Gel stack (max 3)'}</h2>
+      ${stack.length?`<div style="margin-top:6px">${stack.map((n,i)=>{const x=leeById(n);if(!x)return '';
+        const mv=leeMired(x);
+        return `<div class="inforow"><span class="info-tag">${i+1}</span>
+          <span class="info-main">${x.n} ${ko&&x.ko?x.ko:x.name}</span>
+          <span class="info-meta">${mv?((mv>0?'+':'')+mv+' mired'):(x.cc!==undefined?((x.cc>0?'+':'')+x.cc+' CC'):(ko?'중성':'neutral'))} · −${x.stop.toFixed(2)}</span>
+          <button class="stepbtn" style="margin-left:8px" onclick="removeGelLayer(${i})">×</button></div>`;}).join('')}
+        <div class="pills" style="margin-top:8px"><div class="pill" style="flex:0 0 auto" onclick="clearGelStack()">${ko?'전체 비우기':'Clear'}</div></div>`
+      :`<div class="info-meta">${ko?'젤을 눌러 겹쳐 보세요. 색온도 젤과 그린 젤을 섞어 쌓을 수 있습니다.':'Tap gels to stack.'}</div>`}
+      <label style="margin-top:10px">${ko?'필터 검색 (번호 또는 이름)':'Search (number or name)'}</label>
+      <input type="text" placeholder="${ko?'예: 201, CTB, 레드, Congo':'e.g. 201, CTB, red'}" value="${g.q||''}"
+        oninput="clearTimeout(window._gq);window._gq=setTimeout(()=>setGelSearch(this.value),250)">
+      <div class="pills" style="margin-top:6px">
+        ${LEE_CATS.map(c=>`<div class="pill ${(g.cat||'all')===c.id?'sel':''}" style="flex:0 0 auto" onclick="setGelCat('${c.id}')">${ko?c.ko:c.en}</div>`).join('')}
+      </div>
+      <div class="gellist">
+        ${found.length?found.slice(0,60).map(f=>{
+          const mv=leeMired(f), Yv=leeY(f);
+          const sw=(typeof f.x==='number'&&f.cat==='col')
+            ? rgbToHex(xyToRgb(f.x,f.y))
+            : (mv? colourReadout(Math.max(1667,Math.min(25000,gelResult(g.src,mv))),0).hex
+                 : (f.cc? colourReadout(g.src,f.cc).hex : colourReadout(g.src,0).hex));
+          return `<div class="gelrow" onclick="addGelLayer('${f.n}')">
+            <div class="gelsw" style="background:${sw};opacity:${Math.max(.3,Math.min(1,Yv/100+.15))}"></div>
+            <div style="flex:1;min-width:0">
+              <div class="gelname">${f.n} · ${ko&&f.ko?f.ko:f.name}</div>
+              <div class="gelmeta">${mv?`${mv>0?'+':''}${mv} mired · `:''}${f.cc!==undefined?`${f.cc>0?'+':''}${f.cc} CC · `:''}${ko?'투과':'T'} ${Yv.toFixed(1)}% · −${f.stop.toFixed(2)} stop</div>
+            </div>
+            <div class="gelplus">+</div>
+          </div>`;}).join('')
+        :`<div class="info-meta" style="padding:10px 2px">${ko?'검색 결과가 없습니다':'No match'}</div>`}
+      </div>
+      ${found.length>60?`<div class="info-meta" style="margin-top:6px">${ko?`${found.length}개 중 60개 표시 — 검색어를 좁혀보세요`:`showing 60 of ${found.length}`}</div>`:''}
+    </div>
+
+    <div class="result" style="margin-top:12px">
+      <h3>${ko?'스택 결과':'Stack result'}</h3>
+      <div class="swatchrow">
+        <div class="swatch-item">
+          <div class="swatch" style="background:${before.hex}"></div>
+          <div class="swatch-lbl">${ko?'적용 전':'Before'}</div>
+          <div class="swatch-val">${g.src}K</div>
+        </div>
+        <div class="swatch-arrow">→</div>
+        <div class="swatch-item">
+          <div class="swatch" style="background:${after.hex}"></div>
+          <div class="swatch-lbl">${ko?'적용 후':'After'}</div>
+          <div class="swatch-val">${after.measured?(ko?'실측색':'measured'):Math.round(resultK)+'K'}</div>
+        </div>
+      </div>
+      <div class="delta" style="margin-top:12px">
+        <div class="box"><div class="lbl">${ko?'합산 미레드':'Total mired'}</div><div class="num" style="font-size:17px">${eff.mired>0?'+':''}${eff.mired}</div></div>
+        <div class="box"><div class="lbl">${ko?'그린 축':'Green'}</div><div class="num" style="font-size:17px">${eff.cc>0?'+':''}${eff.cc}<span class="unit2">CC</span></div></div>
+        <div class="box"><div class="lbl">${ko?'광량 손실':'Loss'}</div><div class="num" style="font-size:17px">−${eff.stop.toFixed(2)}<span class="unit2">stop</span></div></div>
+      </div>
+      <div class="formula">${ko?`투과율 ${(eff.transmission*100).toFixed(1)}% · 겹칠수록 미레드는 더해지고 광량은 곱해집니다`:`transmission ${(eff.transmission*100).toFixed(1)}%`}</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'색도 좌표 · 변환값':'Chromaticity & conversions'}</h2>
+      <div class="eqfltbl-wrap"><table class="eqfltbl">
+        <thead><tr><th></th><th>${ko?'적용 전':'Before'}</th><th>${ko?'적용 후':'After'}</th></tr></thead>
+        <tbody>
+          <tr><td>CCT</td><td>${g.src}K</td><td>${after.measured?(ko?'— (컬러 필터)':'— (colour gel)'):Math.round(resultK)+'K'}</td></tr>
+          <tr><td>CIE x</td><td>${before.x.toFixed(4)}</td><td>${after.x.toFixed(4)}</td></tr>
+          <tr><td>CIE y</td><td>${before.y.toFixed(4)}</td><td>${after.y.toFixed(4)}</td></tr>
+          <tr><td>Duv</td><td>${before.duv.toFixed(4)}</td><td>${after.duv.toFixed(4)}</td></tr>
+          <tr><td>RGB</td><td>${before.rgb.r}, ${before.rgb.g}, ${before.rgb.b}</td><td>${after.rgb.r}, ${after.rgb.g}, ${after.rgb.b}</td></tr>
+          <tr><td>HEX</td><td>${before.hex}</td><td>${after.hex}</td></tr>
+          <tr><td>H</td><td>${before.hsv.h.toFixed(1)}°</td><td>${after.hsv.h.toFixed(1)}°</td></tr>
+          <tr><td>S</td><td>${before.hsv.s.toFixed(1)}%</td><td>${after.hsv.s.toFixed(1)}%</td></tr>
+          <tr><td>V</td><td>${before.hsv.v.toFixed(1)}%</td><td>${after.hsv.v.toFixed(1)}%</td></tr>
+        </tbody></table></div>
+      <div class="formula" style="margin-top:8px">${ko?'플랑크 궤적 기준 CIE 1931 xy · sRGB로 변환(밝기 정규화) · Duv는 그린(+)/마젠타(−) 편차':'CIE 1931 xy on the Planckian locus, sRGB normalised for brightness'}</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'그린 보정':'Green / magenta'}</h2>
+      <div class="info-meta">${ko?'형광등·LED 혼합 시 색상 틀어짐(그린 캐스트) 보정용입니다. 색온도와 별개 축이라 CTB/CTO와 함께 씁니다.':'For fluorescent/LED green cast — independent of CCT.'}</div>
+      <div class="eqfltbl-wrap" style="margin-top:8px"><table class="eqfltbl">
+        <thead><tr><th>${ko?'젤':'Gel'}</th><th>CC</th><th>${ko?'효과':'Effect'}</th><th>${ko?'손실':'Loss'}</th></tr></thead>
+        <tbody>${greenRows}</tbody></table></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>${ko?'전체 젤 표':'All CC gels'}</h2>
+      <div class="info-meta">${ko?`${g.src}K 광원에 각 젤을 씌웠을 때의 결과입니다.`:`Result when applied to ${g.src}K.`}</div>
+      <div class="eqfltbl-wrap" style="margin-top:8px"><table class="eqfltbl">
+        <thead><tr><th>${ko?'젤':'Gel'}</th><th>${ko?'미레드':'Mired'}</th><th>${ko?'결과':'Result'}</th><th>${ko?'손실':'Loss'}</th></tr></thead>
+        <tbody>${gelRows}</tbody></table></div>
+    </div>
+  </div>`;
+}
+
+// ===== Gel screen end =====
 function ensureSun(){
   if(!S.sun){
     const n=new Date();
