@@ -244,6 +244,64 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   background:rgba(0,224,164,.11);color:var(--accent)}
 .tt-ico .ti-svg{width:19px;height:19px}
 .tt-title{font-size:13.5px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+/* Scene launcher — restrained, slate-like */
+.sc-open{display:flex;align-items:center;gap:12px;padding:14px 0 16px;
+  border-bottom:1px solid var(--line);cursor:pointer;margin-bottom:18px}
+.sc-open-l{flex:1;min-width:0}
+.sc-lbl{font-size:9.5px;font-weight:700;letter-spacing:1.4px;color:var(--accent);
+  font-family:'JetBrains Mono',monospace}
+.sc-nm{font-size:17px;font-weight:700;color:var(--txt);margin-top:5px;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-sum{font-size:11px;color:var(--txt3);margin-top:4px;font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-arrow{color:var(--txt3);font-size:15px;flex:0 0 auto}
+
+.sc-new-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:none;border:1px dashed var(--line2);color:var(--accent);
+  border-radius:11px;padding:16px;font-size:14px;font-weight:700;cursor:pointer;
+  font-family:inherit;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s}
+.sc-new-btn:active{background:rgba(0,224,164,.08);border-color:var(--accent)}
+.sc-plus{font-size:15px;font-weight:400;line-height:1}
+.sc-skip{margin-top:10px;font-size:12px;color:var(--txt3);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.sc-skip:active{color:var(--txt2)}
+
+.sc-sec{margin-top:30px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--txt3);
+  font-family:'JetBrains Mono',monospace;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sc-sec span{color:var(--txt3);opacity:.7;margin-left:4px}
+.sc-list{margin-top:2px}
+.sc-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.sc-row.on .sc-row-nm{color:var(--accent)}
+.sc-row-main{flex:1;min-width:0;padding:13px 0;cursor:pointer}
+.sc-row-main:active{opacity:.6}
+.sc-row-top{display:flex;align-items:baseline;gap:10px}
+.sc-row-nm{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--txt);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-row-dt{flex:0 0 auto;font-size:10px;color:var(--txt3);font-family:'JetBrains Mono',monospace}
+.sc-row-sum{font-size:11px;color:var(--txt3);margin-top:4px;font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-acts{display:flex;gap:1px;flex:0 0 auto}
+.sc-acts button{background:none;border:0;color:var(--txt3);width:29px;height:29px;
+  border-radius:7px;font-size:13px;cursor:pointer;line-height:1;
+  -webkit-tap-highlight-color:transparent;transition:color .15s,background .15s}
+.sc-acts button:active{background:var(--panel2);color:var(--txt)}
+.sc-empty{padding:22px 0;font-size:12.5px;color:var(--txt3);text-align:center}
+
+.home-scene{display:flex;align-items:center;gap:9px;padding:11px 0;
+  border-bottom:1px solid var(--line);margin-bottom:14px;cursor:pointer}
+.home-scene .hs-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.home-scene .hs-nm{flex:1;min-width:0;font-size:13px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-scene .hs-sw{font-size:10px;color:var(--txt3);font-weight:600;flex:0 0 auto;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.5px}
+.setuprow{display:flex;align-items:center;gap:8px;padding:11px 2px;
+  border-bottom:1px solid var(--line);cursor:pointer}
+.setuprow:last-child{border-bottom:none}
+.setuprow:active{background:var(--panel2)}
+.su-name{font-size:14px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-meta{font-size:11.5px;color:var(--txt2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-date{font-size:10px;color:var(--txt3);margin-top:3px;font-family:'JetBrains Mono',monospace}
 .home-ver{text-align:center;margin-top:20px;font-size:10.5px;color:var(--txt3);
   font-family:'JetBrains Mono',monospace;letter-spacing:.2px}
 .subtabs{display:flex;gap:6px;margin-bottom:12px;background:var(--panel);
@@ -273,6 +331,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   opacity:.8;transition:opacity .2s}
 .tabitem.sel .ti-lbl{opacity:1;font-weight:700}
 .wrap{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.plotwrap{width:100%;background:var(--bg2);border:1px solid var(--line2);
+  border-radius:14px;overflow:hidden}
+.plotsvg{width:100%;display:block;user-select:none;-webkit-user-select:none}
+.plotsvg .pg-grid{stroke:rgba(255,255,255,.04);stroke-width:1}
+.plotsvg .pg-grid.maj{stroke:rgba(255,255,255,.10);stroke-width:1.4}
+.plotsvg .pg-stand{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.28);stroke-width:1.3;stroke-dasharray:4 4}
+.plotsvg .pg-leg{stroke:rgba(255,255,255,.38);stroke-width:2}
+.plotsvg .pg-rig{fill:none;stroke:rgba(255,255,255,.45);stroke-width:2}
+.plotsvg .pg-hbg{fill:rgba(255,255,255,.09)}
+.plotsvg .pg-hlbl{fill:var(--txt2);font-size:15px;font-family:'JetBrains Mono',monospace}
+.plotsvg .pg-ring{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1;stroke-dasharray:5 7}
+.plotsvg .pg-ringlbl{fill:var(--txt3);font-size:16px;font-family:'JetBrains Mono',monospace;opacity:.65}
+.plotsvg .pg-room{fill:none;stroke:var(--line2);stroke-width:2.5}
+.plotsvg .pg-dim{fill:var(--txt2);font-size:19px;font-family:'JetBrains Mono',monospace}
+.plotsvg .pg-subj{fill:#e6e9ef;stroke:#fff;stroke-width:2}
+.plotsvg .pg-cam{fill:#00e0a4}
+.plotsvg .pg-camline{stroke:#00e0a4;stroke-width:1.5;stroke-dasharray:7 6;opacity:.5}
+.plotsvg .pg-fxn{fill:#0a0b0d;font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.plotsvg .pg-lbl{font-size:22px;font-weight:800}
+.plotsvg .pg-sub{fill:var(--txt2);font-size:17px;font-family:'JetBrains Mono',monospace}
+.plotsvg .pg-note{fill:var(--txt3);font-size:17px;font-weight:700}
+.warn-line{margin-top:6px;font-size:11.5px;color:var(--warn);font-weight:600}
+.pg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .sunsvg{width:100%;height:150px;display:block;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
 .gellist{margin-top:8px;max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:11px}
 .gelrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -1046,14 +1127,47 @@ let LENSES=[];
 // Lights: brand → models.  lux1m at full spot/standard reflector, 100% dimmer.
 // type: 'led' | 'hmi'.  form (LED only): 'cob' | 'panel' | 'flex' | 'tube'
 const PRESET_LIGHT_DB={
+  "Aladdin":[
+    {id:'ald-biflex4x4',name:'BI-FLEX 4x4 (800W)',lux1m:23400,cct:[2900,6000],beam:'140° (4×4ft)',type:'led',form:'flex'},
+    {id:'ald-fabric350',name:'FABRIC-LITE 350',lux1m:11700,cct:[2900,6300],beam:'140° (3×3ft)',type:'led',form:'flex'},
+    {id:'ald-biflex4',name:'BI-FLEX4 (200W)',lux1m:7560,cct:[2900,6000],beam:'140° (108×30cm)',type:'led',form:'flex'},
+    {id:'ald-baselite200',name:'BASE-LITE 200',lux1m:7560,cct:[2900,6300],beam:'140° 소프트',type:'led',form:'panel'},
+    {id:'ald-fabric200',name:'FABRIC-LITE 200',lux1m:5760,cct:[2900,6300],beam:'140° (2×3ft)',type:'led',form:'flex'},
+    {id:'ald-biflex2',name:'BI-FLEX2 (100W)',lux1m:4050,cct:[2900,6000],beam:'140° (56×30cm)',type:'led',form:'flex'},
+    {id:'ald-baselite100',name:'BASE-LITE 100',lux1m:4050,cct:[2900,6300],beam:'140° 소프트',type:'led',form:'panel'},
+    {id:'ald-biflexm7',name:'BI-FLEX M7 (70W)',lux1m:2200,cct:[2900,5400],beam:'140° (30×30cm)',type:'led',form:'flex'},
+    {id:'ald-biflex1',name:'BI-FLEX1 (50W)',lux1m:1890,cct:[2900,6000],beam:'140° (30×30cm)',type:'led',form:'flex'},
+    {id:'ald-alite',name:'A-LITE (온카메라 8W)',lux1m:230,cct:[2900,6300],beam:'140°',type:'led',form:'panel'},
+    {id:'ald-eyelite',name:'EYE-LITE (아이라이트 2W)',lux1m:60,cct:[2900,6300],beam:'140°',type:'led',form:'panel'}
+  ],
+  "Cineroid":[
+    {id:'cnr-cl800',name:'CL800 (메탈 RGBWW 패널)',lux1m:3400,cct:[2700,6500],beam:'140° (46×24cm)',type:'led',form:'panel'},
+    {id:'cnr-cfl800',name:'CFL800 (플렉시블 RGBWW)',lux1m:3400,cct:[2700,6500],beam:'140° (46×24cm)',type:'led',form:'flex'},
+    {id:'cnr-fl400',name:'FL400 플렉시블',lux1m:1800,cct:[2700,6500],beam:'140° (24×24cm)',type:'led',form:'flex'},
+    {id:'cnr-jupiter1000',name:'Jupiter 1000W (롤러블 RGBWW)',lux1m:24000,cct:[2700,6500],beam:'소프트 (120×120cm 매트)',type:'led',form:'flex'},
+    {id:'cnr-jupiter500',name:'Jupiter 500W (롤러블 RGBWW)',lux1m:12000,cct:[2700,6500],beam:'소프트 (120×60cm 매트)',type:'led',form:'flex'},
+    {id:'cnr-lm800',name:'LM800 플렉시블 매트',lux1m:900,cct:[2700,6500],beam:'소프트 (24×46cm)',type:'led',form:'flex'},
+    {id:'cnr-lm400',name:'LM400 플렉시블 매트',lux1m:420,cct:[2700,6500],beam:'소프트 (24×24cm)',type:'led',form:'flex'},
+    {id:'cnr-lm200vc',name:'LM200-VC 온카메라',lux1m:900,cct:[2700,6500],beam:'120°',type:'led',form:'panel'},
+    {id:'cnr-l10c',name:'L10C-VCE 온카메라',lux1m:420,cct:[2700,6500],beam:'120°',type:'led',form:'panel'}
+  ],
+  "Fiilex":[
+    {id:'flx-q10-spot',name:'Q10 COLOR (스팟 11°)',lux1m:213444,cct:[2000,10000],beam:'11° 스팟',type:'led',form:'cob'},
+    {id:'flx-q10-flood',name:'Q10 COLOR (플러드 65°)',lux1m:29565,cct:[2000,10000],beam:'65° 플러드',type:'led',form:'cob'},
+    {id:'flx-q8',name:'Q8 COLOR 프레넬',lux1m:75000,cct:[2000,10000],beam:'12-62°',type:'led',form:'cob'},
+    {id:'flx-q8t',name:'Q8 Travel 프레넬',lux1m:70000,cct:[2800,6500],beam:'12-60°',type:'led',form:'cob'},
+    {id:'flx-q5',name:'Q5 COLOR 프레넬',lux1m:26000,cct:[2000,10000],beam:'15-60°',type:'led',form:'cob'},
+    {id:'flx-q3',name:'Q3 COLOR 프레넬',lux1m:11000,cct:[2000,10000],beam:'15-60°',type:'led',form:'cob'},
+    {id:'flx-p360',name:'P360 Pro Plus',lux1m:2772,cct:[2800,6500],beam:'광각',type:'led',form:'cob'}
+  ],
   "ARRI":[
     {id:'skypanel-x21',name:'SkyPanel X21',lux1m:16602,cct:[1500,20000],beam:'soft 106° / hard 11°',type:'led',form:'panel'},
     {id:'skypanel-x23',name:'SkyPanel X23',lux1m:49808,cct:[1500,20000],beam:'soft 106° / hard 11°',type:'led',form:'panel'},
     {id:'orbiter-15',name:'Orbiter (15° optic)',lux1m:32500,cct:[2000,10000],beam:'15°',type:'led',form:'cob'},
     {id:'orbiter-30',name:'Orbiter (30° optic)',lux1m:13000,cct:[2000,10000],beam:'30°',type:'led',form:'cob'},
-    {id:'skypanel-s30',name:'SkyPanel S30-C',lux1m:1383,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
-    {id:'skypanel-s60',name:'SkyPanel S60-C',lux1m:2255,cct:[2800,10000],beam:'soft 110°',type:'led',form:'panel'},
-    {id:'skypanel-s120',name:'SkyPanel S120-C',lux1m:4140,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
+    {id:'skypanel-s30',name:'SkyPanel S30-C',lux1m:12447,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
+    {id:'skypanel-s60',name:'SkyPanel S60-C',lux1m:20295,cct:[2800,10000],beam:'soft 110°',type:'led',form:'panel'},
+    {id:'skypanel-s120',name:'SkyPanel S120-C',lux1m:37260,cct:[2800,10000],beam:'soft 105°',type:'led',form:'panel'},
     {id:'l7c',name:'L7-C Fresnel',lux1m:5000,cct:[2800,10000],beam:'15-50°',type:'led',form:'cob'}
   ],
   "Aputure":[
@@ -1181,9 +1295,17 @@ function rebuildEquipment(){
 }
 // known max power draw (W). HMI watts = lamp wattage (ballast draw is higher; approx).
 const WATTS={
+  'cnr-cl800':120,'cnr-cfl800':120,'cnr-fl400':60,
+  'ald-biflex4x4':800,'ald-fabric350':350,'ald-biflex4':200,'ald-baselite200':200,
+  'ald-fabric200':200,'ald-biflex2':100,'ald-baselite100':100,'ald-biflexm7':70,
+  'ald-biflex1':50,'ald-alite':8,'ald-eyelite':2,
+  'cnr-jupiter1000':1000,'cnr-jupiter500':500,'cnr-lm800':48,'cnr-lm400':25,
+  'cnr-lm200vc':30,'cnr-l10c':18,
+  'flx-q10-spot':900,'flx-q10-flood':900,'flx-q8':320,'flx-q8t':340,
+  'flx-q5':180,'flx-q3':90,'flx-p360':90,
   // ARRI LED
-  'skypanel-x21':1200,'skypanel-x23':800,'orbiter-15':400,'orbiter-30':400,
-  'skypanel-s30':480,'skypanel-s60':480,'skypanel-s120':960,'l7c':210,
+  'skypanel-x21':800,'skypanel-x23':2400,'orbiter-15':400,'orbiter-30':400,
+  'skypanel-s30':240,'skypanel-s60':450,'skypanel-s120':480,'l7c':210,
   // Aputure
   'storm-xt52':5200,'storm-xt26':2600,'storm-cs15':1500,'storm-1200x':1440,
   'storm-1000c':1200,'storm-400x':600,'storm-80c':100,'600d':720,'600x':720,
@@ -1248,12 +1370,109 @@ let S=JSON.parse(localStorage.getItem('sm_state')||'null')||{
   cam:null, lensBrand:null, lensSeries:null, lens:null, fstop:null,
   shutter:48, fps:24,
   light:null, lightType:null, lightForm:null, lightBrand:null, accessory:'none', filter:'lee-none',
-  l3d:{angle:45, height:2.0, beam:30, view:'3d'},
+  l3d:{angle:45, height:2.0, beam:30, view:'plot'},
   dist:2, dimmer:100, cct:5600,
-  view:'home',
+  view:'scenes', scene:null,
   open:1
 };
-function save(){localStorage.setItem('sm_state',JSON.stringify(S));}
+// ===== Active scene session =====
+// S.scene holds the id of the scene being edited. When set, every save() also
+// writes the working state back into that scene, so nothing is ever lost.
+function activeScene(){
+  if(!S.scene) return null;
+  return loadSetups().find(x=>x.id===S.scene)||null;
+}
+function syncScene(){
+  if(!S.scene) return;
+  if(typeof SETUP_KEY==='undefined') return;   // script still initialising
+  const list=loadSetups();
+  const s=list.find(x=>x.id===S.scene);
+  if(!s){S.scene=null;return;}
+  s.data=snapshotSetup();
+  s.at=new Date().toISOString();
+  saveSetups(list);
+}
+function newScene(name){
+  const list=loadSetups();
+  const nm=(name||'').trim()||(LANG==='ko'?'이름 없는 씬':'Untitled scene');
+  const id='s'+Date.now();
+  list.unshift({id, name:nm, at:new Date().toISOString(), data:snapshotSetup()});
+  saveSetups(list.slice(0,50));
+  S.scene=id;
+  return nm;
+}
+function openScene(id){
+  S.scene=null;              // detach first, so loading doesn't overwrite the previous scene
+  const nm=applySetup(id);
+  if(!nm){return null;}
+  S.scene=id; save();
+  return nm;
+}
+function closeScene(){ S.scene=null; save(); }
+
+function save(){
+  localStorage.setItem('sm_state',JSON.stringify(S));
+  syncScene();          // auto-save into the open scene
+}
+
+// ===== Scene setups (save / load) =====
+// Stored separately from S so that clearing a session never loses saved scenes.
+const SETUP_KEY='sm_setups';
+function loadSetups(){
+  try{const v=JSON.parse(localStorage.getItem(SETUP_KEY)||'[]');return Array.isArray(v)?v:[];}
+  catch(e){return [];}
+}
+function saveSetups(list){localStorage.setItem(SETUP_KEY,JSON.stringify(list));}
+// which parts of S describe a lighting setup (everything a DP would want back)
+const SETUP_FIELDS=['space','cams','lights','cam','lensBrand','lensSeries','lens','fstop',
+  'shutter','angle','fps','nd','light','lightType','lightForm','lightBrand','accessory','filter',
+  'l3d','dist','dimmer','cct','dof','sun','gel','tools'];
+function snapshotSetup(){
+  const o={};
+  SETUP_FIELDS.forEach(k=>{ if(S[k]!==undefined) o[k]=JSON.parse(JSON.stringify(S[k])); });
+  return o;
+}
+// short human-readable summary for the list
+function setupSummary(data,ko){
+  const parts=[];
+  const cams=data.cams||[];
+  if(cams.length){
+    const c0=cams[0], cam=CAMERAS.find(x=>x.id===c0.cam), lens=LENSES.find(l=>l.id===c0.lens);
+    if(cam) parts.push(cam.name.replace(/\s*\(.*\)$/,''));
+    if(lens) parts.push(lens.fl+'mm T'+(c0.fstop||lens.fstop));
+    if(c0.angle) parts.push(c0.angle+'° / '+(c0.fps||24)+'fps');
+    if(cams.length>1) parts.push((ko?'카메라 ':'')+cams.length+(ko?'대':' cams'));
+  }
+  const lights=data.lights||[];
+  if(lights.length) parts.push(lights.length+(ko?'개 조명':' lights'));
+  return parts.join(' · ')||(ko?'빈 셋업':'empty');
+}
+function addSetup(name){
+  const list=loadSetups();
+  const nm=(name||'').trim()||(LANG==='ko'?'이름 없는 셋업':'Untitled');
+  list.unshift({id:'s'+Date.now(), name:nm, at:new Date().toISOString(), data:snapshotSetup()});
+  saveSetups(list.slice(0,50));   // keep the 50 most recent
+  return nm;
+}
+function applySetup(id){
+  const s=loadSetups().find(x=>x.id===id);
+  if(!s) return false;
+  Object.keys(s.data).forEach(k=>{ S[k]=JSON.parse(JSON.stringify(s.data[k])); });
+  ensureStacks();
+  save();
+  return s.name;
+}
+function renameSetup(id,name){
+  const list=loadSetups(), s=list.find(x=>x.id===id);
+  if(!s) return; s.name=(name||'').trim()||s.name; saveSetups(list);
+}
+function deleteSetup(id){ saveSetups(loadSetups().filter(x=>x.id!==id)); }
+function setupDateLabel(iso,ko){
+  const d=new Date(iso);
+  if(isNaN(d)) return '';
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
 // ---- Multi-stack state (cameras[] & lights[]) ----
 let _uid=Date.now();
@@ -1408,6 +1627,7 @@ function render(){
   if(S.view==='gel') return renderGel();
   if(S.view==='tools') return renderTools();
   if(S.view==='crop') return renderCrop();
+  if(S.view==='setups'||S.view==='scenes') return renderScenes();
   return renderCalc();
 }
 function updateHeader(){
@@ -1422,7 +1642,8 @@ function updateHeader(){
       : S.view==='sun' ? (LANG==='ko'?'일광 계산기':'Daylight')
       : S.view==='gel' ? (LANG==='ko'?'색보정 젤 계산기':'Colour Correction Gels')
       : S.view==='tools' ? (LANG==='ko'?'플리커 계산기':'Flicker Check')
-      : S.view==='crop' ? (LANG==='ko'?'크롭 팩터 & 화면비':'Crop Factor & Aspect') : '';
+      : S.view==='crop' ? (LANG==='ko'?'크롭 팩터 & 화면비':'Crop Factor & Aspect')
+      : (S.view==='setups'||S.view==='scenes') ? (LANG==='ko'?'씬':'Scenes') : '';
   }
 }
 function go(view){S.view=view;save();window.scrollTo(0,0);render();}
@@ -1438,7 +1659,8 @@ const NAV_ICONS={
 Object.assign(NAV_ICONS,{
   set3d:'<path d="M12 2.8 21 7.6v8.8L12 21.2 3 16.4V7.6z"/><path d="M3 7.6l9 4.8 9-4.8M12 12.4v8.8"/>',
   flicker:'<path d="M13.4 2.6 4.6 13.4h6L9.8 21.4l9-11.2h-6z"/>',
-  crop:'<path d="M6.2 2.6v15.2h15.2"/><path d="M2.6 6.2h15.2v15.2"/>'
+  crop:'<path d="M6.2 2.6v15.2h15.2"/><path d="M2.6 6.2h15.2v15.2"/>',
+  save:'<path d="M4.2 4.2h11.4l4.2 4.2v11.4a.6.6 0 0 1-.6.6H4.8a.6.6 0 0 1-.6-.6V4.8a.6.6 0 0 1 .6-.6z"/><path d="M8 4.2v5h7v-5M8 20.4V14h8v6.4"/>'
 });
 const HOME_TOOLS=[
   {v:'calc', ic:'exposure',ko:'노출 계산기',      en:'Exposure'},
@@ -1448,10 +1670,12 @@ const HOME_TOOLS=[
   {v:'tools',ic:'flicker', ko:'플리커',           en:'Flicker'},
   {v:'crop', ic:'crop',    ko:'크롭 · 화면비',    en:'Crop & Aspect'},
   {v:'set3d',ic:'set3d',   ko:'세트 라이팅 3D',   en:'Set 3D'},
-  {v:'equip',ic:'gear',    ko:'장비 DB',          en:'Equipment'}
+  {v:'equip',ic:'gear',    ko:'장비 DB',          en:'Equipment'},
+  {v:'scenes',ic:'save',   ko:'씬 관리',          en:'Scenes'}
 ];
 const NAV_ITEMS=[
   {v:'home', ic:'home',     ko:'홈',   en:'Home'},
+  {v:'scenes',ic:'save',    ko:'씬',   en:'Scenes'},
   {v:'calc', ic:'exposure', ko:'노출', en:'Exposure'},
   {v:'dof',  ic:'dof',      ko:'심도', en:'Depth'},
   {v:'sun',  ic:'sun',      ko:'일광', en:'Sun'},
@@ -1492,6 +1716,14 @@ function renderHome(){
         <div class="hero-logo">Shot<span class="dot">·</span>Master</div>
         <div class="hero-tag">${LANG==='ko'?'촬영 노출·조명 계산 도구':'Cinematography Exposure & Lighting Toolkit'}</div>
       </div>
+      ${(function(){const sc=activeScene();const ko=LANG==='ko';
+        return sc?`<div class="home-scene" onclick="go('scenes')">
+          <span class="hs-dot"></span>
+          <span class="hs-nm">${sc.name}</span>
+          <span class="hs-sw">${ko?'씬 변경':'switch'}</span></div>`
+        :`<div class="home-scene" onclick="go('scenes')">
+          <span class="hs-nm" style="color:var(--txt2);font-weight:600">${ko?'씬 없이 작업 중':'No scene'}</span>
+          <span class="hs-sw">${ko?'씬 선택':'choose'}</span></div>`;})()}
       ${progress}
       <div class="tool-grid">
         ${HOME_TOOLS.map(t=>`
@@ -1607,8 +1839,8 @@ function fmtMt(x){
 }
 
 // ===== Solar position & daylight (NOAA algorithm, offline) =====
-const APP_VERSION='0.9.0';
-const APP_UPDATED='2026-08-22';
+const APP_VERSION='0.9.6';
+const APP_UPDATED='2026-08-23';
 const D2R=Math.PI/180, R2D=180/Math.PI;
 const SUN_CITIES=[
   {ko:'서울',en:'Seoul',lat:37.5665,lon:126.9780,tz:9},
@@ -2331,6 +2563,119 @@ function aspectCrop(srcW,srcH,targetR,squeeze){
     usePct:fullPx?usedPx/fullPx*100:0,
     // letterbox bars if the target is delivered inside the source frame
     barPx: mode==='sides'?Math.round((effW-w)/2):Math.round((srcH-h)/2)};
+}
+
+// ===== Setups screen =====
+function doSaveSetup(){
+  const inp=document.getElementById('setupName');
+  const nm=addSetup(inp?inp.value:'');
+  if(inp) inp.value='';
+  render();
+  toast(LANG==='ko'?`"${nm}" 저장됨`:`Saved "${nm}"`);
+}
+function doLoadSetup(id){
+  const nm=applySetup(id);
+  if(!nm){toast(LANG==='ko'?'불러오지 못했습니다':'Load failed');return;}
+  S.view='calc'; save(); render();
+  toast(LANG==='ko'?`"${nm}" 불러옴`:`Loaded "${nm}"`);
+}
+function doDeleteSetup(id){
+  const s=loadSetups().find(x=>x.id===id);
+  if(!s) return;
+  if(!confirm(LANG==='ko'?`"${s.name}" 셋업을 삭제할까요?`:`Delete "${s.name}"?`)) return;
+  deleteSetup(id); render();
+  toast(LANG==='ko'?'삭제됨':'Deleted');
+}
+function doRenameSetup(id){
+  const s=loadSetups().find(x=>x.id===id);
+  if(!s) return;
+  const nm=prompt(LANG==='ko'?'셋업 이름':'Setup name', s.name);
+  if(nm===null) return;
+  renameSetup(id,nm); render();
+}
+function renderSetups(){ return renderScenes(); }
+
+function doNewScene(){
+  const ko=LANG==='ko';
+  // auto-number so the user can start immediately and rename later
+  const n=loadSetups().length+1;
+  const nm=newScene(ko?`씬 ${n}`:`Scene ${n}`);
+  S.view='home'; save(); render();
+  toast(ko?`"${nm}" 시작 — 이름은 씬 목록에서 바꿀 수 있습니다`:`Started "${nm}"`);
+}
+function doOpenScene(id){
+  const nm=openScene(id);
+  if(!nm){toast(LANG==='ko'?'불러오지 못했습니다':'Load failed');return;}
+  S.view='home'; save(); render();
+  toast(LANG==='ko'?`"${nm}" 불러옴`:`Opened "${nm}"`);
+}
+function doSceneless(){
+  closeScene(); S.view='home'; save(); render();
+}
+function doDeleteScene(id){
+  const sc=loadSetups().find(x=>x.id===id);
+  if(!sc) return;
+  if(!confirm(LANG==='ko'?`"${sc.name}" 씬을 삭제할까요?`:`Delete "${sc.name}"?`)) return;
+  if(S.scene===id) S.scene=null;
+  deleteSetup(id); save(); render();
+  toast(LANG==='ko'?'삭제됨':'Deleted');
+}
+function doRenameScene(id){
+  const sc=loadSetups().find(x=>x.id===id);
+  if(!sc) return;
+  const nm=prompt(LANG==='ko'?'씬 이름':'Scene name', sc.name);
+  if(nm===null) return;
+  renameSetup(id,nm); save(); render();
+}
+function doDuplicateScene(id){
+  const sc=loadSetups().find(x=>x.id===id);
+  if(!sc) return;
+  const list=loadSetups();
+  list.unshift({id:'s'+Date.now(), name:sc.name+(LANG==='ko'?' 사본':' copy'),
+    at:new Date().toISOString(), data:JSON.parse(JSON.stringify(sc.data))});
+  saveSetups(list.slice(0,50)); render();
+  toast(LANG==='ko'?'복제됨':'Duplicated');
+}
+
+// Scene launcher — the entry point of the app
+function renderScenes(){
+  const ko=LANG==='ko', app=document.getElementById('app');
+  const list=loadSetups();
+  const cur=activeScene();
+
+  app.innerHTML=`<div class="wrapinner">
+    ${cur?`<div class="sc-open" onclick="go('home')">
+      <div class="sc-open-l">
+        <div class="sc-lbl">${ko?'작업 중':'OPEN'}</div>
+        <div class="sc-nm">${cur.name}</div>
+        <div class="sc-sum">${setupSummary(cur.data,ko)}</div>
+      </div>
+      <div class="sc-arrow">→</div>
+    </div>`:''}
+
+    <button class="sc-new-btn" onclick="doNewScene()">
+      <span class="sc-plus">＋</span>${ko?'새 씬 만들기':'New scene'}
+    </button>
+    <div class="sc-skip" onclick="doSceneless()">${ko?'씬 없이 계산만 하기':'Skip — just calculate'}</div>
+
+    <div class="sc-sec">${ko?'저장된 씬':'SAVED'}${list.length?` <span>${list.length}</span>`:''}</div>
+    ${list.length?`<div class="sc-list">${list.map(sc=>`
+      <div class="sc-row ${S.scene===sc.id?'on':''}">
+        <div class="sc-row-main" onclick="doOpenScene('${sc.id}')">
+          <div class="sc-row-top">
+            <span class="sc-row-nm">${sc.name}</span>
+            <span class="sc-row-dt">${setupDateLabel(sc.at,ko)}</span>
+          </div>
+          <div class="sc-row-sum">${setupSummary(sc.data,ko)}</div>
+        </div>
+        <div class="sc-acts">
+          <button onclick="doDuplicateScene('${sc.id}')" title="${ko?'복제':'Duplicate'}">⧉</button>
+          <button onclick="doRenameScene('${sc.id}')" title="${ko?'이름':'Rename'}">✎</button>
+          <button onclick="doDeleteScene('${sc.id}')" title="${ko?'삭제':'Delete'}">×</button>
+        </div>
+      </div>`).join('')}</div>`
+    :`<div class="sc-empty">${ko?'저장된 씬이 없습니다':'No scenes'}</div>`}
+  </div>`;
 }
 
 // ===== Crop factor / sensor size screen =====
@@ -3243,6 +3588,14 @@ function presetLightList(ko){
 // Battery operability per fixture (manufacturer-accurate).
 // 'full' = runs at full power on battery; 'half'/'limited' = reduced; 'no' = AC/ballast only.
 const LIGHT_BATTERY={
+  'cnr-cl800':'full','cnr-cfl800':'full','cnr-fl400':'full',
+  'ald-biflex4x4':'limited','ald-fabric350':'limited','ald-biflex4':'full','ald-baselite200':'full',
+  'ald-fabric200':'full','ald-biflex2':'full','ald-baselite100':'full','ald-biflexm7':'full',
+  'ald-biflex1':'full','ald-alite':'full','ald-eyelite':'full',
+  'cnr-jupiter1000':'no','cnr-jupiter500':'limited','cnr-lm800':'full','cnr-lm400':'full',
+  'cnr-lm200vc':'full','cnr-l10c':'full',
+  'flx-q10-spot':'limited','flx-q10-flood':'limited','flx-q8':'limited','flx-q8t':'limited',
+  'flx-q5':'full','flx-q3':'full','flx-p360':'full',
   // Aputure — DC battery friendly
   '600d':'limited','600x':'limited','300x':'full','storm-80c':'full','nova-p600c':'full','infinibar-pb12':'full',
   '1200d':'no','storm-xt52':'no','storm-xt26':'no','storm-cs15':'no','storm-1200x':'no','storm-1000c':'no','storm-400x':'limited',
@@ -3344,6 +3697,296 @@ function renderCalc(){
 
 // ===== Set Lighting 3D =====
 let _scene3d=null;
+// ===== Lighting plot (gaffer-facing plan view) =====
+const ROLE_COLORS={KEY:'#ffb020',FILL:'#4da6ff',BACK:'#c07aff',BG:'#00e0a4',PRACT:'#ff7a7a'};
+function plotRole(e){
+  const l=(e.label||'').toUpperCase();
+  if(l.indexOf('KEY')>=0) return 'KEY';
+  if(l.indexOf('FILL')>=0) return 'FILL';
+  if(l.indexOf('BACK')>=0||l.indexOf('RIM')>=0||l.indexOf('HAIR')>=0) return 'BACK';
+  if(l.indexOf('BG')>=0||l.indexOf('배경')>=0) return 'BG';
+  return 'PRACT';
+}
+function plotColor(e){return ROLE_COLORS[plotRole(e)]||'#9aa3b2';}
+// grid spacing options — metric and imperial
+const PLOT_GRIDS=[
+  {id:'m1',   m:1,        ko:'1 m',  en:'1 m'},
+  {id:'m0_5', m:0.5,      ko:'0.5 m',en:'0.5 m'},
+  {id:'ft5',  m:1.524,    ko:'5 ft', en:'5 ft'},
+  {id:'ft3',  m:0.9144,   ko:'3 ft', en:'3 ft'},
+  {id:'ft1',  m:0.3048,   ko:'1 ft', en:'1 ft'}
+];
+function plotGridDef(){
+  const id=(S.l3d&&S.l3d.grid)||'m1';
+  return PLOT_GRIDS.find(g=>g.id===id)||PLOT_GRIDS[0];
+}
+function setPlotGrid(id){S.l3d.grid=id;save();renderSet3D();}
+function togglePlotOpt(k){S.l3d[k]=!S.l3d[k];save();renderSet3D();}
+// stand footprint: a light on a stand needs floor space; overhead rigs don't
+function standType(e){
+  const g=gripById(e.grip);
+  if(g) return g.kind;
+  const h=e.h||2;
+  if(h>3.2) return 'rig';      // likely rigged overhead
+  if(h<0.6)  return 'floor';   // on the ground / apple box
+  return 'stand';
+}
+const STAND_SPREAD={stand:0.55, floor:0.30, rig:0};   // radius of the base, metres
+
+// ===== Grip equipment =====
+// kind: 'stand' (floor-standing) | 'rig' (clamps onto structure) | 'floor' (ground level)
+// maxH = max working height (m), load = capacity (kg), base = footprint radius (m)
+const GRIP_DB=[
+  // ---- Matthews ----
+  {id:'mat-mombo',   brand:'Matthews', name:'Mombo Combo Stand (24\')', ko:'몸보 콤보 (24피트)', kind:'stand', maxH:7.32, minH:1.89, load:40, base:0.94, wt:29.5},
+  {id:'mat-hwcombo', brand:'Matthews', name:'Hollywood Combo Triple Riser', ko:'할리우드 콤보 3단', kind:'stand', maxH:3.86, minH:1.42, load:40, base:0.66, wt:11.8},
+  {id:'mat-hwbaby',  brand:'Matthews', name:'Hollywood Baby Stand', ko:'할리우드 베이비', kind:'stand', maxH:2.79, minH:1.19, load:20, base:0.53, wt:7.3},
+  {id:'mat-c40',     brand:'Matthews', name:'Century C-Stand 40\" (Turtle)', ko:'센추리 C스탠드 40인치', kind:'stand', maxH:3.20, minH:1.30, load:10, base:0.56, wt:9.1},
+  {id:'mat-c20',     brand:'Matthews', name:'C-Stand 20\" Sliding Leg', ko:'C스탠드 20인치', kind:'stand', maxH:1.60, minH:0.66, load:10, base:0.46, wt:6.4},
+  {id:'mat-lowboy',  brand:'Matthews', name:'Low Boy Combo', ko:'로우보이 콤보', kind:'floor', maxH:0.94, minH:0.36, load:35, base:0.51, wt:6.8},
+  {id:'mat-matthel', brand:'Matthews', name:'Matthellini Clamp 3\"', ko:'매설리니 클램프 3인치', kind:'rig', maxH:null, load:14, base:0, wt:0.6},
+  {id:'mat-cardell', brand:'Matthews', name:'Cardellini Clamp 2\"', ko:'카델리니 클램프 2인치', kind:'rig', maxH:null, load:23, base:0, wt:0.7},
+  {id:'mat-jrwall',  brand:'Matthews', name:'Junior Wall Plate', ko:'주니어 월플레이트', kind:'rig', maxH:null, load:45, base:0, wt:1.1},
+  // ---- Avenger ----
+  {id:'avg-a1035',   brand:'Avenger',  name:'A1035CS Combo Steel 35 (레벨링)', ko:'A1035CS 콤보 스틸 35', kind:'stand', maxH:3.50, minH:1.42, load:40, base:0.62, wt:11.5},
+  {id:'avg-a1030',   brand:'Avenger',  name:'A1030 Combo Steel 30', ko:'A1030 콤보 스틸 30', kind:'stand', maxH:3.05, minH:1.30, load:30, base:0.58, wt:9.8},
+  {id:'avg-a2033',   brand:'Avenger',  name:'A2033 C-Stand 40\" (Turtle)', ko:'A2033 C스탠드 40인치', kind:'stand', maxH:3.30, minH:1.30, load:10, base:0.56, wt:8.8},
+  {id:'avg-a5033',   brand:'Avenger',  name:'A5033 Roller Stand 33 (캐스터)', ko:'A5033 롤러 스탠드', kind:'stand', maxH:3.30, minH:1.40, load:40, base:0.70, wt:14.5},
+  {id:'avg-lowboy',  brand:'Avenger',  name:'A0040CS Low Boy Combo', ko:'A0040 로우보이', kind:'floor', maxH:1.00, minH:0.40, load:30, base:0.52, wt:6.5},
+  {id:'avg-f800',    brand:'Avenger',  name:'F800 Pipe Clamp (Junior)', ko:'F800 파이프 클램프', kind:'rig', maxH:null, load:20, base:0, wt:0.9},
+  {id:'avg-d200',    brand:'Avenger',  name:'D200 Wall Plate (Baby)', ko:'D200 월플레이트', kind:'rig', maxH:null, load:20, base:0, wt:0.5},
+  {id:'avg-d600',    brand:'Avenger',  name:'D600 Baby Boom Arm', ko:'D600 붐암', kind:'rig', maxH:null, load:6, base:0, wt:2.2},
+  // ---- Kupo ----
+  {id:'kup-mchd',    brand:'Kupo',     name:'Master Combo HD (11\')', ko:'마스터 콤보 HD 11피트', kind:'stand', maxH:3.35, minH:1.35, load:40, base:0.64, wt:11.0},
+  {id:'kup-mc',      brand:'Kupo',     name:'Master Combo (7.5\')', ko:'마스터 콤보 7.5피트', kind:'stand', maxH:2.29, minH:1.10, load:30, base:0.58, wt:8.2},
+  {id:'kup-mccast',  brand:'Kupo',     name:'Master Combo + 캐스터 (7.5\')', ko:'마스터 콤보 캐스터', kind:'stand', maxH:2.29, minH:1.15, load:30, base:0.62, wt:10.4},
+  {id:'kup-lowmy',   brand:'Kupo',     name:'Low Mighty Combo (6.7\')', ko:'로우 마이티 콤보', kind:'stand', maxH:2.05, minH:0.85, load:35, base:0.60, wt:8.6},
+  {id:'kup-click',   brand:'Kupo',     name:'Click Stand 광량용', ko:'클릭 스탠드', kind:'stand', maxH:2.60, minH:1.05, load:12, base:0.52, wt:4.2},
+  {id:'kup-convi',   brand:'Kupo',     name:'Convi Clamp', ko:'컨비 클램프', kind:'rig', maxH:null, load:10, base:0, wt:0.35},
+  {id:'kup-sconvi',  brand:'Kupo',     name:'Super Convi Clamp', ko:'슈퍼 컨비 클램프', kind:'rig', maxH:null, load:20, base:0, wt:0.65},
+  {id:'kup-runway',  brand:'Kupo',     name:'Runway Base (이동식)', ko:'런웨이 베이스', kind:'stand', maxH:3.30, minH:1.30, load:35, base:0.72, wt:12.0}
+];
+const GRIP_BRANDS=['Matthews','Avenger','Kupo'];
+function gripById(id){return GRIP_DB.find(g=>g.id===id)||null;}
+function setLightGrip(uid,id){
+  const e=(S.lights||[]).find(l=>l.uid===uid); if(!e) return;
+  e.grip=id||null;
+  const g=gripById(id);
+  if(g&&g.kind==='stand'&&g.maxH){                 // clamp height into what the stand can do
+    if(e.h>g.maxH) e.h=+g.maxH.toFixed(2);
+    if(g.minH&&e.h<g.minH) e.h=+g.minH.toFixed(2);
+  }
+  if(g&&g.kind==='floor'&&g.maxH&&e.h>g.maxH) e.h=+g.maxH.toFixed(2);
+  save(); renderSet3D();
+}
+// warnings for the selected grip vs the requested position
+function gripWarnings(e,ko){
+  const g=gripById(e.grip); if(!g) return [];
+  const w=[];
+  if(g.kind==='stand'&&g.maxH&&(e.h||2)>g.maxH+0.01)
+    w.push(ko?`높이 ${(e.h).toFixed(1)}m — 이 스탠드 최대 ${g.maxH.toFixed(1)}m`:`too high for this stand`);
+  if(g.kind==='stand'&&g.minH&&(e.h||2)<g.minH-0.01)
+    w.push(ko?`높이 ${(e.h).toFixed(1)}m — 최저 ${g.minH.toFixed(1)}m 아래`:`below minimum height`);
+  if(g.kind==='rig')
+    w.push(ko?`구조물 고정 필요 (허용 하중 ${g.load}kg)`:`needs structure (${g.load}kg)`);
+  return w;
+}
+// world (metres, subject at origin, camera toward -Z) -> svg px
+function plotScale(S_,pad,size){
+  const rw=(S_.space&&S_.space.w)||6, rd=(S_.space&&S_.space.d)||6;
+  const span=Math.max(rw,rd,4);
+  return {k:(size-pad*2)/span, span, rw, rd, cx:size/2, cy:size/2};
+}
+function renderPlot(){
+  const ko=LANG==='ko';
+  const lights=(S.lights||[]).filter(e=>e.light);
+  const SZ=1000, PAD=70;
+  const g=plotScale(S,PAD,SZ);
+  const X=x=>g.cx+x*g.k, Y=z=>g.cy-z*g.k;
+  const c0=(S.cams||[])[0];
+  const camDist=Math.min(g.rd/2-0.4, 2.0);
+
+  // selectable grid (metric or imperial)
+  const gd=plotGridDef();
+  const step=gd.m, lim=g.span/2;
+  const nSteps=Math.ceil(lim/step);
+  let grid='';
+  for(let i=-nSteps;i<=nSteps;i++){
+    const v=i*step;
+    if(Math.abs(v)>lim+1e-6) continue;
+    const major=(Math.abs(i)%5===0);
+    grid+=`<line x1="${X(v)}" y1="${Y(-lim)}" x2="${X(v)}" y2="${Y(lim)}" class="pg-grid${major?' maj':''}"/>`;
+    grid+=`<line x1="${X(-lim)}" y1="${Y(v)}" x2="${X(lim)}" y2="${Y(v)}" class="pg-grid${major?' maj':''}"/>`;
+  }
+  // distance rings on the same spacing
+  let rings='';
+  const ringStep=(step<0.6)?step*3:step;     // keep rings readable when the grid is fine
+  for(let r=ringStep;r<=lim+1e-6;r+=ringStep){
+    const lbl=/ft/.test(gd.id)?(Math.round(r/0.3048)+'ft'):((Math.round(r*10)/10)+'m');
+    rings+=`<circle cx="${g.cx}" cy="${g.cy}" r="${r*g.k}" class="pg-ring"/>`;
+    rings+=`<text x="${g.cx+5}" y="${g.cy-r*g.k-6}" class="pg-ringlbl">${lbl}</text>`;
+  }
+  // room
+  const room=`<rect x="${X(-g.rw/2)}" y="${Y(g.rd/2)}" width="${g.rw*g.k}" height="${g.rd*g.k}" class="pg-room"/>
+    <text x="${g.cx}" y="${Y(g.rd/2)-14}" class="pg-dim" text-anchor="middle">${/ft/.test(gd.id)
+      ?(Math.round(g.rw/0.3048)+' × '+Math.round(g.rd/0.3048)+' ft')
+      :(g.rw+' × '+g.rd+' m')}</text>`;
+
+  // lights
+  let fixtures='';
+  lights.forEach((e,i)=>{
+    const az=(e.az||0)*Math.PI/180;
+    const x=Math.sin(az)*e.dist, z=Math.cos(az)*e.dist;
+    const col=plotColor(e), on=(S.sel3d===e.uid);
+    const L=LIGHTS.find(l=>l.id===e.light);
+    // beam wedge toward the subject
+    const half=(e.beam||30)/2*Math.PI/180;
+    const toS=Math.atan2(-x,-z);
+    const rr=e.dist*1.15;
+    const p1=[X(x+Math.sin(toS-half)*rr), Y(z+Math.cos(toS-half)*rr)];
+    const p2=[X(x+Math.sin(toS+half)*rr), Y(z+Math.cos(toS+half)*rr)];
+    fixtures+=`<path d="M${X(x)},${Y(z)} L${p1[0]},${p1[1]} A${rr*g.k},${rr*g.k} 0 0,1 ${p2[0]},${p2[1]} Z"
+      fill="${col}" opacity="${on?0.20:0.10}"/>`;
+    fixtures+=`<line x1="${X(x)}" y1="${Y(z)}" x2="${g.cx}" y2="${g.cy}" stroke="${col}"
+      stroke-width="${on?2.5:1.5}" opacity=".55" stroke-dasharray="6 5"/>`;
+    // stand footprint (legs) — shows the floor space the fixture actually needs
+    const st=standType(e), gr=gripById(e.grip);
+    const spread=((gr&&gr.base!==undefined?gr.base:STAND_SPREAD[st])||0)*g.k;
+    let stand='';
+    if(S.l3d.stands!==false && spread>0){
+      stand+=`<circle cx="${X(x)}" cy="${Y(z)}" r="${spread}" class="pg-stand"/>`;
+      for(let a=0;a<(st==='stand'?3:0);a++){
+        const th=toS+Math.PI+a*2*Math.PI/3;
+        stand+=`<line x1="${X(x)}" y1="${Y(z)}" x2="${X(x)+Math.sin(th)*spread}" y2="${Y(z)-Math.cos(th)*spread}" class="pg-leg"/>`;
+      }
+    }
+    if(S.l3d.stands!==false && st==='rig'){
+      stand+=`<rect x="${X(x)-13}" y="${Y(z)-13}" width="26" height="26" class="pg-rig" transform="rotate(45 ${X(x)} ${Y(z)})"/>`;
+    }
+    fixtures+=stand;
+    // height bar — a small vertical gauge next to the fixture
+    if(S.l3d.heights!==false){
+      const hh=Math.max(0,Math.min(1,(e.h||2)/4));   // 0–4 m scale
+      const bx=X(x)-(x>=0?0:0), by=Y(z);
+      fixtures+=`<g>
+        <rect x="${bx-34}" y="${by-26}" width="7" height="52" rx="3.5" class="pg-hbg"/>
+        <rect x="${bx-34}" y="${by+26-52*hh}" width="7" height="${52*hh}" rx="3.5" fill="${col}" opacity=".9"/>
+        <text x="${bx-30.5}" y="${by-32}" class="pg-hlbl" text-anchor="middle">${(e.h||2).toFixed(1)}</text>
+      </g>`;
+    }
+    // fixture symbol
+    fixtures+=`<g class="pg-fx" data-uid="${e.uid}" style="cursor:grab">
+      <circle cx="${X(x)}" cy="${Y(z)}" r="${on?21:17}" fill="${col}" opacity="${on?1:.85}"/>
+      <circle cx="${X(x)}" cy="${Y(z)}" r="${on?27:0}" fill="none" stroke="${col}" stroke-width="2" opacity=".5"/>
+      <text x="${X(x)}" y="${Y(z)+6}" class="pg-fxn" text-anchor="middle">${i+1}</text>
+    </g>`;
+    // callout
+    const lx=X(x), ly=Y(z);
+    const side=(x>=0)?1:-1;
+    fixtures+=`<text x="${lx+side*30}" y="${ly-6}" class="pg-lbl" text-anchor="${side>0?'start':'end'}" fill="${col}">${e.label||('L'+(i+1))}</text>
+      <text x="${lx+side*30}" y="${ly+10}" class="pg-sub" text-anchor="${side>0?'start':'end'}">${L?L.name:''}</text>
+      <text x="${lx+side*30}" y="${ly+24}" class="pg-sub" text-anchor="${side>0?'start':'end'}">${
+        /ft/.test(gd.id)?(imperialStr(e.dist,false)+' · H'+imperialStr(e.h||2,false)):(e.dist.toFixed(1)+'m · H'+(e.h||2).toFixed(1)+'m')
+      } · ${Math.round(e.az||0)}° · ${st==='rig'?(ko?'리깅':'rig'):st==='floor'?(ko?'바닥':'floor'):(ko?'스탠드':'stand')}</text>`;
+  });
+
+  // subject + camera
+  const subject=`<circle cx="${g.cx}" cy="${g.cy}" r="15" class="pg-subj"/>
+    <text x="${g.cx}" y="${g.cy+40}" class="pg-sub" text-anchor="middle">${ko?'피사체':'Subject'}</text>`;
+  const camY=Y(-camDist);
+  const camera=`<g>
+    <rect x="${g.cx-17}" y="${camY-12}" width="34" height="24" rx="4" class="pg-cam"/>
+    <path d="M${g.cx-9},${camY-12} L${g.cx-4},${camY-19} L${g.cx+6},${camY-19} L${g.cx+11},${camY-12} Z" class="pg-cam"/>
+    <line x1="${g.cx}" y1="${camY-12}" x2="${g.cx}" y2="${g.cy+15}" class="pg-camline"/>
+    <text x="${g.cx}" y="${camY+30}" class="pg-sub" text-anchor="middle">${c0&&c0.cam?(CAMERAS.find(c=>c.id===c0.cam)||{}).name||'CAM':'CAM'}</text>
+  </g>`;
+  // north/front indicator
+  const compass=`<text x="${PAD-20}" y="${PAD-24}" class="pg-note">${ko?'▲ 세트 안쪽':'▲ upstage'}</text>
+    <text x="${PAD-20}" y="${SZ-PAD+40}" class="pg-note">${ko?'▼ 카메라 방향':'▼ camera side'}</text>`;
+
+  return `<svg id="plotSvg" viewBox="0 0 ${SZ} ${SZ}" class="plotsvg" style="touch-action:none">
+    ${grid}${rings}${room}${fixtures}${subject}${camera}${compass}
+  </svg>`;
+}
+// drag a fixture in the plan view
+function initPlotDrag(){
+  const svg=document.getElementById('plotSvg');
+  if(!svg) return;
+  const SZ=1000, PAD=70;
+  const g=plotScale(S,PAD,SZ);
+  let cur=null;
+  function toWorld(ev){
+    const r=svg.getBoundingClientRect();
+    const t=ev.touches?ev.touches[0]:ev;
+    const px=(t.clientX-r.left)/r.width*SZ, py=(t.clientY-r.top)/r.height*SZ;
+    return {x:(px-g.cx)/g.k, z:(g.cy-py)/g.k};
+  }
+  function down(ev){
+    const el=ev.target.closest('.pg-fx');
+    if(!el) return;
+    cur=el.getAttribute('data-uid');
+    S.sel3d=cur; save();
+    ev.preventDefault();
+  }
+  function move(ev){
+    if(!cur) return;
+    ev.preventDefault();
+    const w=toWorld(ev);
+    const e=(S.lights||[]).find(l=>l.uid===cur);
+    if(!e) return;
+    let d=Math.hypot(w.x,w.z);
+    d=Math.max(0.5,Math.min(50,Math.round(d*10)/10));
+    let az=Math.atan2(w.x,w.z)*180/Math.PI;
+    az=Math.round(((az%360)+360)%360);
+    e.dist=d; e.az=az;
+    save(); renderSet3D();
+  }
+  function up(){cur=null;}
+  svg.addEventListener('mousedown',down); svg.addEventListener('touchstart',down,{passive:false});
+  window.addEventListener('mousemove',move); window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',up); window.addEventListener('touchend',up);
+}
+function plotLegend(ko){
+  const lights=(S.lights||[]).filter(e=>e.light);
+  if(!lights.length) return '';
+  const rows=lights.map((e,i)=>{
+    const L=LIGHTS.find(l=>l.id===e.light);
+    const w=WATTS[e.light];
+    const reach=Math.round(entryReach(e));
+    return `<tr${S.sel3d===e.uid?' style="background:rgba(0,224,164,.07)"':''}>
+      <td><span class="pg-dot" style="background:${plotColor(e)}"></span>${i+1}</td>
+      <td>${e.label||''}</td>
+      <td>${L?L.name:'—'}</td>
+      <td>${e.dist.toFixed(1)}m</td>
+      <td>${(e.h||2).toFixed(1)}m</td>
+      <td>${Math.round(e.az||0)}°</td>
+      <td>${e.dimmer}%</td>
+      <td>${e.cct}K</td>
+      <td>${w?w+'W':'—'}</td>
+      <td>${(function(){const g=gripById(e.grip);
+        if(g) return (ko&&g.ko?g.ko:g.name);
+        const t=standType(e);
+        return t==='rig'?(ko?'리깅':'rig'):t==='floor'?(ko?'바닥':'floor'):(ko?'스탠드':'stand');})()}</td>
+      <td>${reach.toLocaleString()}</td>
+    </tr>`;}).join('');
+  const totalW=lights.reduce((a,e)=>a+(WATTS[e.light]||0),0);
+  return `<div class="card" style="margin-top:12px">
+    <h2>${ko?'조명 리스트':'Light plot legend'}</h2>
+    <div class="eqfltbl-wrap"><table class="eqfltbl">
+      <thead><tr><th>#</th><th>${ko?'역할':'Role'}</th><th>${ko?'기구':'Fixture'}</th><th>${ko?'거리':'Dist'}</th><th>H</th><th>${ko?'방위':'Az'}</th><th>${ko?'디머':'Dim'}</th><th>CCT</th><th>W</th><th>${ko?'설치':'Mount'}</th><th>lux</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="info-meta" style="margin-top:8px">${(function(){
+      const n={stand:0,floor:0,rig:0}; lights.forEach(e=>n[standType(e)]++);
+      const named={};
+      lights.forEach(e=>{const g=gripById(e.grip); if(g){const k=(ko&&g.ko?g.ko:g.name); named[k]=(named[k]||0)+1;}});
+      const list=Object.keys(named).map(k=>k+' ×'+named[k]).join(' · ');
+      const base=ko?`스탠드 ${n.stand}대 · 리깅 ${n.rig}개 · 바닥 ${n.floor}개`:`${n.stand} stands · ${n.rig} rigged · ${n.floor} floor`;
+      return (list?list+' — ':'')+base+' · ';
+    })()}${ko?'총 소비전력':'Total load'} ${totalW.toLocaleString()}W · ${ko?'16A 220V 기준':'@220V 16A'} ${(totalW/220).toFixed(1)}A</div>
+  </div>`;
+}
+
 function renderSet3D(){
   const app=document.getElementById('app');
   const ko=LANG==='ko';
@@ -3363,9 +4006,19 @@ function renderSet3D(){
       <div style="font-size:13px;color:var(--txt2);margin-top:4px">${ko?'스택의 모든 라이트가 배치됩니다. 칩으로 편집할 라이트를 고르세요.':'All stack lights are placed. Pick a light to edit.'}</div>
     </div>
     <div class="pills" style="margin-bottom:12px">
-      <div class="pill ${v==='3d'?'sel':''}" onclick="set3dView('3d')">${ko?'3D 입체':'3D View'}</div>
-      <div class="pill ${v==='top'?'sel':''}" onclick="set3dView('top')">${ko?'톱다운 평면도':'Top-down'}</div>
+      <div class="pill ${v==='plot'?'sel':''}" onclick="set3dView('plot')">${ko?'조명 도면':'Light plot'}</div>
+      <div class="pill ${v==='3d'?'sel':''}" onclick="set3dView('3d')">${ko?'3D 입체':'3D'}</div>
+      <div class="pill ${v==='top'?'sel':''}" onclick="set3dView('top')">${ko?'열지도':'Falloff'}</div>
     </div>
+    ${v==='plot'?`<div class="plotwrap">${renderPlot()}</div>
+    <div class="pills" style="margin-top:8px">
+      ${PLOT_GRIDS.map(gg=>`<div class="pill ${((S.l3d.grid)||'m1')===gg.id?'sel':''}" style="flex:0 0 auto" onclick="setPlotGrid('${gg.id}')">${ko?gg.ko:gg.en}</div>`).join('')}
+    </div>
+    <div class="pills" style="margin-top:6px">
+      <div class="pill ${S.l3d.heights!==false?'sel':''}" style="flex:0 0 auto" onclick="togglePlotOpt('heights')">${ko?'높이 표시':'Heights'}</div>
+      <div class="pill ${S.l3d.stands!==false?'sel':''}" style="flex:0 0 auto" onclick="togglePlotOpt('stands')">${ko?'스탠드 위치':'Stands'}</div>
+    </div>
+    <div class="info-meta" style="margin-top:6px">${ko?'조명 아이콘을 끌어서 배치 · 세로 막대 = 높이(0–4m) · 삼각 다리 = 스탠드 점유 공간':'drag to reposition · bar = height · legs = stand footprint'}</div>`:`
     <div id="canvasWrap" style="position:relative;width:100%;aspect-ratio:1/1;max-height:62vh;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;overflow:hidden;touch-action:none">
       <canvas id="gl" style="width:100%;height:100%;display:block"></canvas>
       ${hasAny?`<div class="zoomctl">
@@ -3373,7 +4026,7 @@ function renderSet3D(){
         <button onclick="zoom3d(0.87)">−</button>
       </div>`:''}
       ${hasAny?'':`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--txt2);font-size:13px;padding:20px">${ko?'계산기에서 라이트를 추가하면 여기에 배치됩니다.':'Add lights in the Calculator to place them here.'}</div>`}
-    </div>
+    </div>`}
     ${hasAny?`
     <div class="pills" style="margin-top:12px">
       ${placed.map(e=>{const L=LIGHTS.find(x=>x.id===e.light);return `<div class="pill ${S.sel3d===e.uid?'sel':''}" style="flex:0 0 auto" onclick="sel3dLight('${e.uid}')">${e.label||(L?L.name:'?')}</div>`;}).join('')}
@@ -3384,12 +4037,26 @@ function renderSet3D(){
       ${stepRow(ko?'높이 (m)':'Height (m)', (sel.h||2).toFixed(1)+' m', 0.3, 4, 0.1, sel.h||2, `setL3d('${sel.uid}','h',VAL)`)}
       ${stepRow(ko?'거리':'Distance', fmtM(sel.dist), 0.5, 50, 0.1, sel.dist, `setL3d('${sel.uid}','dist',VAL)`, '', 'fmtM')}
       ${stepRow(ko?'빔 각도 (°)':'Beam (°)', (sel.beam||30)+'°', 10, 120, 5, sel.beam||30, `setL3d('${sel.uid}','beam',VAL)`)}
+      <label style="margin-top:12px">${ko?'그립 장비':'Grip'}</label>
+      <select onchange="setLightGrip('${sel.uid}',this.value)">
+        <option value="">${ko?'— 지정 안 함 (높이로 자동 판단)':'— auto'}</option>
+        ${GRIP_BRANDS.map(b=>`<optgroup label="${b}">${GRIP_DB.filter(g=>g.brand===b).map(g=>
+          `<option value="${g.id}" ${sel.grip===g.id?'selected':''}>${ko&&g.ko?g.ko:g.name}</option>`).join('')}</optgroup>`).join('')}
+      </select>
+      ${(function(){const g=gripById(sel.grip);if(!g)return '';
+        return `<div class="info-meta" style="margin-top:5px">${g.brand} · ${g.kind==='rig'?(ko?'리깅 클램프':'clamp'):g.kind==='floor'?(ko?'바닥형':'floor'):(ko?'스탠드':'stand')}${
+          g.maxH?` · ${ko?'최대':'max'} ${g.maxH.toFixed(2)}m`:''} · ${ko?'하중':'load'} ${g.load}kg · ${ko?'자체중량':'wt'} ${g.wt}kg</div>`;})()}
+      ${gripWarnings(sel,ko).map(w=>`<div class="warn-line">⚠ ${w}</div>`).join('')}
     </div>`:''}
-    ${need?`<div class="hint" style="margin-top:10px">${ko?'바닥 색상: 모든 라이트 합산 조도 대비 밝기 (초록=적정, 파랑=부족, 빨강=과다)':'Floor = summed exposure vs target (green ok, blue under, red over)'}</div>`:''}
+    ${(need&&v!=='plot')?`<div class="hint" style="margin-top:10px">${ko?'바닥 색상: 모든 라이트 합산 조도 대비 밝기 (초록=적정, 파랑=부족, 빨강=과다)':'Floor = summed exposure vs target'}</div>`:''}
+    ${v==='plot'?plotLegend(ko):''}
     ${set3dInfoPanel(ko)}
     `:`<div style="margin-top:14px"><button class="btn-primary" onclick="go('calc')">${ko?'계산기로 가기':'Go to Calculator'}</button></div>`}
   </div>`;
-  if(hasAny) setTimeout(()=>init3d(),50);
+  if(hasAny){
+    if(v==='plot') setTimeout(()=>initPlotDrag(),30);
+    else setTimeout(()=>init3d(),50);
+  }
 }
 // installed lights & cameras info for 3D view
 function set3dInfoPanel(ko){
@@ -3810,9 +4477,11 @@ function camEntryCard(ce,i,ko,total){
 }
 
 function camApertureDial(ce,lens,ko){
-  const steps=Math.round(Math.log2(22/lens.fstop)*10);
+  // T = wide * 2^(idx*0.05)  =>  idx = log2(T/wide) * 20
+  // (1 stop = x1.414 in T-number, so 1/10 stop = x2^0.05)
+  const steps=Math.round(Math.log2(22/lens.fstop)*20);
   if(ce.fstop===null||ce.fstop===undefined||ce.fstop<lens.fstop-0.001) ce.fstop=lens.fstop;
-  let idx=Math.max(0,Math.min(steps,Math.round(Math.log2(ce.fstop/lens.fstop)*10)));
+  let idx=Math.max(0,Math.min(steps,Math.round(Math.log2(ce.fstop/lens.fstop)*20)));
   const T=+(lens.fstop*Math.pow(2,idx*0.05)).toFixed(2);
   return stepRowIdx(`${ko?'조리개':'Aperture'} (T)`, `T ${T.toFixed(2)}`, 0, steps, idx,
     `setCamApIdx('${ce.uid}',IDX,${lens.fstop})`)
@@ -3887,13 +4556,11 @@ function fillLux(cam,lens){
   const t_s=angleToDenom(c0.angle||S.angle||180, c0.fps||S.fps||24); // denominator from shutter angle
   // Continuous 1/10-stop dial. Stop index n => T = lens.fstop * 2^(n/2 *? ) ; use absolute T via stops from wide-open.
   // Represent aperture as stops closed from wide-open (0 = wide open).
-  const maxStopsClosed=Math.log2(22/lens.fstop); // up to T22
-  const steps=Math.round(maxStopsClosed*10); // 1/10-stop steps
+  // 1 stop = x1.414 in T-number, so 1/10 stop = x2^0.05
+  //   T = wide * 2^(idx*0.05)  =>  idx = log2(T/wide) * 20
+  const steps=Math.round(Math.log2(22/lens.fstop)*20); // 1/10-stop steps up to T22
   if(S.fstop===null || S.fstop<lens.fstop-0.001) S.fstop=lens.fstop;
-  let sClosed=Math.log2(S.fstop/lens.fstop);
-  let idx=Math.max(0,Math.min(steps,Math.round(sClosed*10)));
-  S.fstop=+(lens.fstop*Math.pow(2,idx/10/1)).toFixed(2); // recompute snapped (1/10-stop: each step = 0.1 stop => T*2^(0.05))
-  // NOTE: 1 stop = sqrt2 in T, so 0.1 stop multiplier = 2^(0.05)
+  let idx=Math.max(0,Math.min(steps,Math.round(Math.log2(S.fstop/lens.fstop)*20)));
   S.fstop=+(lens.fstop*Math.pow(2,idx*0.05)).toFixed(2);
   const base=requiredLux(S.fstop,cam.baseISO,t_s);
   S._apMax=steps;
@@ -3925,7 +4592,8 @@ function fracStopLabel(T,wide){
   // find nearest lower standard
   let lower=THIRD[0];
   for(const m of THIRD){ if(m<=T+0.001) lower=m; }
-  const extra=Math.log2(T/lower); // stops above the lower mark
+  // stops above the lower mark — in T-numbers one stop is a factor of sqrt(2)
+  const extra=2*Math.log2(T/lower);
   if(extra<0.04) return '';
   const q=Math.round(extra*4); // quarter-stop resolution label
   const names={1:'+¼',2:'+½',3:'+¾'};
